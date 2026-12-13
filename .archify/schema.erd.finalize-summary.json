@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "erd",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Desktop\\project\\Discern\\.archify\\schema.erd.json",
+    "sha256": "4aacb80fc9ea7c250cbd293cfe4a69022a6789772f907caf2ab1ddcd0eece002",
+    "bytes": 12024
+  },
+  "artifact": {
+    "path": "D:\\Desktop\\project\\Discern\\.archify\\schema.erd.html",
+    "sha256": "6de4ed5e9e25ac9c10b3651a82661f4bc5f6fa1f69e492301bfefcaaecb1575f",
+    "bytes": 994401
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Desktop\\project\\Discern\\.archify\\schema.erd.finalize.json",
+    "summaryReceipt": "D:\\Desktop\\project\\Discern\\.archify\\schema.erd.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Desktop\\project\\Discern\\.archify\\schema.erd.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "2b3eaad20da5f71e2d48ca692f67f827ec1be103",
+    "count": 14
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-12T18:04:28.956Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 10740,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

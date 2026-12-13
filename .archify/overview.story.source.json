@@ -1,0 +1,576 @@
+{
+  "title": "Discern — Offline BDQ Workbench Diagram",
+  "viewBox": "0 0 1250 1206",
+  "sequence": false,
+  "choreography": "relay",
+  "defaultAction": "trace",
+  "nodes": [
+    {
+      "id": "lab_client",
+      "label": "Clinician & Lab Client",
+      "kind": "external",
+      "sublabel": "Browser UI, REST, CLI",
+      "tag": "Air-gapped",
+      "context": "Architecture component",
+      "details": [
+        "Clinician & Lab Client",
+        "Browser UI, REST, CLI",
+        "Air-gapped"
+      ],
+      "incoming": [],
+      "outgoing": [
+        "client_http_api",
+        "client_ui_visit"
+      ],
+      "sources": [
+        {
+          "path": "src/discern/ui/templates/home.html",
+          "line": 1,
+          "endLine": 58,
+          "label": "Upload UI form",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/ui/templates/home.html#L1-L58"
+        },
+        {
+          "path": "src/discern/cli.py",
+          "line": 12,
+          "endLine": 50,
+          "label": "discern CLI",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/cli.py#L12-L50"
+        }
+      ]
+    },
+    {
+      "id": "offline_ui",
+      "label": "Server-Rendered Web UI",
+      "kind": "frontend",
+      "sublabel": "Jinja2 + offline JS/CSS",
+      "context": "Architecture component",
+      "details": [
+        "Server-Rendered Web UI",
+        "Jinja2 + offline JS/CSS"
+      ],
+      "incoming": [
+        "client_ui_visit"
+      ],
+      "outgoing": [
+        "ui_to_gateway"
+      ],
+      "sources": [
+        {
+          "path": "src/discern/ui/templates/result.html",
+          "line": 1,
+          "endLine": 65,
+          "label": "Result template",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/ui/templates/result.html#L1-L65"
+        },
+        {
+          "path": "src/discern/ui/static/app.js",
+          "line": 1,
+          "endLine": 68,
+          "label": "Bayes slider JS",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/ui/static/app.js#L1-L68"
+        },
+        {
+          "path": "src/discern/domains.py",
+          "line": 273,
+          "endLine": 322,
+          "label": "SVG domain tracks",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/domains.py#L273-L322"
+        }
+      ]
+    },
+    {
+      "id": "fastapi_gateway",
+      "label": "FastAPI HTTP & Privacy Gate",
+      "kind": "security",
+      "sublabel": "CSP, no-store, cookie ACL",
+      "tag": "No payload logs",
+      "context": "Privacy & Session Perimeter (Offline, No-Log)",
+      "details": [
+        "FastAPI HTTP & Privacy Gate",
+        "CSP, no-store, cookie ACL",
+        "No payload logs"
+      ],
+      "incoming": [
+        "client_http_api",
+        "ui_to_gateway"
+      ],
+      "outgoing": [
+        "gateway_to_importers",
+        "gateway_to_batch",
+        "gateway_reads_archive"
+      ],
+      "sources": [
+        {
+          "path": "src/discern/api/app.py",
+          "line": 87,
+          "endLine": 132,
+          "label": "CSP & error gates",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/api/app.py#L87-L132"
+        },
+        {
+          "path": "src/discern/api/app.py",
+          "line": 486,
+          "endLine": 495,
+          "label": "Owner cookie ACL",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/api/app.py#L486-L495"
+        },
+        {
+          "path": "src/discern/api/schemas.py",
+          "line": 16,
+          "endLine": 54,
+          "label": "PredictRequest schema",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/api/schemas.py#L16-L54"
+        }
+      ]
+    },
+    {
+      "id": "importers_qc",
+      "label": "Export Importer & QC Gate",
+      "kind": "backend",
+      "sublabel": "HGVS grammar, panel audit",
+      "context": "Privacy & Session Perimeter (Offline, No-Log)",
+      "details": [
+        "Export Importer & QC Gate",
+        "HGVS grammar, panel audit"
+      ],
+      "incoming": [
+        "gateway_to_importers"
+      ],
+      "outgoing": [
+        "importers_to_tier_a",
+        "importers_to_tier_b"
+      ],
+      "sources": [
+        {
+          "path": "src/discern/importers.py",
+          "line": 31,
+          "endLine": 90,
+          "label": "HGVS to GARC",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/importers.py#L31-L90"
+        },
+        {
+          "path": "src/discern/importers.py",
+          "line": 107,
+          "endLine": 180,
+          "label": "Format auto-detect",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/importers.py#L107-L180"
+        },
+        {
+          "path": "src/discern/panels.py",
+          "line": 79,
+          "endLine": 155,
+          "label": "Assay blind-spot audit",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/panels.py#L79-L155"
+        }
+      ]
+    },
+    {
+      "id": "tier_a_catalogue",
+      "label": "Tier A Catalogue & Veto",
+      "kind": "backend",
+      "sublabel": "piezo rules + mmpL5/S5 gate",
+      "tag": "Owns final call",
+      "context": "Deterministic Decision & Analytics Core",
+      "details": [
+        "Tier A Catalogue & Veto",
+        "piezo rules + mmpL5/S5 gate",
+        "Owns final call"
+      ],
+      "incoming": [
+        "importers_to_tier_a"
+      ],
+      "outgoing": [
+        "tier_a_to_tier_b",
+        "tier_a_to_surveillance",
+        "tier_a_reads_artifacts"
+      ],
+      "sources": [
+        {
+          "path": "src/discern/decision.py",
+          "line": 94,
+          "endLine": 150,
+          "label": "Tier A & veto logic",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/decision.py#L94-L150"
+        },
+        {
+          "path": "src/discern/mechanism.py",
+          "line": 102,
+          "endLine": 170,
+          "label": "LoF & veto flags",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/mechanism.py#L102-L170"
+        },
+        {
+          "path": "src/discern/catalogue.py",
+          "line": 17,
+          "endLine": 36,
+          "label": "piezo rule aggregate",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/catalogue.py#L17-L36"
+        }
+      ]
+    },
+    {
+      "id": "tier_b_scorer",
+      "label": "Tier B Ranker & Calibration",
+      "kind": "backend",
+      "sublabel": "L2 LR, Platt + Bayes, MLLS",
+      "context": "Deterministic Decision & Analytics Core",
+      "details": [
+        "Tier B Ranker & Calibration",
+        "L2 LR, Platt + Bayes, MLLS"
+      ],
+      "incoming": [
+        "importers_to_tier_b",
+        "tier_a_to_tier_b"
+      ],
+      "outgoing": [
+        "tier_b_to_surveillance",
+        "tier_b_reads_artifacts"
+      ],
+      "sources": [
+        {
+          "path": "src/discern/features.py",
+          "line": 12,
+          "endLine": 51,
+          "label": "F2 feature matrix",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/features.py#L12-L51"
+        },
+        {
+          "path": "src/discern/model.py",
+          "line": 15,
+          "endLine": 56,
+          "label": "Nested LR & Platt",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/model.py#L15-L56"
+        },
+        {
+          "path": "src/discern/label_shift.py",
+          "line": 23,
+          "endLine": 90,
+          "label": "MLLS prevalence EM",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/label_shift.py#L23-L90"
+        }
+      ]
+    },
+    {
+      "id": "surveillance_analytics",
+      "label": "Clinical Analytics Engine",
+      "kind": "backend",
+      "sublabel": "Evidence, Timelines, Alerts",
+      "context": "Deterministic Decision & Analytics Core",
+      "details": [
+        "Clinical Analytics Engine",
+        "Evidence, Timelines, Alerts"
+      ],
+      "incoming": [
+        "tier_a_to_surveillance",
+        "tier_b_to_surveillance"
+      ],
+      "outgoing": [
+        "surveillance_reads_artifacts"
+      ],
+      "sources": [
+        {
+          "path": "src/discern/evidence.py",
+          "line": 13,
+          "endLine": 32,
+          "label": "EvidenceStore lookup",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/evidence.py#L13-L32"
+        },
+        {
+          "path": "src/discern/longitudinal.py",
+          "line": 45,
+          "endLine": 173,
+          "label": "Patient timelines",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/longitudinal.py#L45-L173"
+        },
+        {
+          "path": "src/discern/surveillance.py",
+          "line": 26,
+          "endLine": 113,
+          "label": "Recurrence auditing",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/surveillance.py#L26-L113"
+        }
+      ]
+    },
+    {
+      "id": "batch_memory",
+      "label": "Bounded Batch Session Cache",
+      "kind": "database",
+      "sublabel": "In-memory LRU <= 16",
+      "tag": "No disk PHI",
+      "context": "Privacy & Session Perimeter (Offline, No-Log)",
+      "details": [
+        "Bounded Batch Session Cache",
+        "In-memory LRU <= 16",
+        "No disk PHI"
+      ],
+      "incoming": [
+        "gateway_to_batch"
+      ],
+      "outgoing": [],
+      "sources": [
+        {
+          "path": "src/discern/api/app.py",
+          "line": 60,
+          "endLine": 78,
+          "label": "UploadedBatch state",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/api/app.py#L60-L78"
+        },
+        {
+          "path": "src/discern/api/app.py",
+          "line": 331,
+          "endLine": 350,
+          "label": "LRU eviction & cookie",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/api/app.py#L331-L350"
+        }
+      ]
+    },
+    {
+      "id": "frozen_artifacts",
+      "label": "Frozen Model & Catalogue Store",
+      "kind": "database",
+      "sublabel": "joblib, CSV rules, LoF table",
+      "tag": "Read-only SHA",
+      "context": "Immutable Read-Only Stores (Zero Runtime Writes)",
+      "details": [
+        "Frozen Model & Catalogue Store",
+        "joblib, CSV rules, LoF table",
+        "Read-only SHA"
+      ],
+      "incoming": [
+        "tier_a_reads_artifacts",
+        "tier_b_reads_artifacts",
+        "surveillance_reads_artifacts"
+      ],
+      "outgoing": [],
+      "sources": [
+        {
+          "path": "eval/build_production.py",
+          "line": 35,
+          "endLine": 102,
+          "label": "Production builder",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/eval/build_production.py#L35-L102"
+        },
+        {
+          "path": "src/discern/decision.py",
+          "line": 37,
+          "endLine": 78,
+          "label": "Startup load",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/decision.py#L37-L78"
+        }
+      ]
+    },
+    {
+      "id": "eval_archive",
+      "label": "Verified Archive & Replay Store",
+      "kind": "database",
+      "sublabel": "OOF Parquet, JSON reports",
+      "context": "Immutable Read-Only Stores (Zero Runtime Writes)",
+      "details": [
+        "Verified Archive & Replay Store",
+        "OOF Parquet, JSON reports"
+      ],
+      "incoming": [
+        "gateway_reads_archive"
+      ],
+      "outgoing": [],
+      "sources": [
+        {
+          "path": "src/discern/research.py",
+          "line": 158,
+          "endLine": 210,
+          "label": "Archive integrity checks",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/research.py#L158-L210"
+        },
+        {
+          "path": "src/discern/prep.py",
+          "line": 48,
+          "endLine": 73,
+          "label": "Processed Parquet prep",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/src/discern/prep.py#L48-L73"
+        },
+        {
+          "path": "eval/verify.py",
+          "line": 18,
+          "endLine": 69,
+          "label": "14/14 gate verifier",
+          "href": "https://github.com/shaahir27/Discern/blob/2b3eaad20da5f71e2d48ca692f67f827ec1be103/eval/verify.py#L18-L69"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "client_http_api",
+      "key": "0",
+      "from": "lab_client",
+      "to": "fastapi_gateway",
+      "label": "POST /predict, /batch",
+      "animated": true
+    },
+    {
+      "id": "client_ui_visit",
+      "key": "1",
+      "from": "lab_client",
+      "to": "offline_ui",
+      "label": "HTML upload & replay",
+      "animated": true
+    },
+    {
+      "id": "ui_to_gateway",
+      "key": "2",
+      "from": "offline_ui",
+      "to": "fastapi_gateway",
+      "label": "POST /review, GET /result",
+      "animated": true
+    },
+    {
+      "id": "gateway_to_importers",
+      "key": "3",
+      "from": "fastapi_gateway",
+      "to": "importers_qc",
+      "label": "parse & QC payload",
+      "animated": true
+    },
+    {
+      "id": "importers_to_tier_a",
+      "key": "4",
+      "from": "importers_qc",
+      "to": "tier_a_catalogue",
+      "label": "GARC variants + FRS",
+      "animated": true
+    },
+    {
+      "id": "importers_to_tier_b",
+      "key": "5",
+      "from": "importers_qc",
+      "to": "tier_b_scorer",
+      "label": "variant tables",
+      "animated": true
+    },
+    {
+      "id": "tier_a_to_tier_b",
+      "key": "6",
+      "from": "tier_a_catalogue",
+      "to": "tier_b_scorer",
+      "label": "call drivers + pi_tr",
+      "animated": true
+    },
+    {
+      "id": "tier_a_to_surveillance",
+      "key": "7",
+      "from": "tier_a_catalogue",
+      "to": "surveillance_analytics",
+      "label": "call, veto & reflex",
+      "animated": true
+    },
+    {
+      "id": "tier_b_to_surveillance",
+      "key": "8",
+      "from": "tier_b_scorer",
+      "to": "surveillance_analytics",
+      "label": "p_adj & MLLS pi_hat",
+      "animated": true
+    },
+    {
+      "id": "gateway_to_batch",
+      "key": "9",
+      "from": "fastapi_gateway",
+      "to": "batch_memory",
+      "label": "owner-scoped LRU write",
+      "animated": true
+    },
+    {
+      "id": "tier_a_reads_artifacts",
+      "key": "10",
+      "from": "tier_a_catalogue",
+      "to": "frozen_artifacts",
+      "label": "read catalogue & LoF",
+      "animated": true
+    },
+    {
+      "id": "tier_b_reads_artifacts",
+      "key": "11",
+      "from": "tier_b_scorer",
+      "to": "frozen_artifacts",
+      "label": "read joblib & OOF",
+      "animated": true
+    },
+    {
+      "id": "surveillance_reads_artifacts",
+      "key": "12",
+      "from": "surveillance_analytics",
+      "to": "frozen_artifacts",
+      "label": "read evidence_store",
+      "animated": true
+    },
+    {
+      "id": "gateway_reads_archive",
+      "key": "13",
+      "from": "fastapi_gateway",
+      "to": "eval_archive",
+      "label": "read OOF replay & tables",
+      "animated": true
+    }
+  ],
+  "lanes": [],
+  "frames": [
+    {
+      "id": "0",
+      "kind": "security-group",
+      "label": "Privacy & Session Perimeter (Offline, No-Log)",
+      "x": 430,
+      "y": 242,
+      "width": 740,
+      "height": 316
+    },
+    {
+      "id": "1",
+      "kind": "region",
+      "label": "Deterministic Decision & Analytics Core",
+      "x": 430,
+      "y": 626,
+      "width": 740,
+      "height": 316
+    },
+    {
+      "id": "2",
+      "kind": "region",
+      "label": "Immutable Read-Only Stores (Zero Runtime Writes)",
+      "x": 10,
+      "y": 1010,
+      "width": 740,
+      "height": 124
+    }
+  ],
+  "phases": [],
+  "legend": [
+    {
+      "kind": "frontend",
+      "label": "Frontend"
+    },
+    {
+      "kind": "backend",
+      "label": "Backend"
+    },
+    {
+      "kind": "database",
+      "label": "Database"
+    },
+    {
+      "kind": "security",
+      "label": "Security"
+    },
+    {
+      "kind": "external",
+      "label": "External"
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/shaahir27/Discern",
+    "revision": "2b3eaad20da5f71e2d48ca692f67f827ec1be103",
+    "shortRevision": "2b3eaad",
+    "label": "shaahir27/Discern",
+    "href": "https://github.com/shaahir27/Discern/tree/2b3eaad20da5f71e2d48ca692f67f827ec1be103"
+  }
+}

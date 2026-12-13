@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "2b3eaad20da5f71e2d48ca692f67f827ec1be103",
+    "sourceKind": "working-tree",
+    "root": ".",
+    "url": "https://github.com/shaahir27/Discern.git",
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 17,
+    "snapshotId": "0627aea49578f76e9c10432a1a469bb2c937690ef1ca53c2135a7297b09225e4"
+  },
+  "grouping": {
+    "depth": 2,
+    "packageBoundaries": true,
+    "groups": []
+  },
+  "excluded": {
+    "roles": [
+      "generated",
+      "test"
+    ],
+    "files": 15
+  },
+  "modules": [
+    {
+      "id": "build_discern_demo",
+      "label": "build_discern_demo.py",
+      "path": "",
+      "files": 1,
+      "loc": 1807,
+      "fanIn": 0,
+      "fanOut": 0,
+      "instability": null,
+      "entry": [
+        "build_discern_demo.py"
+      ]
+    },
+    {
+      "id": "eval",
+      "label": "eval",
+      "path": "eval",
+      "files": 35,
+      "loc": 3365,
+      "fanIn": 0,
+      "fanOut": 1,
+      "instability": 1,
+      "entry": [
+        "eval/build_production.py",
+        "eval/e01_prep.py",
+        "eval/e02_who.py"
+      ]
+    },
+    {
+      "id": "src-discern",
+      "label": "src/discern",
+      "path": "src/discern",
+      "files": 32,
+      "loc": 4659,
+      "fanIn": 1,
+      "fanOut": 0,
+      "instability": 0,
+      "entry": [
+        "src/discern/__init__.py",
+        "src/discern/results_io.py",
+        "src/discern/features.py"
+      ]
+    }
+  ],
+  "fileModules": {
+    "build_discern_demo.py": "build_discern_demo",
+    "eval/build_production.py": "eval",
+    "eval/e01_prep.py": "eval",
+    "eval/e02_who.py": "eval",
+    "eval/e03_catalogue_cv.py": "eval",
+    "eval/e04_lr_f2.py": "eval",
+    "eval/e05_ablation.py": "eval",
+    "eval/e05b_model_comparison.py": "eval",
+    "eval/e06_cross_source.py": "eval",
+    "eval/e07_loso.py": "eval",
+    "eval/e08_novel_variant.py": "eval",
+    "eval/e09_hybrid.py": "eval",
+    "eval/e10_prevalence_shift.py": "eval",
+    "eval/e11_imbalance.py": "eval",
+    "eval/e12_priority.py": "eval",
+    "eval/e13_ppv_npv.py": "eval",
+    "eval/e14_conformal.py": "eval",
+    "eval/e15_voi.py": "eval",
+    "eval/e16_mechanism.py": "eval",
+    "eval/e17_mic_audit.py": "eval",
+    "eval/e18_expanded_training.py": "eval",
+    "eval/e18_head_to_head.py": "eval",
+    "eval/e18b_high_only.py": "eval",
+    "eval/e19_ship_decision.py": "eval",
+    "eval/e21_tuned_comparison.py": "eval",
+    "eval/e22_biophysics_full_cohort.py": "eval",
+    "eval/e23_novel_pipeline.py": "eval",
+    "eval/ext_km_validate.py": "eval",
+    "eval/ext_validate.py": "eval",
+    "eval/g8_context.py": "eval",
+    "eval/generate_docs.py": "eval",
+    "eval/km_cohort.py": "eval",
+    "eval/make_manifest.py": "eval",
+    "eval/panel_audit.py": "eval",
+    "eval/run_all.py": "eval",
+    "eval/verify.py": "eval",
+    "src/discern/__init__.py": "src-discern",
+    "src/discern/api/__init__.py": "src-discern",
+    "src/discern/api/app.py": "src-discern",
+    "src/discern/api/schemas.py": "src-discern",
+    "src/discern/catalogue.py": "src-discern",
+    "src/discern/cli.py": "src-discern",
+    "src/discern/conformal.py": "src-discern",
+    "src/discern/decision.py": "src-discern",
+    "src/discern/documentation.py": "src-discern",
+    "src/discern/domains.py": "src-discern",
+    "src/discern/evidence.py": "src-discern",
+    "src/discern/features.py": "src-discern",
+    "src/discern/grammar.py": "src-discern",
+    "src/discern/importers.py": "src-discern",
+    "src/discern/indel_canon.py": "src-discern",
+    "src/discern/label_shift.py": "src-discern",
+    "src/discern/longitudinal.py": "src-discern",
+    "src/discern/mechanism.py": "src-discern",
+    "src/discern/metrics.py": "src-discern",
+    "src/discern/model.py": "src-discern",
+    "src/discern/panels.py": "src-discern",
+    "src/discern/prep.py": "src-discern",
+    "src/discern/prevalence.py": "src-discern",
+    "src/discern/quality.py": "src-discern",
+    "src/discern/research.py": "src-discern",
+    "src/discern/results_io.py": "src-discern",
+    "src/discern/runner.py": "src-discern",
+    "src/discern/shrinkage.py": "src-discern",
+    "src/discern/splits.py": "src-discern",
+    "src/discern/structure.py": "src-discern",
+    "src/discern/surveillance.py": "src-discern",
+    "src/discern/voi.py": "src-discern"
+  },
+  "edges": [
+    {
+      "from": "eval",
+      "to": "src-discern",
+      "weight": 210,
+      "kinds": {
+        "eager": 210,
+        "implicit": 105,
+        "static": 210
+      },
+      "evidence": [
+        {
+          "file": "eval/build_production.py",
+          "line": 17,
+          "to": "src/discern/__init__.py",
+          "implicit": true
+        },
+        {
+          "file": "eval/build_production.py",
+          "line": 17,
+          "to": "src/discern/catalogue.py"
+        },
+        {
+          "file": "eval/build_production.py",
+          "line": 18,
+          "to": "src/discern/__init__.py",
+          "implicit": true
+        },
+        {
+          "file": "eval/build_production.py",
+          "line": 18,
+          "to": "src/discern/features.py"
+        },
+        {
+          "file": "eval/build_production.py",
+          "line": 19,
+          "to": "src/discern/__init__.py",
+          "implicit": true
+        }
+      ]
+    }
+  ],
+  "unresolved": {
+    "external": 460,
+    "outside": 0,
+    "unknown": 0,
+    "opaque": 0
+  }
+}

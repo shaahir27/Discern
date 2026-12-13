@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "5631eea1-581e-4f4e-bea3-a3f77a573398",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\Desktop\\project\\Discern\\.archify\\code-analysis\\.analysis-input-7232846667bd1837721dabe4.json",
+  "output": "D:\\Desktop\\project\\Discern\\.archify\\code-analysis\\architecture.html",
+  "specification": {
+    "sha256": "3aa22f8dd3dc98c6dec05f98c0cacf8b5d0a1bc64dc9502b36be40b95cbf0fa5",
+    "bytes": 16371
+  },
+  "artifact": {
+    "sha256": "4fe58ac7fec4f4f59e65c232860d5a03e352fda2e6b78f41b79eda114293ce9d",
+    "bytes": 976598
+  }
+}

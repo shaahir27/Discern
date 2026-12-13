@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "c0a446e2-8aad-4e8d-8f69-4ee6b7e75a95",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "D:\\Desktop\\project\\Discern\\.archify\\auth-and-core-flow.sequence.json",
+  "output": "D:\\Desktop\\project\\Discern\\.archify\\auth-and-core-flow.sequence.html",
+  "specification": {
+    "sha256": "10008f7c09d483f8ec20141b8caecb8ca921a77920618febf84d05feb8c98c8c",
+    "bytes": 8974
+  },
+  "artifact": {
+    "sha256": "ebf85cfe7f910e820132491d6daea9d73f8fb9640f227e6e22ee22c418b71a11",
+    "bytes": 944477
+  }
+}

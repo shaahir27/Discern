@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Desktop\\project\\Discern\\.archify\\overview.candidate.json",
+    "sha256": "188d4e4827e1de8d80f9daf82acfd26757b5b6f7cf0fed3b1ebd6d7dd028c40e",
+    "bytes": 16386
+  },
+  "artifact": {
+    "path": "D:\\Desktop\\project\\Discern\\.archify\\overview.html",
+    "sha256": "f1384268d199b1608d7c31a6e9113cb7da908470f3de714084f8d37f35025136",
+    "bytes": 976643
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Desktop\\project\\Discern\\.archify\\overview.review-2\\overview.finalize.json",
+    "summaryReceipt": "D:\\Desktop\\project\\Discern\\.archify\\overview.review-2\\overview.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Desktop\\project\\Discern\\.archify\\overview.review-2\\overview.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "2b3eaad20da5f71e2d48ca692f67f827ec1be103",
+    "count": 27
+  },
+  "codeAnalysisOffer": {
+    "action": "offer-code-analysis",
+    "reason": "Archify’s built-in Architecture Diagnosis adds component findings, a radial star map, and a rotatable 3D view of repository dependencies.",
+    "instruction": "Use the referenced pitch once per repository and wait for consent before starting.",
+    "dependencies": "installed",
+    "diagramButton": true,
+    "quality": "showcase",
+    "start": {
+      "argv": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "C:\\Users\\shaah\\.gemini\\config\\skills\\archify\\bin\\archify.mjs",
+        "start",
+        "D:\\Desktop\\project\\Discern",
+        "--ir",
+        "D:\\Desktop\\project\\Discern\\.archify\\overview.candidate.json",
+        "--quality",
+        "showcase"
+      ]
+    },
+    "linkedDiagrams": true,
+    "reference": "references/delivery-contract.md#architecture-diagnosis-offer"
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-12T18:04:28.956Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 12001,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "routesOverSuggestedBends": 2
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [],
+      "detours": [
+        {
+          "relationship": {
+            "id": "ui_to_gateway",
+            "from": "offline_ui",
+            "to": "fastapi_gateway",
+            "label": "POST /review, GET /result",
+            "collectionIndex": 2,
+            "artifactIndex": 3
+          },
+          "bends": 3,
+          "stretch": 1
+        },
+        {
+          "relationship": {
+            "id": "tier_b_reads_artifacts",
+            "from": "tier_b_scorer",
+            "to": "frozen_artifacts",
+            "label": "read joblib &amp; OOF",
+            "collectionIndex": 11,
+            "artifactIndex": 12
+          },
+          "bends": 3,
+          "stretch": 1.099
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "offline_ui → fastapi_gateway needs 3 bends: move node offline_ui or fastapi_gateway so they share a row or column with matching centers, or sit diagonally with a clear corner.",
+      "tier_b_scorer → frozen_artifacts needs 3 bends: move node tier_b_scorer or frozen_artifacts so they share a row or column with matching centers, or sit diagonally with a clear corner."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

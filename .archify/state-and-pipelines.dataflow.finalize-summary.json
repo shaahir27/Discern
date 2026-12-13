@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "dataflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Desktop\\project\\Discern\\.archify\\state-and-pipelines.dataflow.json",
+    "sha256": "a40279ffbdc2751a8a6259d78bdb0a0031e30b7f39a89af3a38d3b2ba570eeef",
+    "bytes": 11153
+  },
+  "artifact": {
+    "path": "D:\\Desktop\\project\\Discern\\.archify\\state-and-pipelines.dataflow.html",
+    "sha256": "169f4b010b0c0daad12ff36e525355caf5196405769c993dd952c8a25bff86b6",
+    "bytes": 955228
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Desktop\\project\\Discern\\.archify\\state-and-pipelines.dataflow.finalize.json",
+    "summaryReceipt": "D:\\Desktop\\project\\Discern\\.archify\\state-and-pipelines.dataflow.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Desktop\\project\\Discern\\.archify\\state-and-pipelines.dataflow.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "2b3eaad20da5f71e2d48ca692f67f827ec1be103",
+    "count": 17
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-12T18:04:28.956Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5494,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "routesOverSuggestedBends": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [],
+      "detours": [
+        {
+          "relationship": {
+            "id": "flow_engine_to_outputs",
+            "from": "tier_a_b_engine",
+            "to": "client_outputs",
+            "label": "JSON / CSV",
+            "collectionIndex": 9,
+            "artifactIndex": 10
+          },
+          "bends": 4,
+          "stretch": 1.329,
+          "directCorridorBlockers": [
+            {
+              "id": "session_cache",
+              "label": "Session LRU Cache",
+              "box": [
+                689,
+                356,
+                112,
+                58
+              ]
+            }
+          ]
+        }
+      ],
+      "truncated": false
+    },
+    "repair": "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings."
+  }
+}

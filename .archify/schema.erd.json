@@ -1,0 +1,328 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Discern Data & Artifact Schema",
+    "output": ".archify/schema.erd.html",
+    "locale": "en",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/shaahir27/Discern.git",
+      "revision": "2b3eaad20da5f71e2d48ca692f67f827ec1be103"
+    },
+    "views": [
+      {
+        "id": "training_cohort",
+        "label": "Cohort & OOF Lineage",
+        "focus": ["samples", "mutations", "oof_predictions", "rel_samples_mutations", "rel_samples_oof"],
+        "note": "Patient-grouped CRyPTIC and NICD isolates joined with normalized GARC variants and out-of-fold CV predictions."
+      },
+      {
+        "id": "inference_artifacts",
+        "label": "Catalogue & Mechanism Artifacts",
+        "focus": ["catalogue_rules", "evidence_store", "lof_effects", "rel_evidence_lof", "rel_evidence_catalogue"],
+        "note": "Read-only CSV artifacts supplying Tier A rules, Wilson carrier intervals, and truncating-LoF penetrance."
+      },
+      {
+        "id": "demo_and_sessions",
+        "label": "Replay & Upload Sessions",
+        "focus": ["oof_predictions", "held_out_samples", "uploaded_batch_session", "rel_oof_heldout"],
+        "note": "Zero-leakage CV replay isolates and bounded in-memory UploadedBatch LRU sessions (cap 16, keyed by owner)."
+      }
+    ]
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 140,
+    "gapY": 64
+  },
+  "entities": [
+    {
+      "id": "oof_predictions",
+      "label": "oof_predictions (Parquet)",
+      "sublabel": "11,868 CV replay predictions",
+      "tag": "Cohort Tables",
+      "row": 0,
+      "col": 0,
+      "sources": [
+        { "path": "eval/build_production.py", "line": 103, "end_line": 108 },
+        { "path": "src/discern/research.py", "line": 170, "end_line": 180 }
+      ],
+      "attributes": [
+        { "name": "UNIQUEID", "type": "large_string", "key": ["pk", "fk"], "references": "samples.UNIQUEID" },
+        { "name": "SRC", "type": "large_string" },
+        { "name": "SITEID", "type": "int64" },
+        { "name": "y", "type": "int64" },
+        { "name": "fold", "type": "int64" },
+        { "name": "cat_call", "type": "large_string" },
+        { "name": "p", "type": "double" }
+      ]
+    },
+    {
+      "id": "samples",
+      "label": "samples (Parquet)",
+      "sublabel": "11,868 isolates; SUBJID grouped",
+      "tag": "Cohort Tables",
+      "row": 1,
+      "col": 0,
+      "sources": [
+        { "path": "src/discern/prep.py", "line": 14, "end_line": 54 }
+      ],
+      "attributes": [
+        { "name": "UNIQUEID", "type": "large_string", "key": "pk" },
+        { "name": "DRUG", "type": "large_string" },
+        { "name": "SOURCE", "type": "large_string" },
+        { "name": "METHOD_3", "type": "large_string" },
+        { "name": "METHOD_MIC", "type": "large_string" },
+        { "name": "PHENOTYPE", "type": "large_string" },
+        { "name": "QUALITY", "type": "large_string" },
+        { "name": "SRC", "type": "large_string" },
+        { "name": "SITEID", "type": "int64" },
+        { "name": "SUBJID", "type": "large_string" },
+        { "name": "y", "type": "int64" }
+      ]
+    },
+    {
+      "id": "mutations",
+      "label": "mutations (Parquet)",
+      "sublabel": "25,554 GARC variant rows",
+      "tag": "Cohort Tables",
+      "row": 2,
+      "col": 0,
+      "sources": [
+        { "path": "src/discern/prep.py", "line": 35, "end_line": 54 }
+      ],
+      "attributes": [
+        { "name": "UNIQUEID", "type": "large_string", "key": "fk", "references": "samples.UNIQUEID" },
+        { "name": "GENE", "type": "large_string" },
+        { "name": "MUTATION", "type": "large_string" },
+        { "name": "REF", "type": "large_string" },
+        { "name": "ALT", "type": "large_string" },
+        { "name": "NUCLEOTIDE_NUMBER", "type": "double" },
+        { "name": "NUCLEOTIDE_INDEX", "type": "double" },
+        { "name": "GENE_POSITION", "type": "double" },
+        { "name": "CODES_PROTEIN", "type": "bool" },
+        { "name": "INDEL_LENGTH", "type": "double" },
+        { "name": "INDEL_NUCLEOTIDES", "type": "large_string" },
+        { "name": "AMINO_ACID_NUMBER", "type": "double" },
+        { "name": "AMINO_ACID_SEQUENCE", "type": "large_string" },
+        { "name": "NUMBER_NUCLEOTIDE_CHANGES", "type": "double" },
+        { "name": "IS_MINOR_ALLELE", "type": "bool" },
+        { "name": "MINOR_MUTATION", "type": "large_string" },
+        { "name": "FRS", "type": "double" },
+        { "name": "MUT", "type": "large_string" },
+        { "name": "FRSf", "type": "double" },
+        { "name": "suffix", "type": "string" },
+        { "name": "IS_SYN", "type": "bool" },
+        { "name": "IS_NULL", "type": "bool" },
+        { "name": "is_stop", "type": "bool" },
+        { "name": "is_indel", "type": "bool" },
+        { "name": "is_prom", "type": "bool" },
+        { "name": "is_mis", "type": "bool" },
+        { "name": "pos", "type": "double" }
+      ]
+    },
+    {
+      "id": "held_out_samples",
+      "label": "held_out_samples (CSV)",
+      "sublabel": "12 replay isolates (43 rows)",
+      "tag": "Demo & Sessions",
+      "row": 0,
+      "col": 1,
+      "sources": [
+        { "path": "eval/build_production.py", "line": 110, "end_line": 119 },
+        { "path": "src/discern/research.py", "line": 169, "end_line": 206 }
+      ],
+      "attributes": [
+        { "name": "sample_id", "type": "str", "key": ["pk", "fk"], "references": "oof_predictions.UNIQUEID" },
+        { "name": "gene", "type": "str", "key": "pk" },
+        { "name": "mutation", "type": "str", "key": "pk" },
+        { "name": "frs", "type": "float64" },
+        { "name": "cat_call", "type": "str" },
+        { "name": "p", "type": "float64" },
+        { "name": "y", "type": "int64" }
+      ]
+    },
+    {
+      "id": "uploaded_batch_session",
+      "label": "UploadedBatch (In-Memory)",
+      "sublabel": "Transient LRU <=16 batches",
+      "tag": "Demo & Sessions",
+      "row": 1,
+      "col": 1,
+      "sources": [
+        { "path": "src/discern/api/app.py", "line": 60, "end_line": 71 },
+        { "path": "src/discern/api/app.py", "line": 331, "end_line": 350 }
+      ],
+      "attributes": [
+        { "name": "id", "type": "str", "key": "pk" },
+        { "name": "owner", "type": "str" },
+        { "name": "quality", "type": "json" },
+        { "name": "records", "type": "json" },
+        { "name": "timelines", "type": "json" },
+        { "name": "prevalence", "type": "json" },
+        { "name": "rows", "type": "json" },
+        { "name": "alerts", "type": "json" },
+        { "name": "illustrative", "type": "bool" }
+      ]
+    },
+    {
+      "id": "catalogue_rules",
+      "label": "catalogue_bdq (CSV)",
+      "sublabel": "330 piezo rules (Tier A)",
+      "tag": "Model Artifacts",
+      "row": 0,
+      "col": 2,
+      "sources": [
+        { "path": "src/discern/catalogue.py", "line": 17, "end_line": 28 },
+        { "path": "eval/build_production.py", "line": 35, "end_line": 39 }
+      ],
+      "attributes": [
+        { "name": "GENBANK_REFERENCE", "type": "str" },
+        { "name": "CATALOGUE_NAME", "type": "str" },
+        { "name": "CATALOGUE_VERSION", "type": "float64" },
+        { "name": "CATALOGUE_GRAMMAR", "type": "str" },
+        { "name": "PREDICTION_VALUES", "type": "str" },
+        { "name": "DRUG", "type": "str" },
+        { "name": "MUTATION", "type": "str", "key": "pk" },
+        { "name": "PREDICTION", "type": "str" },
+        { "name": "SOURCE", "type": "str" },
+        { "name": "EVIDENCE", "type": "str" },
+        { "name": "OTHER", "type": "str" }
+      ]
+    },
+    {
+      "id": "evidence_store",
+      "label": "evidence_store (CSV)",
+      "sublabel": "CRyPTIC vs NICD Wilson CIs",
+      "tag": "Model Artifacts",
+      "row": 1,
+      "col": 2,
+      "sources": [
+        { "path": "eval/build_production.py", "line": 55, "end_line": 85 },
+        { "path": "src/discern/evidence.py", "line": 13, "end_line": 32 }
+      ],
+      "attributes": [
+        { "name": "variant", "type": "str", "key": "pk" },
+        { "name": "gene", "type": "str" },
+        { "name": "mutation", "type": "str" },
+        { "name": "n_carriers", "type": "int64" },
+        { "name": "n_resistant", "type": "int64" },
+        { "name": "pct_resistant", "type": "float64" },
+        { "name": "ci95_low", "type": "float64" },
+        { "name": "ci95_high", "type": "float64" },
+        { "name": "CRyPTIC_n", "type": "int64" },
+        { "name": "CRyPTIC_r", "type": "int64" },
+        { "name": "NICD_n", "type": "int64" },
+        { "name": "NICD_r", "type": "int64" }
+      ]
+    },
+    {
+      "id": "lof_effects",
+      "label": "lof_effects (CSV)",
+      "sublabel": "142 truncating LoF metrics",
+      "tag": "Model Artifacts",
+      "row": 2,
+      "col": 2,
+      "sources": [
+        { "path": "src/discern/mechanism.py", "line": 138, "end_line": 155 },
+        { "path": "src/discern/decision.py", "line": 59, "end_line": 68 }
+      ],
+      "attributes": [
+        { "name": "MUT", "type": "str", "key": ["pk", "fk"], "references": "evidence_store.variant" },
+        { "name": "type", "type": "str" },
+        { "name": "first_stop_aa", "type": "int64" },
+        { "name": "region", "type": "str" },
+        { "name": "high_conf", "type": "bool" },
+        { "name": "late_preserved", "type": "bool" },
+        { "name": "n_carriers", "type": "int64" },
+        { "name": "n_resistant", "type": "float64" },
+        { "name": "frac_resistant", "type": "float64" }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "rel_samples_mutations",
+      "from": "samples",
+      "to": "mutations",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "identifying": false,
+      "fromOptional": false,
+      "toOptional": true,
+      "label": "carries variants"
+    },
+    {
+      "id": "rel_samples_oof",
+      "from": "samples",
+      "to": "oof_predictions",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "identifying": true,
+      "fromOptional": false,
+      "toOptional": false,
+      "label": "CV scored as"
+    },
+    {
+      "id": "rel_oof_heldout",
+      "from": "oof_predictions",
+      "to": "held_out_samples",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "identifying": true,
+      "fromOptional": false,
+      "toOptional": true,
+      "label": "replayed in"
+    },
+    {
+      "id": "rel_evidence_lof",
+      "from": "evidence_store",
+      "to": "lof_effects",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "identifying": true,
+      "fromOptional": false,
+      "toOptional": true,
+      "label": "LoF penetrance"
+    },
+    {
+      "id": "rel_evidence_catalogue",
+      "from": "evidence_store",
+      "to": "catalogue_rules",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "identifying": false,
+      "fromOptional": true,
+      "toOptional": true,
+      "label": "18 wildcards excluded"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Patient-Grouped Cohort Lineage",
+      "items": [
+        "samples.UNIQUEID maps 1:1 to oof_predictions across all 11,868 isolates without training leakage.",
+        "GroupKFold splits on samples.SUBJID so longitudinal isolates from one patient never cross fold boundaries."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Catalogue Wildcards vs Evidence Store",
+      "items": [
+        "catalogue_bdq holds 330 piezo rows including 18 wildcard/LoF rules absent from evidence_store.variant.",
+        "The evidence_store to catalogue_rules relationship is therefore optional and non-identifying."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Zero-Disk Transient Upload Cache",
+      "items": [
+        "Uploaded lab batches never write to disk or SQL; UploadedBatch resides only in process OrderedDict state.",
+        "Cache evicts oldest batches past 16 entries and validates owner token equality before /result rendering."
+      ]
+    }
+  ]
+}

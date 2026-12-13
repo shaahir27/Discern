@@ -1,0 +1,2003 @@
+{
+  "schema_version": 1,
+  "repository": {
+    "revision": null,
+    "baseRevision": "2b3eaad20da5f71e2d48ca692f67f827ec1be103",
+    "sourceKind": "working-tree",
+    "root": ".",
+    "url": "https://github.com/shaahir27/Discern.git",
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 17,
+    "snapshotId": "0627aea49578f76e9c10432a1a469bb2c937690ef1ca53c2135a7297b09225e4"
+  },
+  "rules": [
+    "coupling/import-cycle",
+    "coupling/cycle",
+    "coupling/hub",
+    "coupling/concentration",
+    "coupling/internal-leak",
+    "complexity/function"
+  ],
+  "summary": {
+    "errors": 0,
+    "warnings": 10,
+    "info": 17,
+    "suppressed": 0
+  },
+  "analysis": {
+    "analyzer": {
+      "name": "@archify/code-analysis",
+      "version": "0.1.0-dev.1"
+    },
+    "language": "py",
+    "adapter": "pyright-parser@1.1.414/python-3.14",
+    "adapterRevision": 17,
+    "configDigest": "8660259ef7d80f9d5cab258353fe2697faef9f5e4142f5d715d65de7f1c8d090",
+    "ruleVersions": {
+      "complexity/function": 1,
+      "coupling/concentration": 1,
+      "coupling/cycle": 2,
+      "coupling/hub": 1,
+      "coupling/import-cycle": 3,
+      "coupling/internal-leak": 1
+    },
+    "coverage": {
+      "files": 68,
+      "excludedRoles": [
+        "generated",
+        "test"
+      ],
+      "parseErrors": []
+    }
+  },
+  "diagnostics": [
+    {
+      "id": "COMP-188e4190da63",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "FontLibrary._find_font in build_discern_demo.py has nesting depth 6 (16 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "build_discern_demo.py",
+        "function": "FontLibrary._find_font",
+        "line": 387,
+        "endLine": 402
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 8,
+        "nesting": 6,
+        "deepestLine": 398,
+        "length": 16
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "build_discern_demo.py"
+        ],
+        "lines": [
+          387,
+          402
+        ],
+        "sha256": "99265f70c091c772b06fa906a658ee2cd9980045bdce57cc9dae97743266d956"
+      }
+    },
+    {
+      "id": "COMP-4bddce8015af",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "OverlayAssets.draw_morphing_caption_dock in build_discern_demo.py has cyclomatic complexity 21 (142 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "build_discern_demo.py",
+        "function": "OverlayAssets.draw_morphing_caption_dock",
+        "line": 842,
+        "endLine": 983
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 21,
+        "nesting": 2,
+        "deepestLine": 858,
+        "length": 142
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "build_discern_demo.py"
+        ],
+        "lines": [
+          842,
+          983
+        ],
+        "sha256": "cf7f68189f434c5e13e9df4b27ba7bd0b88c02c17382a4ae5bc001ef43233813"
+      }
+    },
+    {
+      "id": "COMP-87be81ce4354",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "OverlayAssets.render_outro_frame in build_discern_demo.py has cyclomatic complexity 17 (91 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "build_discern_demo.py",
+        "function": "OverlayAssets.render_outro_frame",
+        "line": 1317,
+        "endLine": 1407
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 17,
+        "nesting": 3,
+        "deepestLine": 1331,
+        "length": 91
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "build_discern_demo.py"
+        ],
+        "lines": [
+          1317,
+          1407
+        ],
+        "sha256": "87be0e6683263919f98636550316ba4dec4fb8be67131b2696f5311b8b5e9117"
+      }
+    },
+    {
+      "id": "COMP-4ac275949f6c",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "render_video in build_discern_demo.py has cyclomatic complexity 16 (124 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "build_discern_demo.py",
+        "function": "render_video",
+        "line": 1637,
+        "endLine": 1760
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 16,
+        "nesting": 3,
+        "deepestLine": 1707,
+        "length": 124
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "build_discern_demo.py"
+        ],
+        "lines": [
+          1637,
+          1760
+        ],
+        "sha256": "692c60a77ab3b42c87ce40ad5fd89518d08c94d423a1fb260e2ffedb17ee6946"
+      }
+    },
+    {
+      "id": "COMP-f01e1c63b3f6",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "main in eval/e19_ship_decision.py has cyclomatic complexity 27 (104 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "eval/e19_ship_decision.py",
+        "function": "main",
+        "line": 47,
+        "endLine": 150
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 27,
+        "nesting": 1,
+        "deepestLine": 69,
+        "length": 104
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "eval/e19_ship_decision.py"
+        ],
+        "lines": [
+          47,
+          150
+        ],
+        "sha256": "ac5057617996153dc67a0e9694376b647a7c987f0bb32ee10f0c611c266d1ac6"
+      }
+    },
+    {
+      "id": "COMP-394f12629090",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "check_result in eval/verify.py has cyclomatic complexity 22 (51 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "eval/verify.py",
+        "function": "check_result",
+        "line": 18,
+        "endLine": 68
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 22,
+        "nesting": 2,
+        "deepestLine": 42,
+        "length": 51
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "eval/verify.py"
+        ],
+        "lines": [
+          18,
+          68
+        ],
+        "sha256": "a0703a9184772b6c4b2b329aa6fb02de6cfb690d404e402a7180d2b1f4137d56"
+      }
+    },
+    {
+      "id": "COMP-72d7e770308d",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "parse_upload in src/discern/api/app.py has cyclomatic complexity 28 (54 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/discern/api/app.py",
+        "function": "parse_upload",
+        "line": 353,
+        "endLine": 406
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 28,
+        "nesting": 3,
+        "deepestLine": 361,
+        "length": 54
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/discern/api/app.py"
+        ],
+        "lines": [
+          353,
+          406
+        ],
+        "sha256": "7834fdfb6f849f116f28ec63205e561a5762c471094acc000d778615b6465fef"
+      }
+    },
+    {
+      "id": "COMP-82abe680dbe6",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "Predictor._warnings in src/discern/decision.py has cyclomatic complexity 20 (23 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/discern/decision.py",
+        "function": "Predictor._warnings",
+        "line": 243,
+        "endLine": 265
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 20,
+        "nesting": 1,
+        "deepestLine": 246,
+        "length": 23
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/discern/decision.py"
+        ],
+        "lines": [
+          243,
+          265
+        ],
+        "sha256": "de3200406796431629713ef37312e191d87caa6218802f4c02501e24d14f470f"
+      }
+    },
+    {
+      "id": "COMP-b4996219d430",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "Predictor.predict in src/discern/decision.py has cyclomatic complexity 49 (136 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/discern/decision.py",
+        "function": "Predictor.predict",
+        "line": 106,
+        "endLine": 241
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 49,
+        "nesting": 4,
+        "deepestLine": 178,
+        "length": 136
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/discern/decision.py"
+        ],
+        "lines": [
+          106,
+          241
+        ],
+        "sha256": "b982ca48224eb4901431f0c6e666999cab57b6000b7086f122f43ebdc40174ae"
+      }
+    },
+    {
+      "id": "COMP-4fcab7969f4d",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "_build_promoter_track in src/discern/domains.py has cyclomatic complexity 18 (84 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/discern/domains.py",
+        "function": "_build_promoter_track",
+        "line": 187,
+        "endLine": 270
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 18,
+        "nesting": 2,
+        "deepestLine": 201,
+        "length": 84
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/discern/domains.py"
+        ],
+        "lines": [
+          187,
+          270
+        ],
+        "sha256": "dd94a947d00b7fc36ccb10104d0e0e2364690f1cbc5913ccb406dd528dbc7879"
+      }
+    },
+    {
+      "id": "COMP-e7205aa6bbd4",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "_resolve_position in src/discern/domains.py has cyclomatic complexity 19 (45 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/discern/domains.py",
+        "function": "_resolve_position",
+        "line": 140,
+        "endLine": 184
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 19,
+        "nesting": 3,
+        "deepestLine": 158,
+        "length": 45
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/discern/domains.py"
+        ],
+        "lines": [
+          140,
+          184
+        ],
+        "sha256": "ee3ecc2d3083ab11dc10c972240e1a0096e8eb97596aaba16713fda3a9804330"
+      }
+    },
+    {
+      "id": "COMP-f6178b199799",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "build_domain_track in src/discern/domains.py has cyclomatic complexity 34 (117 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/discern/domains.py",
+        "function": "build_domain_track",
+        "line": 273,
+        "endLine": 389
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 34,
+        "nesting": 3,
+        "deepestLine": 346,
+        "length": 117
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/discern/domains.py"
+        ],
+        "lines": [
+          273,
+          389
+        ],
+        "sha256": "a674caedf69a4d3b2a758ac046d009e876b5cda5478623753d0a55dc208c73c6"
+      }
+    },
+    {
+      "id": "COMP-ddbe52e6e589",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "detect_and_parse_upload in src/discern/importers.py has cyclomatic complexity 40 (79 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/discern/importers.py",
+        "function": "detect_and_parse_upload",
+        "line": 107,
+        "endLine": 185
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 40,
+        "nesting": 4,
+        "deepestLine": 160,
+        "length": 79
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/discern/importers.py"
+        ],
+        "lines": [
+          107,
+          185
+        ],
+        "sha256": "143971e7be934f59d1f0a29a8bc1352d7db36c67dc5ce18245660185ba24ca4d"
+      }
+    },
+    {
+      "id": "COMP-30bc0f45ee0b",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "hgvs_to_garc in src/discern/importers.py has cyclomatic complexity 17 (59 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/discern/importers.py",
+        "function": "hgvs_to_garc",
+        "line": 31,
+        "endLine": 89
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 17,
+        "nesting": 2,
+        "deepestLine": 42,
+        "length": 59
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/discern/importers.py"
+        ],
+        "lines": [
+          31,
+          89
+        ],
+        "sha256": "44ba8bc14353f84f9c3bd81523e05994363f3436b8176284f7699c6fe25ab08f"
+      }
+    },
+    {
+      "id": "COMP-60628bba9402",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "analyze_patient_timelines in src/discern/longitudinal.py has cyclomatic complexity 56 and nesting depth 6 (143 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/discern/longitudinal.py",
+        "function": "analyze_patient_timelines",
+        "line": 45,
+        "endLine": 187
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 56,
+        "nesting": 6,
+        "deepestLine": 121,
+        "length": 143
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/discern/longitudinal.py"
+        ],
+        "lines": [
+          45,
+          187
+        ],
+        "sha256": "a09b7896d950355aedd8cdd8fe2e4f5b23193d90d652eda69948b166e4c890c8"
+      }
+    },
+    {
+      "id": "COMP-521b7bf06cd0",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "_is_homopolymer in src/discern/mechanism.py has cyclomatic complexity 15 (21 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/discern/mechanism.py",
+        "function": "_is_homopolymer",
+        "line": 62,
+        "endLine": 82
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 1,
+        "deepestLine": 64,
+        "length": 21
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/discern/mechanism.py"
+        ],
+        "lines": [
+          62,
+          82
+        ],
+        "sha256": "b6c5cc9135cc1b88bac06529846c676a0a25dde798fb3b943cc742e4c4aa9b28"
+      }
+    },
+    {
+      "id": "COMP-d6c0e7c6d290",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "audit_sample_panel in src/discern/panels.py has cyclomatic complexity 25 (77 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/discern/panels.py",
+        "function": "audit_sample_panel",
+        "line": 79,
+        "endLine": 155
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 25,
+        "nesting": 3,
+        "deepestLine": 101,
+        "length": 77
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/discern/panels.py"
+        ],
+        "lines": [
+          79,
+          155
+        ],
+        "sha256": "dd19818aefddcb6c362c0aab2966137f09e96e17b7fa4da25618c2fa18de19cd"
+      }
+    },
+    {
+      "id": "COMP-61aef5536c3f",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "check_csv_quality in src/discern/quality.py has cyclomatic complexity 69 (361 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/discern/quality.py",
+        "function": "check_csv_quality",
+        "line": 22,
+        "endLine": 382
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 25,
+          "nesting": 6
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 69,
+        "nesting": 5,
+        "deepestLine": 318,
+        "length": 361
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/discern/quality.py"
+        ],
+        "lines": [
+          22,
+          382
+        ],
+        "sha256": "0b3548688c1a37f01a4002c650d5d3f137ac5f7896172f1ebd12b85285580da5"
+      }
+    },
+    {
+      "id": "COMP-d4a4defe06ce",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "Archive.__init__ in src/discern/research.py has cyclomatic complexity 24 (52 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/discern/research.py",
+        "function": "Archive.__init__",
+        "line": 159,
+        "endLine": 210
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 24,
+        "nesting": 2,
+        "deepestLine": 197,
+        "length": 52
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/discern/research.py"
+        ],
+        "lines": [
+          159,
+          210
+        ],
+        "sha256": "1a208333bf6affedd896872686fb177b09e0803c84d74d8772855efc02a5219f"
+      }
+    },
+    {
+      "id": "COMP-2fd0e2bc6a41",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "Archive.imported_ids in src/discern/research.py has cyclomatic complexity 15 (32 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/discern/research.py",
+        "function": "Archive.imported_ids",
+        "line": 215,
+        "endLine": 246
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 3,
+        "deepestLine": 230,
+        "length": 32
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/discern/research.py"
+        ],
+        "lines": [
+          215,
+          246
+        ],
+        "sha256": "c5ef76f54c7496dcadb6208ba518ad605ae31658baac3e2f1f6c609ae7eabdb4"
+      }
+    },
+    {
+      "id": "COMP-8500240240f9",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "read_batch in src/discern/research.py has cyclomatic complexity 23 and nesting depth 5 (40 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/discern/research.py",
+        "function": "read_batch",
+        "line": 76,
+        "endLine": 115
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 23,
+        "nesting": 5,
+        "deepestLine": 107,
+        "length": 40
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/discern/research.py"
+        ],
+        "lines": [
+          76,
+          115
+        ],
+        "sha256": "2482672f3bd78da4ed5e62c44e51efff8c4ddd83b2ed4f69fbafdb891bf49c7a"
+      }
+    },
+    {
+      "id": "COMP-69709b772cd2",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "_metrics_tables in src/discern/results_io.py has cyclomatic complexity 15 (17 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/discern/results_io.py",
+        "function": "_metrics_tables",
+        "line": 211,
+        "endLine": 227
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 15,
+        "nesting": 1,
+        "deepestLine": 216,
+        "length": 17
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/discern/results_io.py"
+        ],
+        "lines": [
+          211,
+          227
+        ],
+        "sha256": "670d33b715bb22b510050f6e283d33ffea9dc8f52877850be3391c4344415de5"
+      }
+    },
+    {
+      "id": "COMP-35a6d9066376",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "parse_pdb in src/discern/structure.py has cyclomatic complexity 18 (49 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/discern/structure.py",
+        "function": "parse_pdb",
+        "line": 84,
+        "endLine": 132
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 18,
+        "nesting": 3,
+        "deepestLine": 105,
+        "length": 49
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/discern/structure.py"
+        ],
+        "lines": [
+          84,
+          132
+        ],
+        "sha256": "7abb98af35cfa58c9b06cdf93cbb27bc0ea3f95b1c3261d6b93bf83a145eea6f"
+      }
+    },
+    {
+      "id": "COMP-33f7fd5a3099",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "sample_biophysical_features in src/discern/structure.py has cyclomatic complexity 19 (43 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/discern/structure.py",
+        "function": "sample_biophysical_features",
+        "line": 152,
+        "endLine": 194
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 19,
+        "nesting": 2,
+        "deepestLine": 171,
+        "length": 43
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/discern/structure.py"
+        ],
+        "lines": [
+          152,
+          194
+        ],
+        "sha256": "1bc4bcc2260e17750e2bd444732c5afd450a859b039ed472c317c3b853e12d7f"
+      }
+    },
+    {
+      "id": "COMP-019d7bfe80dc",
+      "code": "complexity/function",
+      "dimension": "complexity",
+      "severity": "info",
+      "confidence": 1,
+      "message": "batch_recurrence_audit in src/discern/surveillance.py has cyclomatic complexity 17 (88 lines). More independent paths make it harder to read and to test fully; this is a maintenance signal, not a defect.",
+      "subject": {
+        "file": "src/discern/surveillance.py",
+        "function": "batch_recurrence_audit",
+        "line": 26,
+        "endLine": 113
+      },
+      "evidence": {
+        "threshold": {
+          "complexity": 15,
+          "nesting": 5
+        },
+        "thresholds": {
+          "info": {
+            "complexity": 15,
+            "nesting": 5
+          },
+          "warning": {
+            "complexity": 25,
+            "nesting": 6
+          }
+        },
+        "complexity": 17,
+        "nesting": 3,
+        "deepestLine": 47,
+        "length": 88
+      },
+      "supportedFixes": [
+        "start at the deepest nested block: extract it into a named helper with its own tests",
+        "replace long if/elif chains on one value with a lookup table or dispatch",
+        "return early for edge cases so the main path is not nested",
+        "if the branching is inherent, raise the threshold in the analysis config rather than splitting artificially"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "src/discern/surveillance.py"
+        ],
+        "lines": [
+          26,
+          113
+        ],
+        "sha256": "b4aa887b998ec467184ebb3daeb7baf4bac18dd381e2b88c2d796766e507fa3d"
+      }
+    },
+    {
+      "id": "COUP-ae5fff6cb5c4",
+      "code": "coupling/concentration",
+      "dimension": "coupling",
+      "severity": "warning",
+      "confidence": 1,
+      "message": "build_discern_demo.py is 1807 lines long (threshold 1500). A file this size is hard to review and to find things in; whether to split it depends on what it is responsible for.",
+      "subject": {
+        "file": "build_discern_demo.py"
+      },
+      "evidence": {
+        "reasons": [
+          "file"
+        ],
+        "loc": 1807,
+        "module": "build_discern_demo",
+        "threshold": {
+          "fileLines": 1500
+        }
+      },
+      "supportedFixes": [
+        "look for groups of functions that are used together and by the same callers; each group can become its own file",
+        "if the file is one cohesive unit (a generated-like table, one long algorithm), accept the finding with that reason"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "build_discern_demo.py"
+        ],
+        "sha256": "2f89aa2ee92eafd2cb9c38e56e561099616d6c1f66581b7d212f7ab400e8b62d"
+      }
+    },
+    {
+      "id": "COUP-aeb93f38dd19",
+      "code": "coupling/internal-leak",
+      "dimension": "coupling",
+      "severity": "info",
+      "confidence": 1,
+      "message": "src/discern has an entry point (src/discern/__init__.py), but 105 imports from 1 module reach 18 of its internal files directly.",
+      "subject": {
+        "module": "src-discern"
+      },
+      "evidence": {
+        "entries": [
+          "src/discern/__init__.py"
+        ],
+        "entrySource": "detected",
+        "internalFiles": [
+          "src/discern/catalogue.py",
+          "src/discern/conformal.py",
+          "src/discern/documentation.py",
+          "src/discern/features.py",
+          "src/discern/grammar.py",
+          "src/discern/mechanism.py",
+          "src/discern/metrics.py",
+          "src/discern/model.py",
+          "src/discern/panels.py",
+          "src/discern/prep.py",
+          "src/discern/prevalence.py",
+          "src/discern/research.py",
+          "src/discern/results_io.py",
+          "src/discern/runner.py",
+          "src/discern/shrinkage.py",
+          "src/discern/splits.py",
+          "src/discern/structure.py",
+          "src/discern/voi.py"
+        ],
+        "moduleFiles": 32,
+        "consumers": [
+          "eval"
+        ],
+        "viaEntry": 105,
+        "totalImports": 105,
+        "files": [
+          "eval/build_production.py",
+          "eval/e01_prep.py",
+          "eval/e02_who.py",
+          "eval/e03_catalogue_cv.py",
+          "eval/e04_lr_f2.py",
+          "eval/e05_ablation.py",
+          "eval/e05b_model_comparison.py",
+          "eval/e06_cross_source.py",
+          "eval/e07_loso.py",
+          "eval/e08_novel_variant.py",
+          "eval/e09_hybrid.py",
+          "eval/e10_prevalence_shift.py",
+          "eval/e11_imbalance.py",
+          "eval/e12_priority.py",
+          "eval/e13_ppv_npv.py",
+          "eval/e14_conformal.py",
+          "eval/e15_voi.py",
+          "eval/e16_mechanism.py",
+          "eval/e17_mic_audit.py",
+          "eval/e18_expanded_training.py",
+          "eval/e18_head_to_head.py",
+          "eval/e18b_high_only.py",
+          "eval/e19_ship_decision.py",
+          "eval/e21_tuned_comparison.py",
+          "eval/e22_biophysics_full_cohort.py",
+          "eval/e23_novel_pipeline.py",
+          "eval/ext_km_validate.py",
+          "eval/ext_validate.py",
+          "eval/g8_context.py",
+          "eval/generate_docs.py",
+          "eval/km_cohort.py",
+          "eval/panel_audit.py"
+        ],
+        "imports": [
+          {
+            "file": "eval/build_production.py",
+            "line": 17,
+            "to": "src/discern/catalogue.py"
+          },
+          {
+            "file": "eval/build_production.py",
+            "line": 18,
+            "to": "src/discern/features.py"
+          },
+          {
+            "file": "eval/build_production.py",
+            "line": 19,
+            "to": "src/discern/model.py"
+          },
+          {
+            "file": "eval/build_production.py",
+            "line": 20,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e01_prep.py",
+            "line": 9,
+            "to": "src/discern/prep.py"
+          },
+          {
+            "file": "eval/e01_prep.py",
+            "line": 10,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e02_who.py",
+            "line": 10,
+            "to": "src/discern/catalogue.py"
+          },
+          {
+            "file": "eval/e02_who.py",
+            "line": 11,
+            "to": "src/discern/metrics.py"
+          },
+          {
+            "file": "eval/e02_who.py",
+            "line": 12,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e03_catalogue_cv.py",
+            "line": 12,
+            "to": "src/discern/catalogue.py"
+          },
+          {
+            "file": "eval/e03_catalogue_cv.py",
+            "line": 13,
+            "to": "src/discern/metrics.py"
+          },
+          {
+            "file": "eval/e03_catalogue_cv.py",
+            "line": 14,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e04_lr_f2.py",
+            "line": 12,
+            "to": "src/discern/features.py"
+          },
+          {
+            "file": "eval/e04_lr_f2.py",
+            "line": 13,
+            "to": "src/discern/model.py"
+          },
+          {
+            "file": "eval/e04_lr_f2.py",
+            "line": 14,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e05_ablation.py",
+            "line": 13,
+            "to": "src/discern/features.py"
+          },
+          {
+            "file": "eval/e05_ablation.py",
+            "line": 14,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e05_ablation.py",
+            "line": 15,
+            "to": "src/discern/runner.py"
+          },
+          {
+            "file": "eval/e05b_model_comparison.py",
+            "line": 19,
+            "to": "src/discern/features.py"
+          },
+          {
+            "file": "eval/e05b_model_comparison.py",
+            "line": 20,
+            "to": "src/discern/model.py"
+          },
+          {
+            "file": "eval/e05b_model_comparison.py",
+            "line": 21,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e05b_model_comparison.py",
+            "line": 22,
+            "to": "src/discern/runner.py"
+          },
+          {
+            "file": "eval/e06_cross_source.py",
+            "line": 12,
+            "to": "src/discern/features.py"
+          },
+          {
+            "file": "eval/e06_cross_source.py",
+            "line": 13,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e06_cross_source.py",
+            "line": 14,
+            "to": "src/discern/runner.py"
+          },
+          {
+            "file": "eval/e06_cross_source.py",
+            "line": 15,
+            "to": "src/discern/splits.py"
+          },
+          {
+            "file": "eval/e07_loso.py",
+            "line": 11,
+            "to": "src/discern/features.py"
+          },
+          {
+            "file": "eval/e07_loso.py",
+            "line": 12,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e07_loso.py",
+            "line": 13,
+            "to": "src/discern/runner.py"
+          },
+          {
+            "file": "eval/e07_loso.py",
+            "line": 14,
+            "to": "src/discern/splits.py"
+          },
+          {
+            "file": "eval/e08_novel_variant.py",
+            "line": 15,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e08_novel_variant.py",
+            "line": 16,
+            "to": "src/discern/structure.py"
+          },
+          {
+            "file": "eval/e09_hybrid.py",
+            "line": 12,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e10_prevalence_shift.py",
+            "line": 11,
+            "to": "src/discern/features.py"
+          },
+          {
+            "file": "eval/e10_prevalence_shift.py",
+            "line": 12,
+            "to": "src/discern/prevalence.py"
+          },
+          {
+            "file": "eval/e10_prevalence_shift.py",
+            "line": 13,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e10_prevalence_shift.py",
+            "line": 14,
+            "to": "src/discern/runner.py"
+          },
+          {
+            "file": "eval/e10_prevalence_shift.py",
+            "line": 15,
+            "to": "src/discern/splits.py"
+          },
+          {
+            "file": "eval/e11_imbalance.py",
+            "line": 14,
+            "to": "src/discern/features.py"
+          },
+          {
+            "file": "eval/e11_imbalance.py",
+            "line": 15,
+            "to": "src/discern/model.py"
+          },
+          {
+            "file": "eval/e11_imbalance.py",
+            "line": 16,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e12_priority.py",
+            "line": 12,
+            "to": "src/discern/catalogue.py"
+          },
+          {
+            "file": "eval/e12_priority.py",
+            "line": 13,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e13_ppv_npv.py",
+            "line": 8,
+            "to": "src/discern/prevalence.py"
+          },
+          {
+            "file": "eval/e13_ppv_npv.py",
+            "line": 9,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e14_conformal.py",
+            "line": 16,
+            "to": "src/discern/conformal.py"
+          },
+          {
+            "file": "eval/e14_conformal.py",
+            "line": 17,
+            "to": "src/discern/shrinkage.py"
+          },
+          {
+            "file": "eval/e14_conformal.py",
+            "line": 18,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e15_voi.py",
+            "line": 16,
+            "to": "src/discern/catalogue.py"
+          },
+          {
+            "file": "eval/e15_voi.py",
+            "line": 17,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e15_voi.py",
+            "line": 18,
+            "to": "src/discern/voi.py"
+          },
+          {
+            "file": "eval/e16_mechanism.py",
+            "line": 19,
+            "to": "src/discern/mechanism.py"
+          },
+          {
+            "file": "eval/e16_mechanism.py",
+            "line": 20,
+            "to": "src/discern/catalogue.py"
+          },
+          {
+            "file": "eval/e16_mechanism.py",
+            "line": 21,
+            "to": "src/discern/features.py"
+          },
+          {
+            "file": "eval/e16_mechanism.py",
+            "line": 22,
+            "to": "src/discern/metrics.py"
+          },
+          {
+            "file": "eval/e16_mechanism.py",
+            "line": 23,
+            "to": "src/discern/model.py"
+          },
+          {
+            "file": "eval/e16_mechanism.py",
+            "line": 24,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e16_mechanism.py",
+            "line": 25,
+            "to": "src/discern/runner.py"
+          },
+          {
+            "file": "eval/e16_mechanism.py",
+            "line": 26,
+            "to": "src/discern/splits.py"
+          },
+          {
+            "file": "eval/e17_mic_audit.py",
+            "line": 18,
+            "to": "src/discern/model.py"
+          },
+          {
+            "file": "eval/e17_mic_audit.py",
+            "line": 19,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e18_expanded_training.py",
+            "line": 18,
+            "to": "src/discern/features.py"
+          },
+          {
+            "file": "eval/e18_expanded_training.py",
+            "line": 19,
+            "to": "src/discern/grammar.py"
+          },
+          {
+            "file": "eval/e18_expanded_training.py",
+            "line": 20,
+            "to": "src/discern/model.py"
+          },
+          {
+            "file": "eval/e18_expanded_training.py",
+            "line": 21,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e18_expanded_training.py",
+            "line": 22,
+            "to": "src/discern/runner.py"
+          },
+          {
+            "file": "eval/e18_expanded_training.py",
+            "line": 23,
+            "to": "src/discern/splits.py"
+          },
+          {
+            "file": "eval/e18_head_to_head.py",
+            "line": 18,
+            "to": "src/discern/catalogue.py"
+          },
+          {
+            "file": "eval/e18_head_to_head.py",
+            "line": 19,
+            "to": "src/discern/metrics.py"
+          },
+          {
+            "file": "eval/e18_head_to_head.py",
+            "line": 20,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e18b_high_only.py",
+            "line": 17,
+            "to": "src/discern/features.py"
+          },
+          {
+            "file": "eval/e18b_high_only.py",
+            "line": 18,
+            "to": "src/discern/model.py"
+          },
+          {
+            "file": "eval/e18b_high_only.py",
+            "line": 19,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e18b_high_only.py",
+            "line": 20,
+            "to": "src/discern/runner.py"
+          },
+          {
+            "file": "eval/e18b_high_only.py",
+            "line": 21,
+            "to": "src/discern/splits.py"
+          },
+          {
+            "file": "eval/e18b_high_only.py",
+            "line": 71,
+            "to": "src/discern/grammar.py"
+          },
+          {
+            "file": "eval/e19_ship_decision.py",
+            "line": 16,
+            "to": "src/discern/mechanism.py"
+          },
+          {
+            "file": "eval/e19_ship_decision.py",
+            "line": 17,
+            "to": "src/discern/catalogue.py"
+          },
+          {
+            "file": "eval/e19_ship_decision.py",
+            "line": 18,
+            "to": "src/discern/metrics.py"
+          },
+          {
+            "file": "eval/e19_ship_decision.py",
+            "line": 19,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e21_tuned_comparison.py",
+            "line": 22,
+            "to": "src/discern/features.py"
+          },
+          {
+            "file": "eval/e21_tuned_comparison.py",
+            "line": 23,
+            "to": "src/discern/grammar.py"
+          },
+          {
+            "file": "eval/e21_tuned_comparison.py",
+            "line": 24,
+            "to": "src/discern/model.py"
+          },
+          {
+            "file": "eval/e21_tuned_comparison.py",
+            "line": 25,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/e21_tuned_comparison.py",
+            "line": 26,
+            "to": "src/discern/runner.py"
+          },
+          {
+            "file": "eval/e22_biophysics_full_cohort.py",
+            "line": 13,
+            "to": "src/discern/features.py"
+          },
+          {
+            "file": "eval/e22_biophysics_full_cohort.py",
+            "line": 14,
+            "to": "src/discern/model.py"
+          },
+          {
+            "file": "eval/e22_biophysics_full_cohort.py",
+            "line": 15,
+            "to": "src/discern/structure.py"
+          },
+          {
+            "file": "eval/e22_biophysics_full_cohort.py",
+            "line": 16,
+            "to": "src/discern/metrics.py"
+          },
+          {
+            "file": "eval/e23_novel_pipeline.py",
+            "line": 18,
+            "to": "src/discern/features.py"
+          },
+          {
+            "file": "eval/e23_novel_pipeline.py",
+            "line": 19,
+            "to": "src/discern/model.py"
+          },
+          {
+            "file": "eval/ext_km_validate.py",
+            "line": 22,
+            "to": "src/discern/catalogue.py"
+          },
+          {
+            "file": "eval/ext_km_validate.py",
+            "line": 23,
+            "to": "src/discern/features.py"
+          },
+          {
+            "file": "eval/ext_km_validate.py",
+            "line": 24,
+            "to": "src/discern/metrics.py"
+          },
+          {
+            "file": "eval/ext_km_validate.py",
+            "line": 25,
+            "to": "src/discern/model.py"
+          },
+          {
+            "file": "eval/ext_km_validate.py",
+            "line": 26,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/ext_validate.py",
+            "line": 17,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/g8_context.py",
+            "line": 14,
+            "to": "src/discern/features.py"
+          },
+          {
+            "file": "eval/g8_context.py",
+            "line": 15,
+            "to": "src/discern/metrics.py"
+          },
+          {
+            "file": "eval/g8_context.py",
+            "line": 16,
+            "to": "src/discern/research.py"
+          },
+          {
+            "file": "eval/g8_context.py",
+            "line": 17,
+            "to": "src/discern/results_io.py"
+          },
+          {
+            "file": "eval/generate_docs.py",
+            "line": 8,
+            "to": "src/discern/documentation.py"
+          },
+          {
+            "file": "eval/generate_docs.py",
+            "line": 9,
+            "to": "src/discern/research.py"
+          },
+          {
+            "file": "eval/km_cohort.py",
+            "line": 9,
+            "to": "src/discern/grammar.py"
+          },
+          {
+            "file": "eval/panel_audit.py",
+            "line": 8,
+            "to": "src/discern/panels.py"
+          }
+        ],
+        "threshold": {
+          "minFiles": 3
+        }
+      },
+      "supportedFixes": [
+        "export what consumers need from src/discern/__init__.py and change the cited imports to use it",
+        "if a file is meant to be public, add it to rules.coupling.internalLeak.entries"
+      ],
+      "evidenceDigest": {
+        "files": [
+          "eval/build_production.py",
+          "eval/e01_prep.py",
+          "eval/e02_who.py",
+          "eval/e03_catalogue_cv.py",
+          "eval/e04_lr_f2.py",
+          "eval/e05_ablation.py",
+          "eval/e05b_model_comparison.py",
+          "eval/e06_cross_source.py",
+          "eval/e07_loso.py",
+          "eval/e08_novel_variant.py",
+          "eval/e09_hybrid.py",
+          "eval/e10_prevalence_shift.py",
+          "eval/e11_imbalance.py",
+          "eval/e12_priority.py",
+          "eval/e13_ppv_npv.py",
+          "eval/e14_conformal.py",
+          "eval/e15_voi.py",
+          "eval/e16_mechanism.py",
+          "eval/e17_mic_audit.py",
+          "eval/e18_expanded_training.py",
+          "eval/e18_head_to_head.py",
+          "eval/e18b_high_only.py",
+          "eval/e19_ship_decision.py",
+          "eval/e21_tuned_comparison.py",
+          "eval/e22_biophysics_full_cohort.py",
+          "eval/e23_novel_pipeline.py",
+          "eval/ext_km_validate.py",
+          "eval/ext_validate.py",
+          "eval/g8_context.py",
+          "eval/generate_docs.py",
+          "eval/km_cohort.py",
+          "eval/panel_audit.py",
+          "src/discern/catalogue.py",
+          "src/discern/conformal.py",
+          "src/discern/documentation.py",
+          "src/discern/features.py",
+          "src/discern/grammar.py",
+          "src/discern/mechanism.py",
+          "src/discern/metrics.py",
+          "src/discern/model.py",
+          "src/discern/panels.py",
+          "src/discern/prep.py",
+          "src/discern/prevalence.py",
+          "src/discern/research.py",
+          "src/discern/results_io.py",
+          "src/discern/runner.py",
+          "src/discern/shrinkage.py",
+          "src/discern/splits.py",
+          "src/discern/structure.py",
+          "src/discern/voi.py"
+        ],
+        "sha256": "5e9dbafd013745af910a036345b20a2769dd1db3d42fcb2402bdf4b05ea90147"
+      }
+    }
+  ]
+}

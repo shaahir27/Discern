@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Desktop\\project\\Discern\\.archify\\auth-and-core-flow.sequence.json",
+    "sha256": "10008f7c09d483f8ec20141b8caecb8ca921a77920618febf84d05feb8c98c8c",
+    "bytes": 8974
+  },
+  "artifact": {
+    "path": "D:\\Desktop\\project\\Discern\\.archify\\auth-and-core-flow.sequence.html",
+    "sha256": "ebf85cfe7f910e820132491d6daea9d73f8fb9640f227e6e22ee22c418b71a11",
+    "bytes": 944477
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Desktop\\project\\Discern\\.archify\\auth-and-core-flow.review-2\\auth-and-core-flow.sequence.finalize.json",
+    "summaryReceipt": "D:\\Desktop\\project\\Discern\\.archify\\auth-and-core-flow.review-2\\auth-and-core-flow.sequence.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Desktop\\project\\Discern\\.archify\\auth-and-core-flow.review-2\\auth-and-core-flow.sequence.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "2b3eaad20da5f71e2d48ca692f67f827ec1be103",
+    "count": 11
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-12T18:04:28.956Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4656,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}
