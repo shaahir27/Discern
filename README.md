@@ -99,42 +99,45 @@ in one process, offline.
 
 ```mermaid
 flowchart TD
-    UI["Web UI<br/>home, result, queue, performance"]
-    API["REST API<br/>POST /predict, POST /batch, GET /evidence"]
-    CLI["Command line<br/>discern batch, discern replay"]
-
-    VALID["Validate the request<br/>allowed genes, variant grammar, FRS 0 to 1, prevalence 0.1 to 50 percent"]
-
-    UI -->|live isolate| VALID
-    API -->|live isolate| VALID
-
-    subgraph ENGINE["Predictor: one isolate at a time (decision.py)"]
-        PARSE["Read each variant<br/>missense, insertion or deletion, stop, promoter (grammar.py)"]
-        CAT["Catalogue: the final authority<br/>look up every variant in the frozen resistance catalogue (catalogue.py with piezo)"]
-        VETO{"Pump-damage veto?<br/>Rv0678 variant plus a broken mmpL5 or mmpS5, and no atpE (mechanism.py)"}
-        DOWN["Downgrade Resistant to Send-for-lab"]
-        KEEP["Keep the catalogue call"]
-        AGG["Combine into one final call<br/>priority: Resistant, then Send-for-lab, then Susceptible (catalogue.py)"]
-        FEAT["Build the 120-number fingerprint (features.py)"]
-        MODEL["Model: ranks, never decides<br/>calibrated probability and queue rank (model.py)"]
-        PREV["Rescale to the clinic prevalence, add PPV and NPV (prevalence.py)"]
-        FLAGS["Attach warnings and evidence cards (decision.py, evidence.py)"]
-        ANSWER["Result<br/>final call, probability, evidence, warnings, research-use banner"]
-
-        PARSE --> CAT --> VETO
-        VETO -->|yes| DOWN --> AGG
-        VETO -->|no| KEEP --> AGG
-        PARSE --> FEAT --> MODEL --> PREV --> ANSWER
-        AGG --> ANSWER
-        AGG --> FLAGS --> ANSWER
+    subgraph ENTRY["Entrypoints"]
+        UI["Web UI: home, result, queue, performance"]
+        API["REST API: POST /predict, /batch, GET /evidence"]
+        CLI["Command line: discern batch, discern replay"]
     end
 
+    VALID["Validate request: allowed genes, grammar, FRS 0 to 1, prevalence 0.1 to 50%"]
+    UI -->|"live isolate"| VALID
+    API -->|"live isolate"| VALID
+
+    PARSE["Predictor (decision.py): parse variant grammar (grammar.py)"]
     VALID --> PARSE
+
+    CAT["Tier A Catalogue authority (catalogue.py with piezo)"]
+    VETO{"Pump-damage veto? (mechanism.py)"}
+    DOWN["Downgrade R to U"]
+    KEEP["Keep catalogue call"]
+    AGG["Combine R over U over S (catalogue.py)"]
+    FLAGS["Attach warnings and evidence cards (decision.py, evidence.py)"]
+
+    FEAT["Build 120-feature F2 vector (features.py)"]
+    MODEL["Tier B LR + Platt: ranks, never decides (model.py)"]
+    PREV["Rescale to clinic prevalence + PPV/NPV (prevalence.py)"]
+
+    PARSE --> CAT --> VETO
+    VETO -->|"Rv0678 LoF + mmpL5/S5 LoF, no atpE"| DOWN --> AGG
+    VETO -->|"otherwise"| KEEP --> AGG
+    AGG --> FLAGS
+
+    PARSE --> FEAT --> MODEL --> PREV
+
+    ANSWER["Result: final call, p_adj, queue rank, evidence, warnings, banner"]
+    FLAGS --> ANSWER
+    PREV --> ANSWER
 
     subgraph FROZEN["Loaded once at startup: read-only, never written at runtime"]
         ART["Frozen model, catalogue and evidence store (models/lr_model)"]
         OOF["Out-of-fold predictions (results/oof_predictions.parquet)"]
-        CFG["Settings: veto on or off (config.yaml)"]
+        CFG["Settings: epistatic_veto (config.yaml)"]
     end
 
     ART -.-> CAT
@@ -143,17 +146,17 @@ flowchart TD
     OOF -.-> MODEL
     CFG -.-> VETO
 
-    subgraph REPLAY["Replay lane: held-out cross-validation records (research.py Archive)"]
-        ARCH["Look up the saved out-of-fold result"]
-        ROUT["Replay result, labelled held-out in cross-validation"]
-        ARCH --> ROUT
-    end
+    ARCH["Replay lane (research.py): look up saved out-of-fold record"]
+    ROUT["Replay result (labelled held-out in cross-validation)"]
+    ARCH --> ROUT
 
-    UI -.->|replay a held-out isolate| ARCH
-    API -.->|GET /replay| ARCH
-    CLI -.->|replay or batch| ARCH
+    UI -.->|"replay held-out"| ARCH
+    API -.->|"GET /replay"| ARCH
+    CLI -.->|"discern replay or batch"| ARCH
+    OOF -.-> ARCH
 
-    ANSWER --> OUT["Triage output<br/>Resistant, Susceptible or Send-for-lab, plus a ranked lab queue (voi.py)"]
+    OUT["Triage output: R / S / U call plus probability-ranked lab queue"]
+    ANSWER --> OUT
     ROUT --> OUT
 ```
 

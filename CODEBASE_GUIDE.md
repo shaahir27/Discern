@@ -54,52 +54,54 @@ flowchart TD
     subgraph CLIENTS["Air-Gapped Client Layer"]
         UI_USER["Clinician Browser (Localhost HTML / JS)"]
         API_USER["Lab Pipeline (JSON POST /predict or CSV POST /batch)"]
-        CLI_USER["CLI User (discern replay / batch / eval / verify)"]
+        CLI_USER["CLI User (discern replay, batch, eval, verify)"]
     end
 
-    subgraph PERIMETER["FastAPI Privacy & Validation Perimeter (Zero Disk PHI, --no-access-log)"]
-        APP["FastAPI Gateway (src/discern/api/app.py)"]
-        SCHEMA["Strict Pydantic Schemas (schemas.py)"]
-        IMPORTER["Multi-Assay Importer & HGVS Converter (importers.py)"]
-        INDEL["Sequence Indel Canonicalizer (indel_canon.py)"]
+    subgraph PERIMETER["API Privacy Gate"]
+        APP["FastAPI Gateway (src/discern/api/app.py, no-store, no-access-log)"]
+        SCHEMA["Strict Pydantic Schemas (schemas.py JSON /predict)"]
+        IMPORTER["Multi-Assay Importer + HGVS (importers.py)"]
         QC["Upload CSV Hygiene Scorer (quality.py)"]
+        APP -->|"Parse CSV, TSV, or TB-Profiler JSON"| IMPORTER
+        IMPORTER --> QC
     end
 
-    subgraph CORE["Two-Tier Triage & Analytics Core"]
-        TIERA["Tier A: piezo Binomial Catalogue + Epistatic Veto (decision.py, catalogue.py, mechanism.py)"]
-        TIERB["Tier B: 120-Feature L2 LR + Nested Platt + Bayes Shift (features.py, model.py, prevalence.py)"]
-        PANEL["Sequencing Panel Blind-Spot Audit (panels.py)"]
-        ANALYT["Evidence Store, Patient Timelines & Recurrence Audit (evidence.py, longitudinal.py, surveillance.py, domains.py)"]
-        MLLS["Unsupervised MLLS EM Prevalence Estimator (label_shift.py)"]
-    end
+    UI_USER -->|"GET / or POST /review or /queue"| APP
+    API_USER -->|"POST /batch CSV"| APP
+    API_USER -->|"POST /predict JSON"| SCHEMA
+    CLI_USER -.->|"discern replay or batch"| ARCHIVE
 
-    subgraph STORES["Immutable Read-Only Stores & Transient Memory Cache"]
-        FROZEN["Frozen Model Artifacts (models/lr_model/*, models/lr_mechanism/lof_effects.csv)"]
-        ARCHIVE["Evaluated Replay & Reports (results/oof_predictions.parquet, demo/held_out_samples.csv)"]
-        LRU["Ephemeral In-Memory UploadedBatch LRU Cache (max 16, Owner Cookie ACL)"]
-    end
+    TIERA["Tier A Core: piezo Binomial Catalogue + Epistatic Veto (decision.py, catalogue.py, mechanism.py)"]
+    TIERB["Tier B Core: 120-Feature L2 LR + Nested Platt + Bayes Shift (features.py, model.py, prevalence.py)"]
+    PANEL["Panel Blind-Spot Audit (panels.py)"]
+    MLLS["Unsupervised MLLS EM Estimator (label_shift.py)"]
+    ANALYT["Evidence Store, Patient Timelines and Recurrence Audit (evidence.py, longitudinal.py, surveillance.py, domains.py)"]
 
-    UI_USER -->|"GET / or POST /review / POST /queue"| APP
-    API_USER -->|"POST /predict /batch"| SCHEMA --> APP
-    CLI_USER -->|"discern batch / replay"| ARCHIVE
-
-    APP -->|"Replay sample_id lookup"| ARCHIVE
-    APP -->|"Parse CSV/TSV/TB-Profiler JSON"| IMPORTER --> INDEL --> QC
+    SCHEMA --> TIERA
+    SCHEMA --> TIERB
     QC --> TIERA
     QC --> TIERB
-
-    FROZEN -->|"Read-only startup load"| TIERA
-    FROZEN -->|"Read-only joblib weights"| TIERB
-    FROZEN -->|"Read Wilson CI evidence cards"| ANALYT
+    QC --> PANEL
 
     TIERA -->|"Owns authoritative R / S / U call"| ANALYT
     TIERA -.->|"Call drivers + pi_tr (never overrides Tier A)"| TIERB
-    TIERB -->|"p_train, p_adj, queue percentile"| ANALYT
-    QC --> PANEL --> ANALYT
-    TIERB -->|"For batch n >= 30 patients"| MLLS --> ANALYT
+    TIERB -->|"p_train, p_adj, queue rank"| ANALYT
+    PANEL --> ANALYT
+    TIERB -->|"Batch at least 30 patients"| MLLS
+    MLLS --> ANALYT
 
-    ANALYT -->|"Write owner-scoped session (no-store)"| LRU
-    LRU -->|"GET /result, /queue, /patient/id"| UI_USER
+    subgraph STORES["Read-Only Artifacts, Replay Archive and Transient Cache"]
+        FROZEN["Frozen Artifacts (models/lr_model/, models/lr_mechanism/lof_effects.csv)"]
+        ARCHIVE["Evaluated Replay Archive (results/oof_predictions.parquet, demo/held_out_samples.csv)"]
+        LRU["Ephemeral UploadedBatch LRU Cache (max 16, Owner Cookie ACL)"]
+    end
+
+    FROZEN -.->|"Startup load"| TIERA
+    FROZEN -.->|"Startup weights"| TIERB
+    FROZEN -.->|"Wilson CIs"| ANALYT
+    APP -.->|"Replay"| ARCHIVE
+    ANALYT -->|"Owner session"| LRU
+    LRU -->|"GET /result or /queue or /patient/ID"| UI_USER
 ```
 
 #### How to Read This Architecture (Layer-by-Layer & Boundary-by-Boundary)
@@ -112,7 +114,7 @@ If you trace a clinical upload or research click from top to bottom in the diagr
 
 2. **Second Layer — Privacy & Validation Gatekeeper (`PERIMETER`):**
    - Nothing enters the biological engines until it crosses the FastAPI gatekeeper ([app.py](src/discern/api/app.py), [schemas.py](src/discern/api/schemas.py)).
-   - Raw CSV uploads face a strict `16,384`-byte decoded limit (`MAX_CSV_BYTES`), PHI header blocking in `quality.py` (rejecting columns like `patient_name`, `mrn`, `dob`), HGVS syntax normalization (`p.Arg50Gln -> R50Q`), and DNA sequence canonicalization (`IndelIndex`) so equivalent homopolymer indels are recognized cleanly before triage begins.
+   - Raw CSV uploads face a strict `16,384`-byte decoded limit (`MAX_CSV_BYTES`), PHI header blocking in `quality.py` (rejecting columns like `patient_name`, `mrn`, `dob`), and HGVS syntax normalization (`p.Arg50Gln -> R50Q`). (Note: standalone DNA sequence canonicalization [`IndelIndex`](src/discern/indel_canon.py) exists in the repo as an unwired utility module and is not yet invoked by `importers.py` at runtime.)
    - If any row fails parsing or grammar validation, `UploadError` stops processing immediately and returns line/column coordinates with **zero echoed sample text** and **zero server access logging**.
 
 3. **Third Layer — Split Decision Authority (`CORE`):**
@@ -162,10 +164,10 @@ To understand why all five genes inside `GENES = {"Rv0678", "atpE", "pepQ", "mmp
 ### 2.3 The Epistatic "Broken Padlock + Broken Pump" Circuit Diagram
 
 ```mermaid
-flowchart LR
+flowchart TD
     subgraph NORMAL["Scenario 1: Wild-Type Strain"]
         N1["Rv0678 Repressor Intact"] -->|"Clamps operator DNA"| N2["mmpS5-mmpL5 Pump OFF"]
-        N2 --> N3["BDQ stays inside -> Binds atpE -> Bacteria Die"]
+        N2 --> N3["BDQ stays inside, binds atpE, and kills bacteria"]
         N3 --> N4(["Call: Susceptible S"])
     end
 
@@ -178,15 +180,15 @@ flowchart LR
     subgraph TARGET["Scenario 3: Target-Site Mutation"]
         T1["atpE Binding-Site Mutation"] -->|"Alters E61/A63/I66 pocket"| T2["BDQ Cannot Bind ATP Synthase"]
         T2 --> T3["Efflux-Independent Bypass"]
-        T3 --> T4(["Call: Resistant R - Never Vetoed"])
+        T3 --> T4(["Call: Resistant R (Never Vetoed)"])
     end
 
     subgraph EPISTASIS["Scenario 4: Epistatic Pump Veto"]
-        V1["Rv0678 High-Conf LoF"] --> V3{"Clonal Linkage & No atpE Check"}
+        V1["Rv0678 High-Conf LoF"] --> V3{"Clonal Linkage and No atpE"}
         V2["mmpL5 or mmpS5 Truncating LoF"] --> V3
-        V3 -->|"FRS pump >= FRS Rv0678 - 0.20 AND zero atpE"| V4["Pump Pipe Snapped -> BDQ Trapped -> Re-sensitized"]
-        V4 --> V5(["Live Veto Downgrades R -> U Send for Lab Test"])
-        V3 -->|"Unlinked minor subclone OR atpE present"| E4
+        V3 -->|"FRS pump at least (FRS Rv0678 minus 0.20), no atpE"| V4["Pump Snapped: BDQ Trapped and Re-sensitized"]
+        V4 --> V5(["Live Veto: Downgrades R to U (Send for Lab Test)"])
+        V3 -->|"Unlinked minor subclone OR atpE present"| V6(["Keeps Call: Resistant R (Matches Scenario 2 or 3)"])
     end
 ```
 
@@ -250,25 +252,25 @@ Tier B is an **L2-regularized Logistic Regression** model (`C = 0.3, penalty = "
 
 Mathematically, the base logistic model computes a weighted sum (`z_raw = w0 + sum(wi * xi)`) and squashes it through the sigmoid `1 / (1 + exp(-z_raw))` into `score_raw`. Regularization (`C = 0.3`, inverse penalty strength) gently pulls rare-variant weights toward zero so rare mutations don't produce overconfident `0.999` spikes.
 
-### 3.2 How the Tier B Scoring, Calibration & Prevalence Engine Works (`flowchart LR`)
+### 3.2 How the Tier B Scoring, Calibration & Prevalence Engine Works (`flowchart TD`)
 
 ```mermaid
-flowchart LR
-    RAW["Variant Table + FRS >= 0.10"] --> DESIGN["features.design: 120-Col F2 Vector X (111 vocab + 7 domain + 2 epistatic)"]
-    DESIGN --> LR["L2 LogisticRegression C=0.3 (No class_weight) -> score_raw"]
-    LR --> LOGIT["Clip to 1e-6..1-1e-6 -> z = ln(p / (1-p))"]
-    LOGIT --> PLATT["Nested GroupKFold Platt Scaler (C=1e6) -> p_train (at pi_tr = 7.30%)"]
+flowchart TD
+    RAW["Variant Table with FRS at least 0.10"] --> DESIGN["features.design: 120-Col F2 Vector X (111 vocab + 7 domain + 2 epistatic)"]
+    DESIGN --> LR["L2 LogisticRegression C=0.3 (No class_weight) yields score_raw"]
+    LR --> LOGIT["Clip to [1e-6, 0.999999] and compute z = ln(p / (1 - p))"]
+    LOGIT --> PLATT["Nested GroupKFold Platt Scaler (C=1e6) outputs p_train (pi_tr 7.30%)"]
     PLATT --> DISAGREE{"p_train vs Tier A Thresholds (lo=0.0549, hi=0.7273)"}
-    DISAGREE -->|"Cat=S & p>=hi OR Cat=R & p<=lo"| WARN["Emit MODEL_DISAGREES Flag"]
-    PLATT --> RANK["Empirical Percentile vs 661 OOF U Scores -> queue_rank_percentile"]
+    DISAGREE -->|"Cat=S and p at least hi, or Cat=R and p at most lo"| WARN["Emit MODEL_DISAGREES Flag"]
+    PLATT --> RANK["Empirical Percentile vs 661 OOF U Scores yields queue_rank_percentile"]
     PLATT --> SHIFT["Bayes Odds Shift: odds' = odds(p_train) / odds(pi_tr) * odds(pi_clinic)"]
-    SHIFT --> PADJ["Prevalence-Adjusted Risk p_adj (at 5% placeholder, user slider, or MLLS pi_hat)"]
-    MLLS["Batch >= 30 Patients: Saerens EM MLLS (label_shift.py) + 200 Bootstrap CIs"] -.->|"Supplies unlabeled pi_hat"| SHIFT
+    SHIFT --> PADJ["Prevalence-Adjusted Risk p_adj (5% default, slider, or MLLS pi_hat)"]
+    MLLS["Batch at least 30 Patients: Saerens EM MLLS (label_shift.py) + 200 Bootstraps"] -.->|"Supplies unlabeled pi_hat"| SHIFT
 ```
 
-#### Reading the Tier B Mathematical Pipeline Left-to-Right (8 Simple Steps)
+#### Reading the Tier B Mathematical Pipeline Top-to-Bottom (8 Simple Steps)
 
-Follow an isolate moving through Tier B from left to right in the flowchart above:
+Follow an isolate moving through Tier B from top to bottom in the flowchart above:
 
 1. **Step 1 — Feature Vector Construction (`features.design`):** Any non-synonymous, non-null variant with allele fraction `FRS >= 0.10` enters the `120`-column `F2` vector (`111` binary/continuous slots for recurring exact `CORE` variants seen `>= 3` times in training + `7` `Rv0678`/`atpE`/`pepQ` structural class maximums + `2` pump-epistasis terms: `mmpL5_LoF` and `rv_x_L5LoF`). Even a brand-new unseen variant activates the appropriate class column (`rv_stop`, `rv_indel`, `rv_mis_dbd`, etc.) so information is never lost.
 2. **Step 2 — Unweighted Regularized Log-Odds (`LogisticRegression C=0.3`):** The linear model multiplies each active feature by its learned coefficient, sums them, and applies the sigmoid to produce `score_raw`. Regularization (`C = 0.3`) shrinks rare-mutation weights slightly toward zero so sparse evidence never creates reckless `0.9999` spikes, and deliberately omitting `class_weight` prevents synthetic inflation (`E11`).
@@ -339,36 +341,37 @@ Although Discern is a single-node local workbench without multi-user login passw
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Client as "Lab Browser or API Caller"
-    participant Gate as "FastAPI Gate (CSP, no-store, 16KiB cap)"
-    participant Importer as "importers.py + indel_canon.py + quality.py"
-    participant Engine as "Predictor (Tier A + Veto + Tier B)"
-    participant Store as "Archive (OOF) OR UploadedBatch LRU (<=16)"
+    participant Client as Lab Browser or API Caller
+    participant Gate as FastAPI Gate (CSP and no-store)
+    participant Importer as importers and quality
+    participant Engine as Predictor Engine
+    participant Store as Archive or Batch LRU
 
-    Client->>Gate: "POST /review or POST /queue (CSV/TSV/JSON + optional discern_upload cookie)"
-    Gate->>Gate: "Check content-type & <= 3*16 KiB raw form ceiling"
-    Gate->>Importer: "detect_and_parse_upload(raw, assay_override)"
-    alt "Malformed bytes, >16 KiB, invalid FRS or invalid mutation"
-        Importer-->>Gate: "Raise UploadError (line + col, ZERO raw input echo)"
-        Gate-->>Client: "413 or 422 JSON / error.html (Cache-Control: no-store)"
-    else "Matches bundled demo/held_out_samples.csv IDs"
-        Gate->>Store: "Archive.replay / queue (read frozen oof_predictions.parquet)"
-        Store-->>Gate: "Zero-leakage CV records (label: held-out in cross-validation)"
-        Gate-->>Client: "200 /result?sample_id=... or 303 Redirect"
-    else "Live clinical upload"
-        Importer-->>Gate: "Normalized samples + CSV quality report + inferred assay"
-        Gate->>Engine: "score_upload -> Predictor.predict() per isolate"
-        Engine->>Engine: "Tier A piezo -> high-conf mmpL5/S5 R->U veto -> Tier B 120-feat LR + Platt + Bayes shift"
-        Engine-->>Gate: "Ranked rows + timelines + MLLS pi_hat + recurrence alerts"
-        Gate->>Store: "Allocate UploadedBatch in OrderedDict (evict oldest if len > 16) + 24-byte token"
-        Gate-->>Client: "303 See Other -> /result?batch=<id> + Set-Cookie: discern_upload (HttpOnly, SameSite=Strict)"
-        Client->>Gate: "GET /result?batch=<id> or GET /patient/{id}?batch=<id> (with discern_upload cookie)"
-        Gate->>Store: "uploaded_batch(): require batch.owner == cookie owner"
-        alt "Cookie missing or owner mismatch"
-            Store-->>Client: "404 Batch not found (anti-enumeration; does not confirm existence)"
-        else "Owner verified"
-            Store-->>Client: "200 HTML with inline SVG tracks & Cache-Control: no-store"
-        end
+    Client->>Gate: POST /review or /queue with CSV, TSV, or JSON
+    Note over Gate: Verify content-type and 48 KiB form ceiling
+    Gate->>Importer: detect_and_parse_upload(raw, assay_override)
+    alt Invalid format, PHI header, over 16 KiB, or bad FRS
+        Importer-->>Gate: Raise UploadError (line and col only, no echo)
+        Gate-->>Client: 413 or 422 response with Cache-Control no-store
+    else Matches bundled demo/held_out_samples.csv IDs
+        Gate->>Store: Archive.replay (read frozen oof_predictions.parquet)
+        Store-->>Gate: Held-out cross-validation records
+        Gate-->>Client: 200 /result or 303 Redirect (held-out label)
+    else Live clinical upload
+        Importer-->>Gate: Normalized rows, quality metrics, inferred assay
+        Gate->>Engine: score_upload via Predictor.predict per isolate
+        Note over Engine: Tier A piezo, mmpL5/S5 veto, Tier B LR, Bayes shift
+        Engine-->>Gate: Ranked rows, timelines, MLLS pi_hat, alerts
+        Gate->>Store: Store UploadedBatch (LRU max 16) + 24-byte owner
+        Gate-->>Client: 303 Redirect to /result with HttpOnly cookie
+    end
+
+    Client->>Gate: GET /result or /patient/ID with discern_upload cookie
+    Gate->>Store: Check uploaded_batch owner == cookie token
+    alt Cookie missing or owner mismatch
+        Store-->>Client: 404 Batch not found (anti-enumeration)
+    else Owner verified
+        Store-->>Client: 200 HTML with SVG tracks and no-store
     end
 ```
 
@@ -399,16 +402,16 @@ Every workflow in `Discern` — offline data curation, production building, benc
 
 ```mermaid
 flowchart TD
-    RAW["tb-bdq-cat tarball: GENOMES, DST CRyPTIC, DST NICD, MUTATIONS_BDQ, WHOv2, Wildcards, Rv0678_WT.pdb"] --> MANIFEST["eval/make_manifest.py -> data/raw/MANIFEST.json (SHA-256 + byte sizes)"]
+    RAW["tb-bdq-cat tarball: GENOMES, DST CRyPTIC, DST NICD, MUTATIONS_BDQ, WHOv2, Wildcards, Rv0678_WT.pdb"] --> MANIFEST["eval/make_manifest.py writes data/raw/MANIFEST.json (SHA-256 + byte sizes)"]
     RAW --> CRYP["Filter CRyPTIC QUALITY == HIGH (10,704 isolates, 83 R)"]
     RAW --> NICD["Keep All NICD MGIT960 (1,164 isolates, 783 R)"]
-    CRYP --> DEDUP["Stack & sort_values: prefer PHENOTYPE==R, non-null METHOD_MIC; drop_duplicates UNIQUEID"]
+    CRYP --> DEDUP["Stack and sort_values: prefer PHENOTYPE==R, non-null METHOD_MIC, then drop_duplicates UNIQUEID"]
     NICD --> DEDUP
-    DEDUP --> JOIN["Inner join GENOMES on UNIQUEID -> add SITEID & SUBJID (11,868 isolates, 11,611 SUBJID)"]
-    JOIN --> MUT["Restrict MUTATIONS_BDQ -> build MUT = GENE@MUTATION, FRSf (minor vs 1.0), classify IS_SYN/IS_NULL/pos"]
+    DEDUP --> JOIN["Inner join GENOMES on UNIQUEID: adds SITEID & SUBJID (11,868 isolates, 11,611 SUBJID)"]
+    JOIN --> MUT["Restrict MUTATIONS_BDQ: build MUT = GENE@MUTATION, FRSf (minor vs 1.0), classify IS_SYN, IS_NULL, pos"]
     MUT --> PARQ["Write data/processed/samples.parquet (11,868) & mutations.parquet (25,554 rows)"]
-    PARQ --> E01["eval/e01_prep.py -> Assert exact E01 counts (11,868 / 866 / 11,611 / 25,554)"]
-    PARQ --> SPLITS["src/discern/splits.py -> S1 SUBJID 5-fold, S2 23-Site LOSO, S3 Cross-Source, S4 Variant-Set Key"]
+    PARQ --> E01["eval/e01_prep.py asserts exact E01 counts (11,868 / 866 / 11,611 / 25,554)"]
+    PARQ --> SPLITS["src/discern/splits.py creates S1 SUBJID 5-fold, S2 23-Site LOSO, S3 Cross-Source, S4 Variant-Set Key"]
 ```
 
 #### How Pipeline 1 Works (Step-by-Step)
@@ -425,13 +428,13 @@ flowchart LR
     PARQ["samples.parquet + mutations.parquet (ALL 11,868 Isolates)"] --> CAT["catalogue.build_catalogue (catomatic Binomial two-tail, frs=0.1, bg=0.1) + wildcards"]
     CAT --> CATCSV["models/lr_model/catalogue_bdq.csv (330 rules) + catalogue_version.json"]
 
-    PARQ --> FEAT["features.sample_tables + vocab_from(all, min=3) -> F2 120 cols (111 vocab + 9 agg)"]
-    FEAT --> FIT["model.fit_nested: 5-fold inner SUBJID OOF -> Platt LR(C=1e6) + Final LR(C=0.3)"]
-    FIT --> TH["model.thresholds(poof, y) -> t_bin=0.0230, lo=0.0549, hi=0.7273"]
+    PARQ --> FEAT["features.sample_tables + vocab_from(all, min=3) builds F2 120 cols (111 vocab + 9 agg)"]
+    FEAT --> FIT["model.fit_nested: 5-fold inner SUBJID OOF yields Platt LR(C=1e6) + Final LR(C=0.3)"]
+    FIT --> TH["model.thresholds(poof, y) finds t_bin=0.0230, lo=0.0549, hi=0.7273"]
     TH --> JOB["models/lr_model/bdq_lr.joblib + metadata.json"]
 
-    PARQ --> EV["Per-MUT Wilson 95% CI + Split CRyPTIC/NICD Counts -> evidence_store.csv (698 rows)"]
-    PARQ --> LOF["eval/e16_mechanism.py -> mechanism.variant_effects (RV0678_CDS) -> models/lr_mechanism/lof_effects.csv (142 rows)"]
+    PARQ --> EV["Per-MUT Wilson 95% CI + Split CRyPTIC/NICD Counts write evidence_store.csv (698 rows)"]
+    PARQ --> LOF["eval/e16_mechanism.py calls mechanism.variant_effects (RV0678_CDS), writes lof_effects.csv (142 rows)"]
 
     E03["data/processed/e03_oof_calls.parquet"] --> OOF["results/oof_predictions.parquet (11,868 rows) + demo/held_out_samples.csv + example_batch.csv"]
     E04["data/processed/e04_oof.parquet"] --> OOF
@@ -447,13 +450,13 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    RUN["eval/run_all.py (E01 -> E13 ordered subprocesses)"] --> RES["results_io.write_result -> results/{models,approaches}/**/results.json + CSVs + REPORT.md"]
+    RUN["eval/run_all.py (E01 to E13 ordered subprocesses)"] --> RES["results_io.write_result writes results.json + CSVs + REPORT.md under results/"]
     EXT["Extended Audits: e05b, e14..e22, panel_audit (E24), ext_km_validate, g8_context"] --> RES
-    RES --> IDX["results_io.render_index -> results/index.json & results/INDEX.md (49 Entries, 14/49 pass=true)"]
-    IDX --> VER["eval/verify.py (make verify) -> Check numeric diffs vs expected + tolerance -> 14/14 PASS"]
-    IDX --> DOCS["eval/generate_docs.py (make docs) -> Generate docs/MODEL_CARD.md & docs/RESULTS.md directly from JSON"]
-    S1["Ship Criterion D011 (e19_ship_decision.py)"] -->|"Veto raises S1 spec 0.9835->0.9872 & neutral/non-inferior on KM"| SHIP["epistatic_veto: true in live Predictor"]
-    S2["Ship Criterion D013 (e21_tuned_comparison.py)"] -->|"No candidate clears >+0.005 S1 AUC + preserve KM >=0.8682"| KEEP["Keep Golden L2 LR (no RF/HGB replacement)"]
+    RES --> IDX["results_io.render_index rebuilds results/index.json and results/INDEX.md (49 Entries, 14/49 pass=true)"]
+    IDX --> VER["eval/verify.py (make verify) checks numeric diffs vs expected and tolerance (14/14 PASS)"]
+    IDX --> DOCS["eval/generate_docs.py (make docs) generates docs/MODEL_CARD.md and docs/RESULTS.md from JSON"]
+    S1["Ship Criterion D011 (e19_ship_decision.py)"] -->|"Veto raises S1 spec 0.9835 to 0.9872 and neutral on KM"| SHIP["epistatic_veto: true in live Predictor"]
+    S2["Ship Criterion D013 (e21_tuned_comparison.py)"] -->|"No candidate clears +0.005 S1 AUC and preserves KM at least 0.8682"| KEEP["Keep Golden L2 LR (no RF/HGB replacement)"]
 ```
 
 #### How Pipeline 3 Works (Closed-Loop Reproducibility & Governance)
@@ -465,21 +468,20 @@ flowchart TD
 ### 5.4 Pipeline 4 — Input Parsing, Vendor Import & Indel Canonicalization (`importers.py`, `indel_canon.py`, `quality.py`)
 
 ```mermaid
-flowchart LR
-    UP["Raw Upload Bytes (<= 16 KiB CSV / TSV / JSON)"] --> DEC{"importers.detect_and_parse_upload"}
+flowchart TD
+    UP["Raw Upload Bytes (at most 16 KiB CSV / TSV / JSON)"] --> DEC{"importers.detect_and_parse_upload"}
     DEC -->|"JSON w/ dr_variants or other_variants"| TBP["Parse TB-Profiler JSON (protein/DNA + VCF freq / total_depth)"]
-    DEC -->|"Deeplex headers (Gene, Mutation/AA, %)"| DPX["Parse Deeplex CSV (scale % /100 cleanly even when <1.0%)"]
+    DEC -->|"Deeplex headers (Gene, Mutation/AA, %)"| DPX["Parse Deeplex CSV (scale % /100 cleanly even below 1.0%)"]
     DEC -->|"AmPORE headers / wf-tb-amr TSV"| AMP["Parse AmPORE TSV/CSV (infer filename sample_id if missing)"]
     DEC -->|"Standard 4-col or 6-col Discern CSV"| STD["Read sample_id, gene, mutation, frs (+ patient_id, collection_date)"]
 
-    TBP --> HGVS["importers.hgvs_to_garc: p.Arg50Gln -> R50Q, p.Gln131* -> Q131!, c.-11C>A -> c-11a"]
+    TBP --> HGVS["importers.hgvs_to_garc: p.Arg50Gln to R50Q, p.Gln131* to Q131!, c.-11C-to-A to c-11a"]
     DPX --> HGVS
     AMP --> HGVS
-    STD --> INDEL
-
-    HGVS --> INDEL["indel_canon.hgvs_indel_to_garc + IndelIndex.to_training_name on 498-nt RV0678_CDS"]
-    INDEL --> VAL["grammar.valid_mutation & classify -> IS_SYN / IS_NULL / is_mis / is_indel / is_stop / is_prom / pos"]
-    VAL --> HYG["quality.check_csv_quality -> Independent Upload Hygiene Metrics & Diagnostics"]
+    STD --> VAL
+    HGVS --> VAL["grammar.valid_mutation + classify computes IS_SYN, IS_NULL, is_mis, is_indel, is_stop, is_prom, pos"]
+    VAL --> HYG["quality.check_csv_quality scores Independent Upload Hygiene Metrics and Diagnostics"]
+    INDEL["Standalone Unwired Module: indel_canon.IndelIndex (not imported in live importers/decision yet)"] -.->|"Future left-align target"| VAL
 ```
 
 #### How Pipeline 4 Works (Translating Four Sequencing Formats Safely)
@@ -488,29 +490,29 @@ flowchart LR
    - **CSV tables** with commercial headers (`Gene`, `Mutation`/`AA change`, `%`) route to the **Deeplex Myc-TB parser**. Notice `_fraction(..., table=True)` handles a notoriously tricky real-world quirk: `0.95` stays `0.95` (`95%`), while `45` divides by `100 -> 0.45`, and explicit `"%"` divides cleanly!
    - **TSV/CSV files** from Oxford Nanopore (`wf-tb-amr` / `AmPORE-TB`) strip headers cleanly and infer a valid `sample_id` from the sanitized filename if a column is omitted.
    - **Discern native CSVs** accept either 4 required columns (`sample_id,gene,mutation,frs`) or 6 longitudinal columns (`+ patient_id, collection_date`).
-2. **Syntax Translation + DNA-Level Indel Reconciliation (`hgvs_to_garc` + `IndelIndex`):** First `hgvs_to_garc()` converts HGVS notation (`p.Arg50Gln -> R50Q`, `p.Glu13* -> Q13!`, `c.-11C>A -> c-11a`, `c.192dupG -> 192_ins_g`). Next, [`IndelIndex`](src/discern/indel_canon.py) edits the real `498`-nt `RV0678_CDS` sequence for every incoming indel and checks its SHA/sequence map against all pre-mutated sequences of training indels — so inserting `G` at either end of the `192–198` poly-G run maps to the exact same canonical GARC name instead of falsely firing `NOVEL_VARIANT`!
+2. **Syntax Translation (`hgvs_to_garc`) & Standalone Indel Utility (`IndelIndex`):** First `hgvs_to_garc()` converts HGVS notation (`p.Arg50Gln -> R50Q`, `p.Glu13* -> Q13!`, `c.-11C>A -> c-11a`, `c.192dupG -> 192_ins_g`) and passes parsed mutations to `grammar.valid_mutation`. Separately, [`IndelIndex`](src/discern/indel_canon.py) is preserved in the repo as a standalone, unwired utility module that hashes edited `498`-nt `RV0678_CDS` sequences for future homopolymer left-alignment reconciliation.
 3. **Grammar Parsing & Independent Hygiene Score (`grammar.py` + `quality.py`):** `classify()` attaches `IS_SYN`, `IS_NULL`, domain flags, and amino-acid positions, while `check_csv_quality()` inspects raw bytes separately to catch PHI column headers (`patient_name`, `mrn`, `dob`), duplicate rows, invalid `FRS`, or unparseable dates without silently altering clinical predictions.
 
 ### 5.5 Pipeline 5 — Decision Call & Epistatic Veto State Machine (`stateDiagram-v2`, `decision.py` + `mechanism.py`)
 
 ```mermaid
 stateDiagram-v2
-    [*] --> ValidateInput: "Variants + FRS >= 0.10"
-    ValidateInput --> FailClosedU: "piezo exception raised (CATALOGUE_EVALUATION_FAILED)"
-    ValidateInput --> PerVariantEval: "Loop CORE non-syn, non-null muts"
+    [*] --> ValidateInput: Variants with FRS at least 0.10
+    ValidateInput --> FailClosedU: piezo exception raised
+    ValidateInput --> PerVariantEval: Loop CORE non-syn, non-null muts
 
-    PerVariantEval --> RawS: "All CORE variants S or empty"
-    PerVariantEval --> RawU: "No R, at least one U / unknown variant"
-    PerVariantEval --> RawR: "At least one CORE variant is R"
+    PerVariantEval --> RawS: All CORE variants S or empty
+    PerVariantEval --> RawU: No R, at least one U or unknown
+    PerVariantEval --> RawR: At least one CORE variant is R
 
-    RawS --> FinalS: "Check NO_VARIANT_INVISIBLE_RESISTANCE_POSSIBLE & MODEL_DISAGREES"
-    RawU --> FinalU: "Tier B ranks inside OOF U percentiles"
+    RawS --> FinalS: Flag empty S and MODEL_DISAGREES
+    RawU --> FinalU: Tier B ranks inside OOF U percentiles
 
-    RawR --> VetoCheck: "Does Rv0678 high-conf LoF trigger R?"
-    VetoCheck --> FinalR: "atpE present OR no linked mmpL5/mmpS5 LoF"
-    VetoCheck --> DowngradeCheck: "zero atpE AND mmpL5/S5 LoF FRS >= Rv0678 - 0.20"
-    DowngradeCheck --> VetoedU: "Only Rv0678 drove R -> apply_veto sets R->U (EPISTATIC_PUMP_INACTIVATION)"
-    DowngradeCheck --> FinalR: "Another R variant in atpE or pepQ preserves R"
+    RawR --> VetoCheck: Rv0678 high-conf LoF triggered R?
+    VetoCheck --> FinalR: atpE present or no linked mmpL5/S5 LoF
+    VetoCheck --> DowngradeCheck: Zero atpE and linked mmpL5/S5 LoF
+    DowngradeCheck --> VetoedU: Only Rv0678 drove R, apply_veto sets R to U
+    DowngradeCheck --> FinalR: Another R variant in pepQ preserves R
 
     FinalS --> [*]
     FinalR --> [*]
@@ -533,17 +535,17 @@ Trace this state machine chronologically during every call to `Predictor.predict
 ### 5.6 Pipeline 6 — Batch Queue, MLLS Shift, Longitudinal Timelines & Recurrence Surveillance (`app.py`, `longitudinal.py`, `surveillance.py`, `label_shift.py`)
 
 ```mermaid
-flowchart LR
-    BATCH["Scored Batch Records (from /queue or /review)"] --> PATDEDUP["Deduplicate by patient_id (fallback sample_id) -> Earliest Chronological Visit"]
-    PATDEDUP --> MLLS["estimate_prevalence_mlls(n>=30): Saerens EM (<=200 iter) + 200 Bootstraps -> pi_hat + 95% CI"]
-    PATDEDUP --> SURV["surveillance.batch_recurrence_audit: Flag >=2 Distinct Patients w/ Same Mut"]
-    SURV -->|"Homopolymer hotspot OR >=50 global carriers"| LABWARN["QC_CONTAMINATION_OR_ARTIFACT_RISK"]
-    SURV -->|"Rare variant (<20 global carriers) in >=2 patients"| WGSWARN["RARE_VARIANT_WGS_ESCALATION (Suggest <=12-SNP WGS)"]
+flowchart TD
+    BATCH["Scored Batch Records (from /queue or /review)"] --> PATDEDUP["Deduplicate by patient_id (fallback sample_id) to Earliest Visit"]
+    PATDEDUP --> MLLS["estimate_prevalence_mlls (n at least 30): Saerens EM + 200 Bootstraps yields pi_hat + 95% CI"]
+    PATDEDUP --> SURV["surveillance.batch_recurrence_audit: Flag at least 2 Distinct Patients with Same Mut"]
+    SURV -->|"Homopolymer hotspot OR at least 50 global carriers"| LABWARN["QC_CONTAMINATION_OR_ARTIFACT_RISK"]
+    SURV -->|"Rare variant (under 20 global carriers) in 2+ patients"| WGSWARN["RARE_VARIANT_WGS_ESCALATION (Suggest max 12-SNP WGS)"]
     SURV -->|"20..49 global non-homopolymer carriers"| NOTICEWARN["RECURRENT_VARIANT_NOTICE"]
 
-    BATCH -->|"Has >=2 visits w/ patient_id & collection_date"| TL["longitudinal.analyze_patient_timelines -> Sort visits, max FRS per (visit, mut)"]
-    TL --> TRAJ["Emit DE_NOVO_VARIANT_EMERGENCE / RISING_SUBCLONE_TRAJECTORY / POLYCLONAL_RV0678_COMPETITION / CLONAL_REPLACEMENT"]
-    TRAJ --> MULLER["/patient/{patient_id}: Inline SVG Muller Clonal-Ribbon Chart + Time Scrubber"]
+    BATCH -->|"2+ visits with patient_id and collection_date"| TL["longitudinal.analyze_patient_timelines sorts visits, max FRS per visit and mut"]
+    TL --> TRAJ["Emit DE_NOVO_VARIANT_EMERGENCE, RISING_SUBCLONE_TRAJECTORY, POLYCLONAL_RV0678_COMPETITION, CLONAL_REPLACEMENT"]
+    TRAJ --> MULLER["/patient/ID: Inline SVG Muller Clonal-Ribbon Chart + Time Scrubber"]
 ```
 
 #### How Pipeline 6 Works (Three Population-Level Intelligence Streams)
@@ -565,15 +567,15 @@ Once `score_upload()` scores every isolate individually, Discern runs three high
 
 ```mermaid
 flowchart TD
-    PDB["data/raw/Rv0678_WT.pdb (Chains A/B Protein + C/D DNA)"] --> STR["structure.py: parse_pdb -> min_dna_dist, min_dimer_dist, burial, Grantham, alpha4, breaker"]
-    STR -->|"eval/e08_novel_variant.py (n=312 S4 novel missense)"| E08["AUC: base 0.5451 -> +struct 0.5932 -> +biophys 0.6876"]
-    STR -->|"eval/e22_biophysics_full_cohort.py (all 11,868 S1)"| E22["Full-cohort S1 AUC 0.90578 < baseline 0.90854 -> Kept Out of Prod"]
+    PDB["data/raw/Rv0678_WT.pdb (Chains A/B Protein + C/D DNA)"] --> STR["structure.py: parse_pdb computes min_dna_dist, min_dimer_dist, burial, Grantham, alpha4, breaker"]
+    STR -->|"eval/e08_novel_variant.py (n=312 S4 novel missense)"| E08["AUC: base 0.5451, +struct 0.5932, +biophys 0.6876"]
+    STR -->|"e22_biophysics_full_cohort (all 11,868 S1)"| E22["Full-cohort S1 AUC 0.90578 below baseline 0.90854 (Kept Out of Prod)"]
 
-    OOF["Nested OOF Scores"] --> CONF["conformal.py (Bentkus LTT, e14): S-error misses <=0.015 (best 0.0155, CS 0.671) -> Rejected"]
-    MUT["Carrier Counts"] --> SHRK["shrinkage.py (Beta-Binomial MoM, e14): Flips 48 / 1042 variants at 0.5 -> Descriptive Only"]
-    USET["661 U Samples"] --> VOI["voi.py (Beta Entropy EIG, e15): Ties simple carrier count -> Offline Only"]
+    OOF["Nested OOF Scores"] --> CONF["conformal.py (Bentkus LTT, e14): S-error misses max 0.015 (best 0.0155, CS 0.671), Rejected"]
+    MUT["Carrier Counts"] --> SHRK["shrinkage.py (Beta-Binomial MoM, e14): Flips 48 of 1042 variants at 0.5 (Descriptive Only)"]
+    USET["661 U Samples"] --> VOI["voi.py (Beta Entropy EIG, e15): Ties simple carrier count (Offline Only)"]
 
-    V34["CRyPTIC v3.4 GENOMES Lineage + MIC (e23_novel_pipeline.py)"] --> E23["Standalone R&D Prototype: Filtered rare mmpL5 + L2/L4 + log2(MIC) Ridge -> S1 0.91531 / KM AUC 0.89355 (Not In App)"]
+    V34["CRyPTIC v3.4 GENOMES Lineage + MIC (e23_novel_pipeline.py)"] --> E23["Standalone R&D Prototype: Filtered rare mmpL5 + L2/L4 + log2(MIC) Ridge yields S1 0.91531 / KM AUC 0.89355 (Not In App)"]
 ```
 
 #### How Pipeline 7 Works (Why Promising R&D Branches Stayed Safely Offline)
@@ -604,13 +606,13 @@ flowchart LR
     end
 
     subgraph BUILD_BOOT["Offline Build: eval/build_production.py"]
-        BP["build_production.py:main module"] --> BC["catalogue.py:build_catalogue -> catomatic.BinaryBuilder.build_piezo"]
-        BP --> ST["features.py:sample_tables -> grammar.py:classify"]
-        BP --> VF["features.py:vocab_from -> design"]
-        BP --> FN["model.py:fit_nested -> GroupKFold + LogisticRegression"]
+        BP["build_production.py:main module"] --> BC["catalogue.py:build_catalogue calls catomatic.BinaryBuilder.build_piezo"]
+        BP --> ST["features.py:sample_tables calls grammar.py:classify"]
+        BP --> VF["features.py:vocab_from calls design"]
+        BP --> FN["model.py:fit_nested runs GroupKFold + LogisticRegression"]
         BP --> TH["model.py:thresholds"]
-        BP --> EV2["wilson() -> evidence_store.csv"]
-        E16["eval/e16_mechanism.py"] --> VE["mechanism.py:variant_effects -> classify_truncating -> apply_indel + first_stop_aa"]
+        BP --> EV2["evidence_store.csv (Wilson 95% CIs)"]
+        E16["eval/e16_mechanism.py"] --> VE["mechanism.py:variant_effects calls classify_truncating, apply_indel, first_stop_aa"]
     end
 ```
 
@@ -635,37 +637,43 @@ Think of Diagram `6.1` as **two completely separate life stages** of Discern's P
 
 ```mermaid
 flowchart TD
-    HTTP["app.py:predict (JSON) OR app.py:review / queue (Upload)"] --> PARSE["importers.py:detect_and_parse_upload"]
-    PARSE --> HG["importers.py:hgvs_to_garc"]
-    HG --> IC["indel_canon.py:hgvs_indel_to_garc + IndelIndex.to_training_name"]
-    PARSE --> QUAL["quality.py:check_csv_quality"]
-    HTTP --> SU["app.py:score_upload"]
-    SU --> PR["decision.py:Predictor.predict"]
+    subgraph INGRESS["1. Ingress and Validation (api/app.py)"]
+        HTTP["predict_api (JSON) OR review / queue (Upload)"] --> SCH["schemas.PredictRequest (JSON)"]
+        HTTP --> PARSE["importers.detect_and_parse_upload + hgvs_to_garc"]
+        PARSE --> QUAL["quality.check_csv_quality"]
+        QUAL --> SU["app.py:score_upload"]
+    end
 
-    PR --> MR["decision.py:_mutation_rows -> grammar.py:classify"]
-    PR --> ST["features.py:sample_tables + design"]
-    PR --> CV["decision.py:_call_variant -> piezo.ResistanceCatalogue.predict"]
-    PR --> VT["mechanism.py:veto_flags -> apply_veto"]
-    VT --> AGG["catalogue.py:_aggregate"]
-    PR --> SC["model.py:score -> logit + platt.predict_proba"]
-    SC --> ADJ["prevalence.py:adjust + archived_predictive_values"]
-    PR --> WRN["decision.py:_warnings"]
-    PR --> PA["panels.py:audit_sample_panel"]
-    PR --> EVC["evidence.py:EvidenceStore.card"]
+    MR["2. Per-Isolate Triage Entry: decision.Predictor.predict calls grammar.classify"]
+    SCH --> MR
+    SU --> MR
 
-    SU -->|"If cohort n>=30 patients"| MLLS["label_shift.py:deduplicate_patient_probabilities -> estimate_prevalence_mlls"]
-    SU -->|"Multi-sample batch"| SUR["surveillance.py:batch_recurrence_audit"]
-    SU -->|"Has date + patient_id"| LNG["longitudinal.py:analyze_patient_timelines -> parse_timepoint_date"]
-    HTTP -->|"GET /result or replay"| DOM["domains.py:attach_domain_tracks -> build_domain_track"]
+    MR --> CV["_call_variant (piezo.predict)"]
+    CV --> VT["mechanism.veto_flags + apply_veto"]
+    VT --> AGG["catalogue._aggregate (R/S/U locked)"]
+
+    MR --> FEAT["features.sample_tables + design"]
+    FEAT --> SC["model.score (logit + Platt)"]
+    SC --> ADJ["prevalence.adjust + archived_predictive_values"]
+
+    AGG --> WRN["_warnings + panels.audit_sample_panel + EvidenceStore.card"]
+    ADJ --> WRN
+
+    BHOOK["3. Batch Analytics Dispatcher (app.py:score_upload)"]
+    SU --> BHOOK
+    BHOOK -->|"n at least 30 patients"| MLLS["label_shift (deduplicate + estimate_prevalence_mlls)"]
+    BHOOK -->|"Multi-sample batch"| SUR["surveillance.batch_recurrence_audit"]
+    BHOOK -->|"Has patient_id and date"| LNG["longitudinal.analyze_patient_timelines"]
+    HTTP -->|"GET /result or replay"| DOM["domains.attach_domain_tracks calls build_domain_track"]
 ```
 
 #### Reading the Live Request Call Map (Execution Trace for Debugging & Code Navigation)
 
 Whenever you want to trace *exactly* which file and helper executes during a user submission (`POST /predict`, `POST /review`, `POST /queue`, or `GET /result`), follow this vertical chain from HTTP ingress down to biological scoring and visual rendering:
 
-1. **Ingress & Multi-Format Translation (`app.py -> importers.py -> indel_canon.py -> quality.py`):**
+1. **Ingress & Multi-Format Translation (`app.py -> importers.py -> quality.py`):**
    - Web form/CSV uploads hit `app.py:review_upload` -> `parse_upload`, which invokes `importers.detect_and_parse_upload` to sniff JSON (TB-Profiler), Deeplex CSV, AmPORE-TB TSV, or Discern CSV.
-   - Non-GARC protein/cDNA strings pass through `importers.hgvs_to_garc`, then `indel_canon.hgvs_indel_to_garc` and `IndelIndex.to_training_name` so DNA-identical homopolymer frameshifts resolve cleanly. Meanwhile, standard CSVs run through `quality.check_csv_quality` for PHI blocking and formatting hygiene scores. (Typed JSON requests on `POST /predict` enter straight via Pydantic `PredictRequest` validation and skip batch file parsing.)
+   - Non-GARC protein/cDNA strings pass through `importers.hgvs_to_garc`, while standard CSVs run through `quality.check_csv_quality` for PHI blocking and formatting hygiene scores. (Typed JSON requests on `POST /predict` enter straight via Pydantic `PredictRequest` validation and skip batch file parsing; standalone `indel_canon.py` is not imported on the live request path yet.)
 
 2. **Core Isolate Triage (`app.py:score_upload -> decision.py:Predictor.predict`):**
    - For every isolate in the batch (or the single `/predict` payload), `Predictor.predict` invokes **`8` specialized module calls in strict sequence**:
@@ -690,11 +698,11 @@ Discern deliberately avoids running PostgreSQL, SQLite, or Redis. Instead, its d
 
 ```mermaid
 erDiagram
-    SAMPLES ||--o{ MUTATIONS : "carries variants (optional empty WT)"
-    SAMPLES ||--|| OOF_PREDICTIONS : "CV scored 1:1 without leakage"
-    OOF_PREDICTIONS ||--o{ HELD_OUT_SAMPLES : "12 demo profiles replayed in"
-    EVIDENCE_STORE ||--o| LOF_EFFECTS : "142 truncating RV0678 metrics"
-    EVIDENCE_STORE o|--o| CATALOGUE_BDQ : "optional match (18 wildcards excluded)"
+    SAMPLES ||--o{ MUTATIONS : "carries 0..N variants"
+    SAMPLES ||--|| OOF_PREDICTIONS : "1:1 leak-free CV score"
+    OOF_PREDICTIONS ||--o{ HELD_OUT_SAMPLES : "12 demo profiles"
+    EVIDENCE_STORE ||--o| LOF_EFFECTS : "142 truncating metrics"
+    EVIDENCE_STORE |o--o| CATALOGUE_BDQ : "optional catalogue match"
 
     SAMPLES {
         large_string UNIQUEID PK
@@ -842,21 +850,22 @@ Before tracing individual patient samples, look at the exact order in which live
 
 ```mermaid
 flowchart TD
-    IN["Input Variants + Lab Prevalence pi + Assay Profile"] --> GRAM["Normalize suffix & flags via grammar.py; enforce FRS >= 0.10"]
-    GRAM --> LOOP["Tier A per-variant piezo.predict on CORE genes (Rv0678, atpE, pepQ)"]
+    IN["Input Variants + Lab Prevalence pi + Assay Profile"] --> GRAM["Normalize grammar.py flags and enforce FRS at least 0.10"]
+    GRAM --> LOOP["Tier A piezo.predict on CORE genes (Rv0678, atpE, pepQ)"]
     LOOP --> ERR{"Catalogue threw exception?"}
-    ERR -->|"Yes"| FAIL["Set fail-closed call = U + emit CATALOGUE_EVALUATION_FAILED"]
-    ERR -->|"No"| VETOQ{"Rv0678 high-conf LoF called R + mmpL5/S5 LoF present + no atpE?"}
-    VETOQ -->|"Yes"| VETO["Downgrade those Rv0678 variants R -> U (role: vetoed_R_to_U)"]
+    ERR -->|"Yes"| FAIL["Fail-closed call = U + CATALOGUE_EVALUATION_FAILED"]
+    ERR -->|"No"| VETOQ{"Rv0678 high-conf LoF R + mmpL5/S5 LoF + no atpE?"}
+    VETOQ -->|"Yes"| VETO["Downgrade those Rv0678 variants R to U (vetoed_R_to_U)"]
     VETOQ -->|"No"| KEEP["Keep Tier A per-variant calls intact"]
-    VETO --> AGG["Aggregate R > U > S across retained variants"]
+    VETO --> AGG["Aggregate R over U over S across retained variants"]
     KEEP --> AGG
-    FAIL --> TIERB["Build 120-feature vector F2 -> LogisticRegression + Platt -> Bayes p_adj(pi)"]
+    FAIL --> TIERB["Tier B F2 L2 LR + Platt calibration + Bayes shift p_adj(pi)"]
     AGG --> TIERB
-    TIERB --> PCT["Compute queue_rank_percentile vs archived S1 U-sample score distribution"]
-    PCT --> WARN["Emit Model, Evidence, Epistasis & Panel Warnings (14 warning codes)"]
-    WARN --> REFLEX["Attach clinical_reflex (efflux/CFZ, atpE target-site, late-stop Snobre, veto)"]
-    REFLEX --> OUT["Return Final JSON Response + Mandatory Research-Use Banner"]
+    TIERB --> PCT["Compute queue_rank_percentile vs S1 OOF U distribution"]
+    TIERB --> WARN["Emit Model, Evidence, Epistasis and Panel Warnings"]
+    PCT --> REFLEX["Attach clinical_reflex (efflux/CFZ, atpE, Snobre, veto)"]
+    WARN --> REFLEX
+    REFLEX --> OUT["Return Final JSON Response + Research-Use Banner"]
 ```
 
 #### How to Read the Live Triage Flow (7 Checkpoints Explained)
