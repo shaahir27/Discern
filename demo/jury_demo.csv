@@ -1,0 +1,6 @@
+sample_id,gene,mutation,frs
+DEMO-R1,Rv0678,141_ins_c,1.0
+DEMO-U1,Rv0678,c-11a,1.0
+DEMO-U2,pepQ,G197R,1.0
+DEMO-R2,atpE,A63P,1.0
+DEMO-S1,mmpL5,I948V,1.0
