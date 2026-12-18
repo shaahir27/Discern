@@ -378,3 +378,44 @@ For N6, use the same archived U universe, compare strategies at equal numbers of
 7. **N3 reporting.** Report two views and change neither threshold. Fold-specific bands describe each fold. The shipped thresholds give a pooled band with `t_bin` 0.0230 below `lo` 0.0549, 157 isolates and 24 resistant. The model card states both figures from `verify_v3_fixes/statistics`.
 8. **N4 estimator.** The Beta(1.5, 28.5)-anchored estimator is promoted because its MAE and RMSE are both no worse than the raw estimator. A boundary-collapse flag is reported for either method. A manual prevalence still takes precedence.
 9. **Deferred.** N2 (shrinkage kappa is uncapped, and shrinkage stays disabled in `config.yaml`), N5, N7, N8, N9 and N10 belong to the later research phases in the plan. B11 against the gitignored cohort table cannot be verified without the raw data.
+
+## D020 — Pillar 1 pre-registration: assay-anchored, mechanism-resolved posterior (locked 2026-12-18T13:40:42Z)
+
+Registered before any Pillar 1 experiment ran. Source: Verify v3 specification §4, §5 and §12. Pillar 1 adds analysis and a new scoring candidate behind flags. It changes no Tier A call, no golden artefact and no default.
+
+**What was inspected before this record.** Data schema, join coverage, lineage and MIC availability, and whether each recorded phenotype follows one cutoff per assay. No genotype-to-phenotype relationship, no MIC of any genotype group and no model score was examined.
+
+| Fact | Value |
+|---|---|
+| Cohort isolates with lineage in CRyPTIC v3.4.0 | 11,581 of 11,868 |
+| Cohort isolates with an MIC, CRyPTIC / NICD | 10,704 / 612 |
+| CRyPTIC label rule | resistant if MIC > 0.25 mg/L (broth microdilution plate), 0 mismatches in 9,077 exact MICs |
+| NICD label rule | resistant if MIC > 1.0 mg/L (MGIT 960), 0 mismatches in 577 exact MICs |
+| Sites | 11 (10 plate sites, 1 MGIT site shared with NICD) |
+
+**Definitions (fixed).**
+1. Estimand: probability of phenotypic resistance at assay a and cutoff CC_a given genotype in covered loci, lineage and stratum. It is not clinical failure.
+2. Borderline: plate MIC in {0.12, 0.25, 0.5} mg/L, MGIT MIC in {0.5, 1, 2} mg/L. Clear-S is below the borderline range and clear-R is above it. Censored MICs ("<=", ">") are assigned by the bound.
+3. Classes: Rv0678_lof (indel or stop), Rv0678_missense_dbd (codons 34 to 99), Rv0678_missense_other, Rv0678_promoter, pepQ_lof, pepQ_missense (missense, promoter and other), atpE_missense, atpE_other, with mmpL5 loss of function and c-11a as modifiers. No exceptions list is added. The pepQ and atpE splits were identified after viewing the data, so they are tested on held-out sites (experiment 5).
+4. Retained variant: non-synonymous, non-null, FRS at or above the scoring floor, as in the golden model. Genotype-invisible resistant isolates have no retained core-gene variant.
+5. Splits: S1 patient-grouped five-fold, leave-one-site-out over 11 sites, leave-source-out in both directions, and leave-lineage-out. Nothing is fitted on held-out rows.
+6. Thresholds marked * in the specification are adopted as written because no replacements were supplied. Replace them and re-run if you hold different values.
+
+**Gate for every scoring change (D013).** S1 AUC above 0.91354 and KM AUC at least 0.868183. A candidate that misses either stays off, and the golden model stays the default. Calls never change.
+
+| # | Experiment | Pass | Kill or fallback |
+|---|---|---|---|
+| 1 | MIC of genotype-invisible resistant isolates against the wild-type tail, by source | Descriptive. Noise is supported if at least half of invisible isolates with an MIC sit in the borderline-resistant bin (plate 0.5, MGIT 2) | Otherwise report missed mechanism and prioritise allele-fraction and structural-variant work |
+| 3 | Wild-type location by lineage (L1, L3 against L4), censored-normal maximum likelihood per assay | Include a lineage term if the difference is at least 0.5 dilution* with a patient-bootstrap interval excluding 0 | Drop the lineage term |
+| 4 | Leave-one-site-out coverage of 90% class-level predictive intervals from a class-by-site logit random-effects model, tau at 0.5, 0.85 and 1.2 | Observed rate inside the interval in at least 85%* of cells with at least 20 carriers | Below 80%*: the engine is descriptive display only. Fewer than 10 qualifying cells is reported as inconclusive, not as a pass |
+| 5 | pepQ_missense and atpE_other, demotion rule derived from training sites only, applied to the held-out site | Patient-clustered bootstrap upper 95% bound of the resistant rate among demoted carriers at most 5%* | Drop the demotion. The NICD-held-out cell is reported separately |
+| 6 | Solo c-11a MIC against sublineage 2.2.1 wild-type of the same assay (secondary: all lineage 2 wild-type); loss-of-function carriers with and without c-11a | A downward shift of at least 1 dilution makes c-11a a modifier term | Otherwise a neutral marker |
+| 7 | Allele-fraction floor (0.02, 0.05, 0.10, 0.15, 0.25) and aggregation (maximum, capped sum, noisy-OR) per assay on S1 | Lowest held-out log-loss and the D013 gate | Keep 0.10 and maximum. A floor below the lowest recorded allele fraction is untestable and is reported as such |
+| 8 | Asymmetric epistasis max(0, A - B) and min(A, B) against A times B, and Hill response A/(A + K), K in {0.1, 0.25} | D013 gate | Keep the current features |
+| 9 | Beta-anchored label shift | Satisfied under D018 (promoted, both errors no worse) | n/a |
+| 10 | Threshold-inversion guard | Satisfied under D018 and D019 (band risk reported) | n/a |
+| 11 | Audit-sampling replay | Pillar 2 | n/a |
+| 12 | Source-stratified (Mantel-Haenszel) against pooled class likelihood ratios | Coverage in experiment 4 improves | Keep pooled with a warning |
+| 13 | Regression: golden artefacts and calls | Byte-identical, no call changes | Block the merge |
+
+**Implementation contract.** New code lives in `transport.py`, `posterior.py`, `tiers.py` and `passenger.py`. Artefacts live under `models/transport/`. The posterior uses the exact Student-t scale-mixture integral and is checked against adaptive quadrature. Shrinkage uses a logit random-effects model with a capped pseudo-count, and a hyperparameter whose prior-to-posterior contraction is below 0.2 is tagged prior-driven. Decision labels never include Susceptible. Features sit behind a feature-set flag, so the golden F2 matrix is unchanged. Any product exposure is off by default.
