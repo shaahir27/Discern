@@ -11,8 +11,9 @@ Research use only. Discern is a research triage aid for TB labs. It is not a dia
 1. Start the app from the project folder: `python -m uvicorn discern.api.app:app --app-dir src --host 127.0.0.1 --port 8000` (or `make app`, or `serve.ps1`). Open `http://127.0.0.1:8000`. No internet is needed.
 2. In a second terminal run `python eval/verify.py`. It must end with **14/14 acceptance tests passed**. Keep that window ready.
 3. Open these tabs: Check a sample, Review queue, Study results, Model card.
-4. Have `docs/PILLAR1_EXPLAINED.md` and `docs/PROJECT_WALKTHROUGH.md` open as backup.
-5. Fallback if the app fails: show `results/INDEX.md` and `docs/RESULTS.md`, and run `python eval/verify.py`.
+4. Have `demo/jury_demo.csv` ready to select in the file picker (Step 7).
+5. Have `docs/PILLAR1_EXPLAINED.md` and `docs/PROJECT_WALKTHROUGH.md` open as backup.
+6. Fallback if the app fails: show `results/INDEX.md` and `docs/RESULTS.md`, and run `python eval/verify.py`.
 
 ---
 
@@ -74,12 +75,14 @@ Use the default prevalence of **5%**. It is a placeholder the lab must replace, 
 - **Pick** `site.02.subj.0141.lab.2013232142.iso.1`: call **R**, but the lab result is **Susceptible**. This is a false alarm. Variant: `Rv0678@192_ins_g`.
 - **Say:** "We show both on purpose. In this small sample of 12, three of the four R calls were lab-susceptible. That is exactly why we say R calls are flags to confirm. The cross-validation figures for the whole cohort are on the Study results page."
 
-### Step 7. Review queue (1 minute)
-- **Click:** "Review queue".
-- **Click** "Unresolved" above the table to show only the 4 unsure germs (the default view lists all 12 and ranks the unsure ones first). The table also shows each germ's lab finding, and all four unsure germs were lab-Susceptible.
-- **Expected order for the recorded set:** unsure (U) germs first, ranked by probability: about **0.419** (`DR0018`), **0.411** (`DR0053`), **0.060** (`DR0036`), **0.021** (`DR0160`).
-- **Say:** "A lab with limited capacity should test the top of this list first. The priority list is computed from model probability, but the call itself is unchanged."
-- **Optional:** show an upload. "Choose file" accepts our CSV format (`sample_id,gene,mutation,frs`) and vendor exports (TB-Profiler JSON, Deeplex, AmPORE). It reports the line and column of errors but never repeats the data.
+### Step 7. Upload the demo file and review the queue (2 minutes)
+- **Click:** "Check a sample", "Choose file", select `demo/jury_demo.csv` (5 samples; contents in section 9), leave the sequencing method on auto-detect, click "Check file". You land on the **Review queue** for the uploaded batch.
+- **Expected:** "Uploaded batch", upload quality **100% complete, 5 of 5 rows valid**. Order: **#1 DEMO-U1** (Send for lab test, 4.2%), **#2 DEMO-U2** (Send for lab test, 2.6%), then DEMO-R1 (Resistant, 91.2%), DEMO-R2 (Resistant, 14.0%), DEMO-S1 (Susceptible, 1.3%). Only the unsure samples get a rank.
+- **Say:** "The lab uploads its own variant table. Unsure samples are listed first, ranked by model probability, so limited lab capacity goes to the most worrying first. The calls themselves come from the catalogue and are not changed by the ranking."
+- **Point at the quality box:** "Bad rows are reported by line and column, and the data is never repeated back."
+- **Click DEMO-R2** and show the `LOW_EVIDENCE` warning (only 3 carriers): "A call can rest on thin evidence, and the tool says so." **Click DEMO-S1** and show the no-variant warning: "Susceptible is not an all-clear."
+- **Optional, recorded set:** go back to Review queue and click "Unresolved" to show the 4 recorded unsure germs in the order about 0.419, 0.411, 0.060, 0.021 (all four were lab-Susceptible).
+- **Optional:** the same box accepts vendor exports (TB-Profiler JSON, Deeplex, AmPORE).
 
 ### Step 8. Study results, Variant priorities, Panel coverage, Model card (1.5 minutes)
 - **Study results:** every evaluation table with intervals, each read from `results/`.
@@ -178,7 +181,7 @@ DEMO-R2,atpE,A63P,1.0
 DEMO-S1,mmpL5,I948V,1.0
 ```
 
-**Expected on the Review queue** (default 5% prevalence, "Uploaded batch", upload quality 100% complete, 5 of 5 rows valid):
+**This is the file used in Step 7. Expected on the Review queue** (default 5% prevalence, "Uploaded batch", upload quality 100% complete, 5 of 5 rows valid):
 
 | Rank | Sample | Call | Model score | What to say |
 |---|---|---|---|---|

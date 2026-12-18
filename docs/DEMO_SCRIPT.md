@@ -9,3 +9,5 @@ Research use only. Use the bundled recorded examples throughout the demo.
 - Open **Study results**, select the catalogue and model experiments, then open the evaluation context report for the uncertainty intervals. Show the preregistered ship decision and the model card.
 
 Reproduce the saved acceptance checks with `make verify`. Read [the result registry](RESULTS.md) for sources and [the decision log](DECISIONS.md) for the rationale.
+
+For the jury presentation, including the verified demo upload file `demo/jury_demo.csv`, see [JURY_SCRIPT.md](JURY_SCRIPT.md).
