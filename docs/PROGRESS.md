@@ -375,3 +375,12 @@ The veto-policy audit was not re-run: `data/processed/rv0678_cds.fasta` and the 
 332 passed
 All checks passed!
 ```
+
+### Veto-policy audit follow-up (2026-12-18)
+
+`rv0678_cds.fasta` and the catalogue caches were supplied and verified (see D026). The veto-policy audit was re-run into a scratch folder and reproduces the committed result exactly. D026 also records that the PDB residue numbers in `Rv0678_WT.pdb` run two higher than the gene's amino-acid numbers. That finding is open and no pinned result was changed.
+
+```text
+14/14 acceptance tests passed.
+332 passed
+```
