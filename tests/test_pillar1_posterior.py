@@ -152,3 +152,41 @@ def test_tau_with_clear_heterogeneity_contracts():
 def test_shrinkage_rejects_inconsistent_input(k, n, tau):
     with pytest.raises(ValueError):
         fit_logit_random_effects(k, n, tau)
+
+
+# --- predictive counts for a new site -----------------------------------------------------------------------
+
+def test_predictive_counts_form_a_distribution_centred_on_the_training_rate():
+    from discern.posterior import central_count_interval, class_predictive
+
+    pmf = class_predictive([20, 40, 30], [200, 400, 300], tau=0.5, n_new=50)
+    assert pmf.sum() == pytest.approx(1.0)
+    assert (pmf >= 0).all()
+    mean = float((np.arange(51) * pmf).sum())
+    assert mean == pytest.approx(5.0, abs=0.7)
+    low, high = central_count_interval(pmf, 0.90)
+    assert low <= 5 <= high
+
+
+def test_a_wider_site_spread_widens_the_predictive_interval():
+    from discern.posterior import central_count_interval, class_predictive
+
+    narrow = central_count_interval(class_predictive([20, 40, 30], [200, 400, 300], 0.5, 50))
+    wide = central_count_interval(class_predictive([20, 40, 30], [200, 400, 300], 1.2, 50))
+    assert (wide[1] - wide[0]) > (narrow[1] - narrow[0])
+
+
+def test_a_logit_shift_moves_the_predictive_mean():
+    from discern.posterior import class_predictive
+
+    base = class_predictive([20, 40, 30], [200, 400, 300], 0.5, 40)
+    up = class_predictive([20, 40, 30], [200, 400, 300], 0.5, 40, shift=1.0)
+    assert (np.arange(41) * up).sum() > (np.arange(41) * base).sum()
+
+
+@pytest.mark.parametrize("k,n,tau,n_new", [([], [], 0.5, 5), ([3], [2], 0.5, 5), ([1], [5], 0.0, 5), ([1], [5], 0.5, -1)])
+def test_predictive_rejects_bad_input(k, n, tau, n_new):
+    from discern.posterior import class_predictive
+
+    with pytest.raises(ValueError):
+        class_predictive(k, n, tau, n_new)

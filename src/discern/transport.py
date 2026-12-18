@@ -99,11 +99,12 @@ class CensoredFit:
     log_likelihood: float
 
 
-def fit_censored_location(lower, upper, df: float | None = None) -> CensoredFit:
+def fit_censored_location(lower, upper, df: float | None = None, weights=None) -> CensoredFit:
     """Maximum-likelihood location and scale for interval-censored log2 MICs.
 
     `lower` and `upper` are per-isolate interval bounds (use -inf and +inf for open ends). Errors are normal
-    when df is None and Student-t with `df` degrees of freedom otherwise.
+    when df is None and Student-t with `df` degrees of freedom otherwise. `weights` are optional case counts,
+    so a table of unique intervals gives the same fit as the expanded data.
     """
     lo = np.asarray(lower, dtype=float)
     hi = np.asarray(upper, dtype=float)
@@ -111,6 +112,9 @@ def fit_censored_location(lower, upper, df: float | None = None) -> CensoredFit:
         raise ValueError("lower and upper must be non-empty one-dimensional arrays of equal length")
     if np.any(hi < lo):
         raise ValueError("every upper bound must be at least its lower bound")
+    w = np.ones(lo.shape) if weights is None else np.asarray(weights, dtype=float)
+    if w.shape != lo.shape or np.any(w < 0) or w.sum() <= 0:
+        raise ValueError("weights must be non-negative, match the data and not all be zero")
     dist = stats.norm if df is None else stats.t(df)
     finite = np.concatenate([lo[np.isfinite(lo)], hi[np.isfinite(hi)]])
     start = float(np.median(finite)) if finite.size else 0.0
@@ -121,11 +125,11 @@ def fit_censored_location(lower, upper, df: float | None = None) -> CensoredFit:
         upper_cdf = dist.cdf((hi - loc) / scale)
         lower_cdf = dist.cdf((lo - loc) / scale)
         mass = np.clip(upper_cdf - lower_cdf, 1e-300, None)
-        return float(-np.log(mass).sum())
+        return float(-(w * np.log(mass)).sum())
 
     result = optimize.minimize(negative, x0=np.array([start, 0.0]), method="Nelder-Mead",
                                options={"xatol": 1e-7, "fatol": 1e-9, "maxiter": 2000})
-    return CensoredFit(float(result.x[0]), float(math.exp(result.x[1])), int(lo.size), float(-result.fun))
+    return CensoredFit(float(result.x[0]), float(math.exp(result.x[1])), round(w.sum()), float(-result.fun))
 
 
 # ---------------------------------------------------------------------------------------------------------

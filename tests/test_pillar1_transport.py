@@ -190,3 +190,20 @@ def test_class_shift_moves_the_log_odds_by_the_log_ratio():
 @pytest.mark.parametrize("site,train", [(0.0, 1.0), (1.0, 0.0), (float("nan"), 1.0), (1.0, float("nan"))])
 def test_class_shift_is_zero_without_evidence(site, train):
     assert class_shift(site, train) == 0.0
+
+
+def test_weighted_fit_equals_the_expanded_fit():
+    lower = np.array([-np.inf, -4.0, -3.0, -2.0])
+    upper = np.array([-5.0, -3.0, -2.0, -1.0])
+    counts = np.array([30, 120, 60, 10])
+    weighted = fit_censored_location(lower, upper, weights=counts)
+    expanded = fit_censored_location(np.repeat(lower, counts), np.repeat(upper, counts))
+    assert weighted.location == pytest.approx(expanded.location, abs=1e-4)
+    assert weighted.scale == pytest.approx(expanded.scale, abs=1e-4)
+    assert weighted.n == 220
+
+
+@pytest.mark.parametrize("weights", [[1.0, 1.0], [-1.0, 1.0, 1.0], [0.0, 0.0, 0.0]])
+def test_weighted_fit_rejects_bad_weights(weights):
+    with pytest.raises(ValueError):
+        fit_censored_location([-3.0, -2.0, -1.0], [-2.0, -1.0, 0.0], weights=weights)

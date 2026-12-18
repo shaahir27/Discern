@@ -272,6 +272,44 @@ def tau_posterior(k, n, prior_scale: float) -> TauPosterior:
     return TauPosterior(TAU_GRID, post, mean, sd, prior_sd, contraction)
 
 
+def class_predictive(k_train, n_train, tau: float, n_new: int, shift: float = 0.0) -> np.ndarray:
+    """Predictive distribution of the resistant count among `n_new` carriers at a site not seen in training.
+
+    The class mean has a flat prior on a grid and is integrated out, and the new site draws its own deviation
+    from N(0, tau^2). `shift` moves the class logit, for example by a prevalence offset. Returns P(K = 0..n_new).
+    """
+    k = np.asarray(k_train, dtype=float)
+    n = np.asarray(n_train, dtype=float)
+    if k.shape != n.shape or k.ndim != 1 or k.size == 0:
+        raise ValueError("training counts must be non-empty one-dimensional arrays of equal length")
+    if np.any(k < 0) or np.any(k > n):
+        raise ValueError("k must lie between 0 and n")
+    if tau <= 0 or n_new < 0:
+        raise ValueError("tau must be positive and n_new must not be negative")
+    mu_grid = np.linspace(-10.0, 6.0, 161)
+    log_post = np.array([_log_marginal(k, n, float(m), tau) for m in mu_grid])
+    weights = np.exp(log_post - special.logsumexp(log_post))
+    counts = np.arange(n_new + 1)
+    pmf = np.zeros(n_new + 1)
+    for m, w in zip(mu_grid, weights):
+        if w < 1e-12:
+            continue
+        p = np.clip(special.expit(m + shift + tau * _U_GRID), 1e-12, 1.0 - 1e-12)
+        log_binom = (special.gammaln(n_new + 1) - special.gammaln(counts + 1) - special.gammaln(n_new - counts + 1))
+        log_pk = log_binom[:, None] + counts[:, None] * np.log(p)[None, :] + (n_new - counts)[:, None] * np.log1p(-p)[None, :]
+        pmf += w * (np.exp(log_pk) * _U_WEIGHT[None, :]).sum(axis=1)
+    return pmf / pmf.sum()
+
+
+def central_count_interval(pmf: np.ndarray, level: float = 0.90) -> tuple[int, int]:
+    """Smallest central interval of counts holding at least `level` probability, tail mass split evenly."""
+    tail = (1.0 - level) / 2.0
+    cdf = np.cumsum(pmf)
+    low = int(np.searchsorted(cdf, tail, side="left"))
+    high = int(np.searchsorted(cdf, 1.0 - tail, side="left"))
+    return low, min(high, len(pmf) - 1)
+
+
 def odds_interval(probability: float, tau: float, z: float = 1.959964) -> tuple[float, float, float]:
     """Multiplicative odds factor exp(z * tau) and the interval it gives around a probability.
 
