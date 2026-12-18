@@ -510,3 +510,11 @@ All candidates change one setting of the golden F2 model (logistic regression, C
 5. Docs that quote the old figures are regenerated or corrected from the registered results.
 
 **Known and unchanged.** The pinned E08 subset has 312 samples and 143 variant sets. AGENTS.md section 11.1 expects about 328 and 170. That gap predates this change and is not addressed here.
+
+### D027 addendum — E22 control miss (locked 2026-12-18T15:06:09Z, before the fix was applied)
+
+The controls ran with the code unchanged. E08 reproduced the pinned file exactly. E23 reproduced S1 AUC 0.91531 and KM AUC 0.89355 against 0.86818. The E22 baseline reproduced 0.90854 and 0.68364, and the KM baseline 0.86818. The **E22 enhanced arm did not reproduce the documented figures**: it gives S1 AUC 0.90636 and AUPRC 0.68201 where the codebase guide says 0.90578 and 0.68166. KM AUC is 0.86611.
+
+What was checked. A second run is identical to the first. The library versions equal those of the pinned runs. `structure.py` and `e22_biophysics_full_cohort.py` have not changed functionally since they were committed. The regenerated S1 folds equal the committed out-of-fold folds. Four variants of the enhanced feature set (adding `min_dimer_dist`, removing `max_charge`, removing all structure columns, using all ten) gave 0.90608 to 0.90640 and none reproduced 0.90578. E22 never wrote a result file, so the documented figures have no run behind them. The cause was not found.
+
+Decision. The documented E22 enhanced figures are treated as **not reproducible** and are replaced by registered values. The fix is judged by comparing this repository's own unfixed run (0.90636) with the fixed run on identical code, data, folds and seeds. That comparison does not depend on the documented figure. The pre-registered rule is amended for that reason and no other. Every other rule in D027 stands. Dropping the structure columns changes S1 AUC by 0.00004 in this setup, so a large change from the fix is not expected.
