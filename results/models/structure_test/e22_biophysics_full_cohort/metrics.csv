@@ -1,0 +1,2 @@
+n_samples,n_resistant,auc_baseline,auc_biophysics,auprc_baseline,auprc_biophysics,sens_at_spec_0.985_baseline,sens_at_spec_0.985_biophysics,km_evaluated,km_n_isolates,km_n_resistant,km_auc_baseline,km_auc_biophysics
+11868,866,0.9085389366535497,0.9062825759582658,0.6836352010125266,0.6852586123850224,0.6039260969976905,0.628175519630485,True,792,35,0.8681826759765995,0.8721456878656352

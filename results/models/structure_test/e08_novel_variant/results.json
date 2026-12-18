@@ -1,8 +1,8 @@
 {
   "model": "structure_test",
   "test": "e08_novel_variant",
-  "timestamp": "2026-11-19T17:18:58.314813+00:00",
-  "git_commit": "22016ec",
+  "timestamp": "2026-12-18T15:09:29.298621+00:00",
+  "git_commit": "64283be",
   "data_manifest_sha256": "40a4ac904529c836e1f37fda4a03ea6a310dcbed0680f7d865c61b6a8a26bb86",
   "versions": {
     "scikit-learn": "1.9.1",
@@ -18,7 +18,7 @@
     "n_distinct_sets": 143,
     "n_resistant": 169,
     "auc_region_count": 0.5451442049075186,
-    "auc_plus_structure": 0.5932469896966939,
+    "auc_plus_structure": 0.5467372863822568,
     "auc_plus_biophysics": 0.6876318947324864,
     "auc_full_novel": 0.6693631811975007
   },
@@ -29,19 +29,29 @@
     "auc_plus_structure": 0.08
   },
   "diff": {
-    "auc_plus_structure": 0.02324698969669392
+    "auc_plus_structure": -0.023262713617743125
   },
   "within_tol": {
     "auc_plus_structure": true
   },
   "pass_all": true,
-  "method": "Subset: Rv0678 all-missense, no atpE/pepQ (n=312, 143 clusters). GroupKFold(5) by variant-set key. StandardScaler + LR(C=0.5, balanced). Baseline structure vs exploratory biophysical (Grantham distance, recognition helix alpha4, helix breakers).",
-  "interpretation": "Original structure achieves AUC ~0.56-0.57 (pre-registered negative baseline). Exploratory biophysical features show an unvalidated subset signal (AUC ~0.688). These features are NOT in the production model and have not been validated externally.",
-  "caveats": "DNA chains are a modeled complex. Grantham matrix captures radical vs conservative substitutions. Exploratory subset only (n=312); balanced class weighting deviates from production calibration.",
+  "method": "Subset: Rv0678 all-missense, no atpE/pepQ (n=312, 143 clusters). GroupKFold(5) by variant-set key. StandardScaler + LR(C=0.5, balanced). Baseline structure vs exploratory biophysical (Grantham distance, recognition helix alpha4, helix breakers). Distances to DNA and burial use Rv0678_WT.pdb with residue numbers converted to gene numbering (PDB number minus 2, D027).",
+  "interpretation": "Adding the structure columns gives AUC 0.5467 against 0.5451 for region and count alone, so structure does not rescue prediction for unseen missense variants (pre-registered negative baseline). The exploratory biophysical features give AUC 0.6876 on this small subset without external validation and are NOT in the production model. Before the numbering correction the structure value was 0.5932; the other three values did not change.",
+  "caveats": "DNA chains are a modeled complex. Grantham matrix captures radical vs conservative substitutions. Exploratory subset only; balanced class weighting deviates from production calibration. The recognition-helix range (62 to 68) has an unverified source (D027).",
   "reproduce": "python eval/e08_novel_variant.py",
   "supports": "Reproduces the pre-registered E08 negative baseline; documents an exploratory subset hypothesis.",
   "csv_files": [
     "subset.csv"
   ],
-  "extra": {}
+  "extra": {
+    "before_offset_fix": {
+      "n_samples": 312,
+      "n_distinct_sets": 143,
+      "n_resistant": 169,
+      "auc_region_count": 0.5451442049075186,
+      "auc_plus_structure": 0.5932469896966939,
+      "auc_plus_biophysics": 0.6876318947324864,
+      "auc_full_novel": 0.6693631811975007
+    }
+  }
 }

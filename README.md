@@ -233,7 +233,7 @@ isolates and runs the evaluation and verification pipelines. The web UI is plain
 no external CDN, no external fonts.
 
 **`structure.py` — Rv0678 positions.** Supplies codon positions and DNA-binding-region flags for the
-variant table in the UI. A separate biophysical extension (Grantham distance, recognition-helix,
+variant table in the UI. Residue numbers in `Rv0678_WT.pdb` are converted to gene numbering (the file runs two higher). A separate biophysical extension (Grantham distance, recognition-helix,
 helix-breaker features) exists but is **exploratory only** — it is evaluated on a small subset in
 `eval/e08_novel_variant.py` and is **not** part of the production model. It is not presented as an
 improvement.

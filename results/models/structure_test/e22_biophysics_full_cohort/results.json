@@ -1,0 +1,61 @@
+{
+  "model": "structure_test",
+  "test": "e22_biophysics_full_cohort",
+  "timestamp": "2026-12-18T15:09:53.382004+00:00",
+  "git_commit": "64283be",
+  "data_manifest_sha256": "40a4ac904529c836e1f37fda4a03ea6a310dcbed0680f7d865c61b6a8a26bb86",
+  "versions": {
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "catomatic": "0.2.3",
+    "piezo": "0.9.2",
+    "pyarrow": "26.0.1"
+  },
+  "observed": {
+    "n_samples": 11868,
+    "n_resistant": 866,
+    "auc_baseline": 0.9085389366535497,
+    "auc_biophysics": 0.9062825759582658,
+    "auprc_baseline": 0.6836352010125266,
+    "auprc_biophysics": 0.6852586123850224,
+    "sens_at_spec_0.985_baseline": 0.6039260969976905,
+    "sens_at_spec_0.985_biophysics": 0.628175519630485,
+    "km_evaluated": true,
+    "km_n_isolates": 792,
+    "km_n_resistant": 35,
+    "km_auc_baseline": 0.8681826759765995,
+    "km_auc_biophysics": 0.8721456878656352
+  },
+  "expected": {},
+  "tolerance": {},
+  "diff": {},
+  "within_tol": {},
+  "pass_all": null,
+  "method": "Golden F2 logistic regression (C 0.3, nested Platt) on the 11,868 isolates with the S1 patient-grouped folds, against the same model plus six Rv0678 biophysical columns (Grantham distance, recognition helix, helix breaker, distance to DNA, burial, charge). The KM comparison refits plain logistic regressions on all training isolates. Distance to DNA and burial come from Rv0678_WT.pdb with residue numbers converted to gene numbering.",
+  "interpretation": "Compares the golden model with and without the biophysical columns. Neither arm is promoted: D013 requires an S1 AUC above the golden value by more than 0.005 and a KM AUC no lower.",
+  "caveats": "Research evaluation only. The KM cohort has 35 resistant isolates. The structure is a modelled DNA complex. The recognition-helix range (62 to 68) has an unverified source. These features are not in the production model.",
+  "reproduce": "python eval/e22_biophysics_full_cohort.py",
+  "supports": "Tests whether structure and substitution features improve on the golden model across the full cohort.",
+  "csv_files": [
+    "metrics.csv"
+  ],
+  "extra": {
+    "before_offset_fix": {
+      "n_samples": 11868,
+      "n_resistant": 866,
+      "auc_baseline": 0.9085389366535497,
+      "auc_biophysics": 0.906357200223516,
+      "auprc_baseline": 0.6836352010125266,
+      "auprc_biophysics": 0.6820134394625631,
+      "sens_at_spec_0.985_baseline": 0.6039260969976905,
+      "sens_at_spec_0.985_biophysics": 0.6212471131639723,
+      "km_evaluated": true,
+      "km_n_isolates": 792,
+      "km_n_resistant": 35,
+      "km_auc_baseline": 0.8681826759765995,
+      "km_auc_biophysics": 0.8661068126061522
+    }
+  }
+}

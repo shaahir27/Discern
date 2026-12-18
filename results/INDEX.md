@@ -1,6 +1,6 @@
 # Discern — Results Index
 
-**14/62 tests pass** ✅ · _generated 2026-12-18T14:12:03.771053+00:00_
+**14/63 tests pass** ✅ · _generated 2026-12-18T15:09:53.478324+00:00_
 
 Navigate: trained models live in `models/`, other approaches in `approaches/`. Pick one → its summary page → individual test reports.
 
@@ -19,7 +19,7 @@ Navigate: trained models live in `models/`, other approaches in `approaches/`. P
 | Tier B — shrinkage estimator | 1 | 0/1 | [MODEL_REPORT.md](models/lr_shrinkage/MODEL_REPORT.md) |
 | Tier B — random forest | 1 | 0/1 | [MODEL_REPORT.md](models/rf_model/MODEL_REPORT.md) |
 | Tier B — tuned random forest | 2 | 0/2 | [MODEL_REPORT.md](models/rf_tuned/MODEL_REPORT.md) |
-| Structure novel-variant test | 1 | 1/1 | [MODEL_REPORT.md](models/structure_test/MODEL_REPORT.md) |
+| Structure novel-variant test | 2 | 1/2 | [MODEL_REPORT.md](models/structure_test/MODEL_REPORT.md) |
 | Tier B — linear SVM | 1 | 0/1 | [MODEL_REPORT.md](models/svm_model/MODEL_REPORT.md) |
 | Tier B — tuned SVM | 2 | 0/2 | [MODEL_REPORT.md](models/svm_tuned/MODEL_REPORT.md) |
 

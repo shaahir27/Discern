@@ -384,3 +384,12 @@ All checks passed!
 14/14 acceptance tests passed.
 332 passed
 ```
+
+### PDB numbering fix (2026-12-18)
+
+The PDB residue numbers were converted to gene numbering and E08, E22 and E23 were re-run under D027. The controls run before the fix reproduced E08, E23 and the E22 baseline exactly. The E22 enhanced arm did not reproduce its documented figure, which has no saved run behind it (D027 addendum). Pre-registered predictions held: only the structure-dependent values moved. D027 lists before and after.
+
+```text
+14/14 acceptance tests passed.
+342 passed
+```

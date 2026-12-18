@@ -1,4 +1,6 @@
 """E22: Rigorous Full-Cohort (11,868 samples) Evaluation of Biophysical Features on S1 and KM External Cohort."""
+import argparse
+import json
 import sys
 import time
 from pathlib import Path
@@ -14,9 +16,17 @@ from discern.features import design, sample_tables, vocab_from
 from discern.model import fit_nested, score, sens_at_spec, thresholds
 from discern.structure import parse_pdb, sample_biophysical_features
 from discern.metrics import ternary_metrics
+from discern.results_io import write_result
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--results-root", type=Path, default=Path("results"))
+args = parser.parse_args()
 
 cfg = yaml.safe_load(open("config.yaml"))
 raw, proc = Path(cfg["paths"]["raw"]), Path(cfg["paths"]["processed"])
+
+BEFORE = Path("results/models/structure_test/e22_biophysics_full_cohort/before_offset_fix.json")
+before = json.loads(BEFORE.read_text(encoding="utf-8"))["observed"] if BEFORE.is_file() else {}
 
 print("=" * 70)
 print("E22: FULL-COHORT (11,868 ISOLATES) BIOPHYSICS EVALUATION")
@@ -84,6 +94,14 @@ auprc_e = float(average_precision_score(y, P_enh))
 s985_b = float(sens_at_spec(y, P_base, 0.985))
 s985_e = float(sens_at_spec(y, P_enh, 0.985))
 
+obs = {
+    "n_samples": len(s), "n_resistant": int(y.sum()),
+    "auc_baseline": auc_b, "auc_biophysics": auc_e,
+    "auprc_baseline": auprc_b, "auprc_biophysics": auprc_e,
+    "sens_at_spec_0.985_baseline": s985_b, "sens_at_spec_0.985_biophysics": s985_e,
+    "km_evaluated": False,
+}
+
 print("\n" + "=" * 70)
 print("S1 CROSS-VALIDATION RESULTS (11,868 SAMPLES):")
 print("=" * 70)
@@ -98,7 +116,8 @@ print("=" * 70)
 ext_path = Path("data/external_cryptic_v34")
 if ext_path.exists():
     try:
-        from eval.km_cohort import load_km_cohort
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from km_cohort import load_km_cohort
         print("\nEvaluating generalization on External KM Cohort (792 samples)...")
         s_km, m_km = load_km_cohort(ext_path, proc)
         y_km = s_km.y.values
@@ -142,7 +161,26 @@ if ext_path.exists():
         print(f"Biophysics KM AUC:   {auc_km_e:.5f}")
         print(f"Delta on External:   {auc_km_e - auc_km_b:+.5f}")
         print("=" * 70)
+        obs.update({"km_evaluated": True, "km_n_isolates": len(y_km), "km_n_resistant": int(y_km.sum()),
+                    "km_auc_baseline": auc_km_b, "km_auc_biophysics": auc_km_e})
     except Exception as exc:
         print(f"Could not load KM cohort: {exc}")
+
+write_result(
+    "structure_test", "e22_biophysics_full_cohort", obs,
+    tables={"metrics": pd.DataFrame([obs])},
+    method="Golden F2 logistic regression (C 0.3, nested Platt) on the 11,868 isolates with the S1 patient-grouped folds, "
+           "against the same model plus six Rv0678 biophysical columns (Grantham distance, recognition helix, helix breaker, "
+           "distance to DNA, burial, charge). The KM comparison refits plain logistic regressions on all training isolates. "
+           "Distance to DNA and burial come from Rv0678_WT.pdb with residue numbers converted to gene numbering.",
+    interpretation="Compares the golden model with and without the biophysical columns. Neither arm is promoted: D013 "
+                   "requires an S1 AUC above the golden value by more than 0.005 and a KM AUC no lower.",
+    caveats="Research evaluation only. The KM cohort has 35 resistant isolates. The structure is a modelled DNA complex. "
+            "The recognition-helix range (62 to 68) has an unverified source. These features are not in the production model.",
+    reproduce="python eval/e22_biophysics_full_cohort.py",
+    supports="Tests whether structure and substitution features improve on the golden model across the full cohort.",
+    extra={"before_offset_fix": before} if before else None,
+    results_root=args.results_root,
+)
 
 print(f"\nExecution finished in {time.time() - t0:.1f}s.")

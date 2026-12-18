@@ -68,7 +68,19 @@ GRANTHAM: dict[tuple[str, str], int] = {
 }
 
 CHARGE_MAP: dict[str, float] = {'R': 1.0, 'K': 1.0, 'H': 0.5, 'D': -1.0, 'E': -1.0}
-REC_HELIX_RANGE: tuple[int, int] = (62, 68)  # Recognition helix alpha4 (NSIRRRTA)
+# Gene amino-acid numbering. The source of this range is not documented and the motif once quoted for it
+# (NSIRRRTA) does not occur in the translated gene. The fourth helix in the PDB file is gene 64 to 76 (D027).
+REC_HELIX_RANGE: tuple[int, int] = (62, 68)
+
+# Residue numbers in Rv0678_WT.pdb run two higher than the gene's amino-acid numbers: translating the Rv0678 CDS
+# matches all 149 chain A residues with this offset and no other offset from -4 to +4 (D026, D027).
+PDB_TO_GENE_OFFSET: int = 2
+
+_THREE_TO_ONE = {
+    "ALA": "A", "ARG": "R", "ASN": "N", "ASP": "D", "CYS": "C", "GLN": "Q", "GLU": "E", "GLY": "G", "HIS": "H",
+    "ILE": "I", "LEU": "L", "LYS": "K", "MET": "M", "PHE": "F", "PRO": "P", "SER": "S", "THR": "T", "TRP": "W",
+    "TYR": "Y", "VAL": "V",
+}
 
 
 def grantham_distance(wt_aa: str, mut_aa: str) -> int:
@@ -81,8 +93,20 @@ def charge_delta(wt_aa: str, mut_aa: str) -> float:
     return abs(CHARGE_MAP.get(mut_aa, 0.0) - CHARGE_MAP.get(wt_aa, 0.0))
 
 
-def parse_pdb(path: Path) -> dict[int, dict[str, float | int]]:
-    """Parse Rv0678 PDB structure, computing distances to DNA and Chain B dimer interface."""
+def chain_a_sequence(path: Path, offset: int = PDB_TO_GENE_OFFSET) -> dict[int, str]:
+    """One-letter residues of chain A keyed by gene amino-acid number (PDB residue number minus `offset`)."""
+    residues: dict[int, str] = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if line.startswith("ATOM") and line[21] == "A":
+            residues[int(line[22:26]) - offset] = _THREE_TO_ONE.get(line[17:20].strip(), "X")
+    return residues
+
+
+def parse_pdb(path: Path, offset: int = PDB_TO_GENE_OFFSET) -> dict[int, dict[str, float | int]]:
+    """Parse Rv0678 PDB structure, computing distances to DNA and Chain B dimer interface.
+
+    The result is keyed by gene amino-acid number. The file's residue numbers are converted with `offset`.
+    """
     protein_atoms = {}  # (chain, resseq) -> list of (x,y,z)
     ca = {}  # (chain, resseq) -> (x,y,z)
     dna_atoms = []
@@ -124,7 +148,7 @@ def parse_pdb(path: Path) -> dict[int, dict[str, float | int]]:
         if (chain, resseq) in ca and len(ca_arr):
             c = np.array(ca[(chain, resseq)])
             burial = int((np.linalg.norm(ca_arr - c, axis=1) <= 10.0).sum())
-        struct[resseq] = {
+        struct[resseq - offset] = {
             "min_dna_dist": min_dna,
             "min_dimer_dist": min_dimer,
             "burial": burial,

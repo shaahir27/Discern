@@ -421,7 +421,7 @@ Descriptive · [Source JSON](../results/models/rf_tuned/e21_tuned_cv/results.jso
 
 Passed · [Source JSON](../results/models/structure_test/e08_novel_variant/results.json)
 
-DNA chains are a modeled complex. Grantham matrix captures radical vs conservative substitutions. Exploratory subset only (n=312); balanced class weighting deviates from production calibration.
+DNA chains are a modeled complex. Grantham matrix captures radical vs conservative substitutions. Exploratory subset only; balanced class weighting deviates from production calibration. The recognition-helix range (62 to 68) has an unverified source (D027).
 
 | Metric | Observed | Expected | Tolerance |
 |---|---|---|---|
@@ -429,9 +429,31 @@ DNA chains are a modeled complex. Grantham matrix captures radical vs conservati
 | `n_distinct_sets` | 143 | — | — |
 | `n_resistant` | 169 | — | — |
 | `auc_region_count` | 0.5451442049075186 | — | — |
-| `auc_plus_structure` | 0.5932469896966939 | 0.57 | 0.08 |
+| `auc_plus_structure` | 0.5467372863822568 | 0.57 | 0.08 |
 | `auc_plus_biophysics` | 0.6876318947324864 | — | — |
 | `auc_full_novel` | 0.6693631811975007 | — | — |
+
+## structure_test/e22_biophysics_full_cohort
+
+Descriptive · [Source JSON](../results/models/structure_test/e22_biophysics_full_cohort/results.json)
+
+| Metric | Observed | Expected | Tolerance |
+|---|---|---|---|
+| `n_samples` | 11868 | — | — |
+| `n_resistant` | 866 | — | — |
+| `auc_baseline` | 0.9085389366535497 | — | — |
+| `auc_biophysics` | 0.9062825759582658 | — | — |
+| `auprc_baseline` | 0.6836352010125266 | — | — |
+| `auprc_biophysics` | 0.6852586123850224 | — | — |
+| `sens_at_spec_0.985_baseline` | 0.6039260969976905 | — | — |
+| `sens_at_spec_0.985_biophysics` | 0.628175519630485 | — | — |
+| `km_evaluated` | True | — | — |
+| `km_n_isolates` | 792 | — | — |
+| `km_n_resistant` | 35 | — | — |
+| `km_auc_baseline` | 0.8681826759765995 | — | — |
+| `km_auc_biophysics` | 0.8721456878656352 | — | — |
+
+[metrics.csv](../results/models/structure_test/e22_biophysics_full_cohort/metrics.csv)
 
 ## svm_model/e05b_model_cv
 

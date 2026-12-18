@@ -21,6 +21,10 @@ s = pd.read_parquet(proc / "samples.parquet")
 m = pd.read_parquet(proc / "mutations.parquet")
 struct = parse_pdb(raw / "data/Rv0678_WT.pdb")
 
+# The record written before the residue numbering was corrected (D027), kept beside the new one.
+BEFORE = Path("results/models/structure_test/e08_novel_variant/before_offset_fix.json")
+before = json.loads(BEFORE.read_text(encoding="utf-8"))["observed"] if BEFORE.is_file() else {}
+
 mm = m[~m.IS_SYN & ~m.IS_NULL & (m.FRSf >= 0.1)]
 # subset: Rv0678 variants all missense, no atpE/pepQ variant
 rv = mm[mm.GENE == "Rv0678"]
@@ -75,14 +79,21 @@ obs = {
 out = write_result("structure_test", "e08_novel_variant", obs,
                    expected={"auc_plus_structure": 0.57}, tolerance={"auc_plus_structure": 0.08},
                    tables={"subset": pd.DataFrame({"UNIQUEID": sub.UNIQUEID, "y": y, "key": keys})},
-                   method="Subset: Rv0678 all-missense, no atpE/pepQ (n=312, 143 clusters). GroupKFold(5) by variant-set key. "
-                          "StandardScaler + LR(C=0.5, balanced). Baseline structure vs exploratory biophysical "
-                          "(Grantham distance, recognition helix alpha4, helix breakers).",
-                   interpretation="Original structure achieves AUC ~0.56-0.57 (pre-registered negative baseline). "
-                                  "Exploratory biophysical features show an unvalidated subset signal (AUC ~0.688). "
-                                  "These features are NOT in the production model and have not been validated externally.",
+                   method=f"Subset: Rv0678 all-missense, no atpE/pepQ (n={obs['n_samples']}, {obs['n_distinct_sets']} clusters). "
+                          "GroupKFold(5) by variant-set key. StandardScaler + LR(C=0.5, balanced). Baseline structure vs "
+                          "exploratory biophysical (Grantham distance, recognition helix alpha4, helix breakers). Distances to DNA "
+                          "and burial use Rv0678_WT.pdb with residue numbers converted to gene numbering (PDB number minus 2, D027).",
+                   interpretation=f"Adding the structure columns gives AUC {obs['auc_plus_structure']:.4f} against "
+                                  f"{obs['auc_region_count']:.4f} for region and count alone, so structure does not rescue "
+                                  "prediction for unseen missense variants (pre-registered negative baseline). The exploratory "
+                                  f"biophysical features give AUC {obs['auc_plus_biophysics']:.4f} on this small subset without "
+                                  "external validation and are NOT in the production model."
+                                  + (f" Before the numbering correction the structure value was {before['auc_plus_structure']:.4f}; "
+                                     "the other three values did not change." if before else ""),
                    caveats="DNA chains are a modeled complex. Grantham matrix captures radical vs conservative substitutions. "
-                           "Exploratory subset only (n=312); balanced class weighting deviates from production calibration.",
+                           "Exploratory subset only; balanced class weighting deviates from production calibration. "
+                           "The recognition-helix range (62 to 68) has an unverified source (D027).",
                    reproduce="python eval/e08_novel_variant.py",
-                   supports="Reproduces the pre-registered E08 negative baseline; documents an exploratory subset hypothesis.")
+                   supports="Reproduces the pre-registered E08 negative baseline; documents an exploratory subset hypothesis.",
+                   extra={"before_offset_fix": before} if before else None)
 print(json.dumps(obs, indent=1))

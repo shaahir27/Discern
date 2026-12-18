@@ -91,6 +91,7 @@ TEST_TITLES = {
     "e07_loso": "E07 · Leave-one-site-out (S2)",
     "e08_novel_variant": "E08 · Novel-variant holdout (S4)",
     "e09_hybrid": "E09 · Hybrid on catalogue-U",
+    "e22_biophysics_full_cohort": "E22 · Biophysical features on the full cohort (S1 and KM)",
     "e10_prevalence_shift": "E10 · Calibration with known target prevalence",
     "e15_label_reveal_sim": "E15 · Retrospective comparison of variant sets",
     "e11_imbalance_learning_curve": "E11 · Imbalance + learning curve",

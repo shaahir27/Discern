@@ -518,3 +518,27 @@ The controls ran with the code unchanged. E08 reproduced the pinned file exactly
 What was checked. A second run is identical to the first. The library versions equal those of the pinned runs. `structure.py` and `e22_biophysics_full_cohort.py` have not changed functionally since they were committed. The regenerated S1 folds equal the committed out-of-fold folds. Four variants of the enhanced feature set (adding `min_dimer_dist`, removing `max_charge`, removing all structure columns, using all ten) gave 0.90608 to 0.90640 and none reproduced 0.90578. E22 never wrote a result file, so the documented figures have no run behind them. The cause was not found.
 
 Decision. The documented E22 enhanced figures are treated as **not reproducible** and are replaced by registered values. The fix is judged by comparing this repository's own unfixed run (0.90636) with the fixed run on identical code, data, folds and seeds. That comparison does not depend on the documented figure. The pre-registered rule is amended for that reason and no other. Every other rule in D027 stands. Dropping the structure columns changes S1 AUC by 0.00004 in this setup, so a large change from the fix is not expected.
+
+### D027 outcome (after the fix and the re-runs)
+
+`parse_pdb` now keys residues by gene amino-acid number (PDB number minus 2). `tests/test_structure_numbering.py` checks the conversion on a toy structure, checks the real structure against the translated gene (149 of 149 residues, gene positions 13 to 161), and checks that offsets of -2, -1, 0, 1, 3 and 4 fail.
+
+| Result | Before | After |
+|---|---|---|
+| E08 region and count AUC | 0.5451 | 0.5451 |
+| E08 plus structure AUC | 0.5932 | 0.5467 |
+| E08 plus biophysics AUC | 0.6876 | 0.6876 |
+| E08 full novel AUC | 0.6694 | 0.6694 |
+| E22 S1 AUC, baseline | 0.90854 | 0.90854 |
+| E22 S1 AUC, with biophysics | 0.90636 | 0.90628 |
+| E22 S1 AUPRC, with biophysics | 0.68201 | 0.68526 |
+| E22 KM AUC, with biophysics (baseline 0.86818) | 0.86611 | 0.87215 |
+| E23 S1 and KM AUC | 0.91531 and 0.89355 | identical |
+
+**The pre-registered predictions held.** The E08 metrics that do not use the structure table are identical to the last digit. The E22 baseline and all of E23 are identical. E08 stays inside its acceptance range (0.57 within 0.08). The corrected structure value, 0.5467, is no better than region and count alone (0.5451), so the old value of 0.5932 overstated what the structure columns add. The conclusion that structure does not rescue prediction for unseen missense variants stands, and is now stronger.
+
+**E22 does not meet D013.** The biophysical model's S1 AUC does not rise (it is 0.00226 lower), so nothing is promoted, whatever KM shows. The KM rise of 0.004 is on 35 resistant isolates. The previous statement that these features "reduced" AUPRC and showed "noisy signal dilution" is withdrawn: AUPRC is now slightly higher, and none of these differences carries an interval.
+
+**E22 now writes a registered result.** The old before-values are kept beside each record as `before_offset_fix.json`. The documented E22 figures (0.90578 and 0.68166) are not reproducible and are replaced.
+
+**Still open.** The recognition-helix range (62, 68) has no verified source (D027). It feeds `rec_helix` in E08 and E22 and the alpha4 label in the interface. Replacing it needs a pre-registered decision about which range is correct. E08's subset (312 samples, 143 sets) still differs from the roughly 328 and 170 in AGENTS.md section 11.1.
