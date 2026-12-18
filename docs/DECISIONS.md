@@ -457,3 +457,21 @@ The analysis table reproduced three figures quoted in the specification before t
 ## D023 — Correction to the experiment 5 bound (locked 2026-12-18T13:58:12Z, before experiment 5 ran)
 
 D022 item 3 gave a patient-clustered bootstrap for the upper 95% bound in experiment 5. That bootstrap is degenerate when no carrier is resistant: every resample returns 0, so the bound is 0 and the test would pass on three carriers. Experiment 5 instead collapses carriers to patients and takes the Clopper-Pearson upper 95% bound, with the same 5% limit. The result is inconclusive when fewer than 72 held-out patients carry a demoted class, because that is the smallest number that can show a 5% bound with no resistant carrier. D022 items 1, 2, 4, 5 and 6 are unchanged, and the bootstrap still applies to experiments 3 and 6.
+
+## D024 — Candidates for experiments 7 and 8 (locked 2026-12-18T14:02:55Z, before any candidate model was fitted)
+
+All candidates change one setting of the golden F2 model (logistic regression, C 0.3, nested Platt calibration, vocabulary of variants seen in at least 3 training isolates) and use the S1 patient-grouped five folds. A control that reproduces E04 must come first. If its AUC differs from E04 by more than 1e-4, the run stops.
+
+| Id | Candidate | Experiment |
+|---|---|---|
+| C0 | Control: floor 0.10, maximum, linear, product epistasis | gate reference |
+| F05, F15, F25 | Allele-fraction floor 0.05, 0.15, 0.25 | 7 |
+| F02 | Floor 0.02 | 7. The lowest recorded allele fraction is 0.032, so this equals a floor of 0.032 and is reported as untestable |
+| AG1, AG2 | Capped sum and noisy-OR in place of the maximum | 7 |
+| EP1, EP2, EP3 | max(0, A - B), min(A, B), and both, in place of A times B | 8 |
+| H10, H25 | Hill response f / (f + K) with K 0.10 and 0.25 | 8 |
+| SP | Class split: pepQ_lof and pepQ_missense in place of pepQ_any, atpE_missense and atpE_other in place of atpE_any (defect N1, N5; experiment 5 tests the demotions on held-out sites) | 8 |
+
+**Reported for each candidate.** S1 AUC, average precision, log-loss of the calibrated probabilities, AUC within each source, and sensitivity at specificity of at least 98% within each source after removing borderline isolates. Isolates without an MIC stay in. The selection criterion for experiment 7 is the lowest pooled S1 log-loss.
+
+**Promotion.** A candidate is promotable only if S1 AUC exceeds 0.91354 and KM AUC is at least 0.868183 (D013). The KM cohort needs the full CRyPTIC v3.4.0 mutation table. While that table is incomplete, the KM half cannot be evaluated, the gate is recorded as not met, and no candidate is promoted. The S1 result is still reported. The golden model stays the default whatever S1 shows.
