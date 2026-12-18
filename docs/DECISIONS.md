@@ -419,3 +419,26 @@ Registered before any Pillar 1 experiment ran. Source: Verify v3 specification Â
 | 13 | Regression: golden artefacts and calls | Byte-identical, no call changes | Block the merge |
 
 **Implementation contract.** New code lives in `transport.py`, `posterior.py`, `tiers.py` and `passenger.py`. Artefacts live under `models/transport/`. The posterior uses the exact Student-t scale-mixture integral and is checked against adaptive quadrature. Shrinkage uses a logit random-effects model with a capped pseudo-count, and a hyperparameter whose prior-to-posterior contraction is below 0.2 is tagged prior-driven. Decision labels never include Susceptible. Features sit behind a feature-set flag, so the golden F2 matrix is unchanged. Any product exposure is off by default.
+
+## D021 â€” Pillar 1 operational definitions (locked 2026-12-18T13:53:20Z, before experiments 1 to 8 ran)
+
+These fix the details D020 left open. They were written after the modules in `posterior.py`, `transport.py`, `tiers.py` and `passenger.py` passed their arithmetic tests and before any experiment touched genotype and phenotype together.
+
+**Arithmetic parameters.** The pseudo-count is capped at 100 isolates. The between-group spread tau has a half-normal prior with scale floored at 0.3 on a 60-point log grid from 0.05 to 3. Results are shown at tau 0.5, 0.85 and 1.2. A tau whose posterior contraction is below 0.2 is tagged prior-driven. The Student-t prediction uses 4 degrees of freedom and 40 generalised Gauss-Laguerre nodes, checked against adaptive quadrature to 1e-4.
+
+**MIC readings.** A reading x on the dilution grid means log2 MIC in (log2 x - 1, log2 x]. "<=x" is open below and ">x" is open above. Bands use the reading's dilution distance from the cutoff, with censored readings placed at their bound.
+
+**Isolate class.** An isolate's dominant class is the class of its highest-allele-fraction retained variant. Ties go to the first in this order: Rv0678_lof, atpE_missense, pepQ_lof, Rv0678_missense_dbd, Rv0678_promoter, Rv0678_missense_other, atpE_other, pepQ_missense. Isolates with no retained core variant are wild-type.
+
+**Decision labels.** Resistant-probable needs P at least 0.90, interval floor at least 0.50 and stability across tau. Likely, confirm needs P at least 0.50 and a floor below 0.50. A posterior at least 0.50 that meets neither is Indeterminate. Below 0.50, an upper bound under 0.05 is Low concern, an upper bound at or above the capacity threshold is Possible, and anything else is Indeterminate. With no capacity given the threshold is 0.05. Only Low concern does not refer. No label is Susceptible.
+
+**Passenger candidates.** A variant is a candidate for lowering resistance if it has at least 20 carriers, at least two sources with five or more carriers each, and a Mantel-Haenszel likelihood ratio whose 95% interval lies below 1.
+
+**Experiment procedures.**
+1. Invisible resistant isolates are resistant isolates with no retained core variant at the 0.10 floor. Report their MIC band counts per source. Noise is supported only if both sources, each with at least 20 such isolates carrying an MIC, have at least half in the borderline-resistant bin (plate 0.5, MGIT 2).
+3. Wild-type isolates are CRyPTIC isolates with no retained core variant, using the plate MIC only. Lineage comes from CRyPTIC v3.4.0. Mixed lineages are excluded and each lineage needs at least 30 isolates. Location is the censored-normal maximum likelihood estimate, with a Student-t sensitivity check. Intervals use 1,000 patient-clustered bootstrap resamples with the bootstrap seed in `config.yaml`.
+4. A cell is a class and a held-out site with at least 20 carriers. The model is fitted on the other sites, which need at least two sites carrying that class. The 90% predictive interval is the central interval of the predictive distribution of the held-out carrier count. Coverage is the share of cells whose observed count is inside it.
+5. A class is demoted for a held-out site when the Clopper-Pearson upper 95% bound of its resistant rate over the other sites is at most 5%. Held-out carriers of a demoted class are pooled across sites and the upper 95% bound uses a patient-clustered bootstrap.
+6. Solo c-11a isolates have c-11a as their only retained core variant. The comparator is wild-type sublineage lineage2.2.1 in the same assay, with all wild-type lineage 2 as the secondary comparator. Loss-of-function carriers with and without c-11a are compared in the same way. Shifts are differences of censored-normal locations in log2 units.
+7. and 8. Candidates use the S1 patient-grouped five-fold protocol with nested calibration, the golden hyperparameters and the golden thresholds rule. The held-out score is log-loss on calibrated probabilities. A floor below the lowest allele fraction present in the data is reported as untestable. D013 needs the KM cohort. If the KM cohort cannot be built, the gate fails and the candidate is not promoted.
+12. Compare the exp 4 coverage of the pooled class-by-site model with a variant whose centre carries the transport offset for the held-out site's own observed prevalence. That prevalence is an oracle that deployment does not have, so the comparison bounds the benefit and is labelled that way. Report pooled and Mantel-Haenszel class likelihood ratios side by side.
