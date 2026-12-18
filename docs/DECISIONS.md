@@ -354,3 +354,13 @@ A saved referral with no recorded rationale shows the missing reason explicitly.
 E10 uses known target prevalence from archived labels. E15 uses equal numbers of variant sets, so its comparisons can consume different numbers of lab labels. Its new count of unrevealed samples counted as resolved is the archived total minus the number of revealed labels. Both reports retain their existing archived metrics.
 
 The live software checks use known archived inputs and an empty profile with a new upload identifier. Neither establishes accuracy for a biologically unseen isolate. The understanding study is specified in [the comprehension study protocol](RESULT_REVIEW_PROTOCOL.md).
+
+## D018 — Verify v3 bug-fix comparisons
+
+Use `5e3432e` as the baseline and the existing data manifest, S1 patient folds, and recorded cross-source definitions. Pin the golden model, registered acceptance artifacts, and replay data by SHA-256. Golden calls and scores retain their recorded values. Live changes require a recorded cause and separately verified output. Run experimental evaluations in a scratch output root. Keep the historical E16 candidate screen separate from the production predictor policy.
+
+For B7, reconcile raw rows to cohort exclusion, synonymous, null, below scoring floor, or eligible. Record source, gene, and notation category as aggregate counts. Compare B7, B8, and B3 independently against the pinned baseline before combining. For catalogue changes, report R/S/U transitions, true labels, firm sensitivity and specificity, coverage, and referrals by source on S1 and both cross-source directions. Review the fixed KM cohort under D011. Missing evidence stays explicit. Use the frozen catalogue without the revised modifier if a candidate fails its promotion gate. D013 applies to new scoring models.
+
+Compute the B11 panel comparison from distinct resistant isolate gene sets under the unchanged E24 scoring floor. Report a corrected descriptive record separately from the old report. For N3, use fold-specific thresholds and report the out-of-fold band risk without changing either threshold. For N4, assess raw and anchored values from the same held-out site predictions, with sites of at least 100 cohort isolates as specified in the PDF comparison. Require both MAE and RMSE to be no worse before promoting the anchored estimator. Flag boundary collapse under either method and preserve manual precedence.
+
+For N6, use the same archived U universe, compare strategies at equal numbers of unique tests, and measure incremental proxy resolution above the zero-test state. Estimate priors only from firm-case evidence. Preserve the legacy E15 report. The revised result is retrospective and does not drive the live queue.
