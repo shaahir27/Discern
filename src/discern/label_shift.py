@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from typing import Any
 
 import numpy as np
+from scipy.optimize import brentq
 
 from .longitudinal import parse_timepoint_date
 
@@ -35,12 +36,30 @@ def _mlls_em(p: np.ndarray, pi_tr: float) -> tuple[float, bool, int]:
     return pi_hat, False, MAX_ITER
 
 
+def _prior_fit(p: np.ndarray, pi_tr: float, beta_anchor: bool) -> tuple[float, bool, int, bool]:
+    positive = p / pi_tr
+    negative = (1 - p) / (1 - pi_tr)
+    slope = positive - negative
+    boundary = bool(np.sum(slope / (negative + PI_MIN * slope)) <= 0)
+    if not beta_anchor:
+        estimate, converged, iterations = (PI_MIN, True, 0) if boundary else _mlls_em(p, pi_tr)
+        return estimate, converged, iterations, boundary
+
+    def derivative(pi: float) -> float:
+        # Beta(1.5, 28.5) adds its log-density to the label-shift likelihood.
+        return float(np.sum(slope / (negative + pi * slope)) + 0.5 / pi - 27.5 / (1 - pi))
+
+    estimate = brentq(derivative, 1e-12, 1 - 1e-12, xtol=1e-10)
+    return float(estimate), True, 0, boundary
+
+
 def estimate_prevalence_mlls(
     probs_train_prior: Sequence[float],
     pi_tr: float,
     *,
     n_bootstrap: int = 200,
     seed: int = 42,
+    beta_anchor: bool = False,
 ) -> dict[str, Any]:
     """Estimate true local prevalence from Platt-calibrated probabilities under label shift."""
     arr = np.asarray(probs_train_prior, dtype=float)
@@ -56,6 +75,8 @@ def estimate_prevalence_mlls(
             "ci95_low": None,
             "ci95_high": None,
             "converged": False,
+            "usable_for_prefill": False,
+            "boundary_collapse": False,
             "n_iter": 0,
             "note": (
                 f"Batch has {n} distinct patients (minimum {MIN_BATCH_N} required for reliable "
@@ -63,29 +84,33 @@ def estimate_prevalence_mlls(
             ),
         }
 
-    pi_hat, converged, n_iter = _mlls_em(arr, pi_tr)
+    pi_hat, converged, n_iter, boundary = _prior_fit(arr, pi_tr, beta_anchor)
 
     # Bootstrap 95% confidence intervals
     rng = np.random.default_rng(seed)
     boot_estimates = np.empty(n_bootstrap, dtype=float)
     for b in range(n_bootstrap):
         resample = rng.choice(arr, size=n, replace=True)
-        b_pi, _, _ = _mlls_em(resample, pi_tr)
+        b_pi, _, _, _ = _prior_fit(resample, pi_tr, beta_anchor)
         boot_estimates[b] = b_pi
 
     ci_low = float(np.percentile(boot_estimates, 2.5))
     ci_high = float(np.percentile(boot_estimates, 97.5))
 
     return {
-        "status": "estimated",
+        "status": "boundary" if boundary and not beta_anchor else "estimated",
         "n": n,
         "min_n": MIN_BATCH_N,
         "pi_hat": round(pi_hat, 4),
         "ci95_low": round(ci_low, 4),
         "ci95_high": round(ci_high, 4),
         "converged": converged,
+        "usable_for_prefill": converged and not boundary,
+        "boundary_collapse": boundary,
         "n_iter": n_iter,
-        "method": "MLLS (Saerens/Alexandari EM on Platt-calibrated Tier B scores)",
+        "method": "Beta-anchored MLLS" if beta_anchor else "MLLS (Saerens/Alexandari EM)",
+        "note": "The unanchored estimate hits its lower boundary. Enter a local prevalence."
+        if boundary else "",
     }
 
 

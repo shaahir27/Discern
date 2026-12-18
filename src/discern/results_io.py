@@ -25,7 +25,7 @@ import json
 import re
 import shutil
 import subprocess
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from importlib import metadata
 from pathlib import Path
 
@@ -62,6 +62,8 @@ APPROACHES = {
     "mic_audit": ("MIC label-noise audit", "analysis"),
     "head_to_head": ("Head-to-head comparisons", "comparison"),
     "ship_decision": ("Production ship decision", "analysis"),
+    "panel_audit": ("Sequencing panel coverage", "analysis"),
+    "verify_v3_fixes": ("Verify v3 bug-fix audits", "analysis"),
 }
 
 # Legacy folder names -> canonical approach.
@@ -148,7 +150,7 @@ def _versions() -> dict:
 def _git_commit() -> str:
     try:
         return subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], text=True).strip()
-    except Exception:
+    except (OSError, subprocess.CalledProcessError):
         return "uncommitted"
 
 
@@ -157,7 +159,7 @@ def _manifest_hash(results_root: Path) -> str | None:
     if mf.exists():
         try:
             return json.loads(mf.read_text(encoding="utf-8")).get("manifest_sha256")
-        except Exception:
+        except (OSError, ValueError, AttributeError):
             return None
     return None
 
@@ -286,7 +288,7 @@ def render_approach_summary(approach: str, records: list[dict]) -> str:
         lines += _metrics_tables(r["observed"], r.get("expected", {}), r.get("tolerance", {}), r.get("within_tol", {}))
         if r.get("caveats"):
             lines += [f"_Caveats: {r['caveats']}_", ""]
-    return "\n".join(lines) + "\n"
+    return "\n".join(lines).rstrip() + "\n"
 
 
 def render_index(idx: dict) -> str:
@@ -298,8 +300,8 @@ def render_index(idx: dict) -> str:
         "",
         f"**{npass}/{len(all_tests)} tests pass** ✅ · _generated {idx.get('generated', '')}_",
         "",
-        "Navigate: trained models live in `models/`, other approaches in `approaches/`. "
-        "Pick one → its summary page → individual test reports.",
+        ("Navigate: trained models live in `models/`, other approaches in `approaches/`. "
+         "Pick one → its summary page → individual test reports."),
         "",
     ]
     by_type: dict[str, list] = {}
@@ -326,10 +328,15 @@ def _load_index(results_root: Path) -> dict:
     return {"approaches": {}, "generated": ""}
 
 
+def _registered_results(approach_dir: Path) -> list[Path]:
+    legacy = approach_dir / "e24_panel_coverage/results.json" if approach_dir.name == "panel_audit" else None
+    return [p for p in sorted(approach_dir.glob("*/results.json")) if p != legacy]
+
+
 def _rebuild_approach(results_root: Path, approach: str):
     adir = _approach_dir(results_root, approach)
     records = []
-    for jf in sorted(adir.glob("*/results.json")):
+    for jf in _registered_results(adir):
         records.append(json.loads(jf.read_text(encoding="utf-8")))
     if not records:
         return
@@ -338,7 +345,7 @@ def _rebuild_approach(results_root: Path, approach: str):
 
 
 def _rebuild_index(results_root: Path):
-    idx = {"approaches": {}, "generated": datetime.now(timezone.utc).isoformat()}
+    idx = {"approaches": {}, "generated": datetime.now(UTC).isoformat()}
     for croot in _container_roots(results_root):
         if not croot.exists():
             continue
@@ -347,7 +354,7 @@ def _rebuild_index(results_root: Path):
             container = croot.name
             name, typ = _meta(approach)
             tests = {}
-            for jf in sorted(adir.glob("*/results.json")):
+            for jf in _registered_results(adir):
                 r = json.loads(jf.read_text(encoding="utf-8"))
                 tests[r["test"]] = {"path": f"{container}/{approach}/{r['test']}/results.json",
                                     "pass_all": r.get("pass_all"), "headline": _headline(r["observed"]),
@@ -382,7 +389,7 @@ def write_result(model, test, observed, *, expected=None, tolerance=None, tables
 
     record = {
         "model": approach, "test": test,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "git_commit": _git_commit(), "data_manifest_sha256": _manifest_hash(results_root),
         "versions": _versions(),
         "observed": observed, "expected": expected, "tolerance": tolerance,
@@ -402,11 +409,11 @@ def regenerate_all(results_root: Path = Path("results")) -> int:
     for croot in _container_roots(results_root):
         if not croot.exists():
             continue
-        for jf in sorted(croot.glob("*/*/results.json")):
-            rec = json.loads(jf.read_text(encoding="utf-8"))
-            (jf.parent / "REPORT.md").write_text(render_report(rec), encoding="utf-8")
-            n += 1
         for adir in sorted(p for p in croot.iterdir() if p.is_dir()):
+            for jf in _registered_results(adir):
+                rec = json.loads(jf.read_text(encoding="utf-8"))
+                (jf.parent / "REPORT.md").write_text(render_report(rec), encoding="utf-8")
+                n += 1
             _rebuild_approach(results_root, adir.name)
     _rebuild_index(results_root)
     return n

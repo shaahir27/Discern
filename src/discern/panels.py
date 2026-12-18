@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Literal
 
@@ -98,14 +99,12 @@ def audit_sample_panel(variants: list[dict], assay_key: str = "wgs") -> dict:
 
         flags = classify(suffix)
         if gene in panel.covered_genes and not (flags["IS_SYN"] or flags["IS_NULL"]):
-            if frs >= max(0.10, panel.vaf_floor):
+            if frs >= panel.vaf_floor:
                 gene_mutated[gene] = True
             else:
                 below_limit.add(gene)
 
-        # Check LOD floor
-        if 0 < frs < panel.vaf_floor:
-            has_below_lod = True
+                has_below_lod |= frs > 0
 
         # Check homopolymer artifact risk on Rv0678
         if gene == "Rv0678" and flags.get("is_indel", False):
@@ -155,51 +154,20 @@ def audit_sample_panel(variants: list[dict], assay_key: str = "wgs") -> dict:
     }
 
 
-def compute_cohort_panel_coverage(covered_genes: frozenset[str]) -> dict:
-    """Deterministic arithmetic of known-locus resistant cohort coverage.
-    
-    In the 11,868 reference cohort, 866 isolates are phenotypically resistant:
-    - 729 isolates carry identified resistance variants in core genes:
-        Rv0678 carriers: 645 isolates (88.48% of known-locus R)
-        atpE carriers:     51 isolates ( 7.00% of known-locus R)
-        pepQ carriers:     42 isolates ( 5.76% of known-locus R)
-        (9 isolates carry co-occurring core variants)
-    - 137 isolates (15.8%) carry no core-gene mutations (invisible resistance).
-    """
-    if len(covered_genes) == 0:
-        return {
-            "known_locus_sensitivity": 0.0,
-            "overall_sensitivity_upper_bound": 0.0,
-            "missed_known_pct": 100.0,
-            "missed_loci": ["Rv0678", "atpE", "pepQ", "mmpL5", "mmpS5"],
-        }
-
-    # Known-locus counts (non-overlapping decomposition)
-    n_known_total = 729
-    n_rv_only = 636
-    n_atpe_only = 44
-    n_pepq_only = 40
-    n_multi = 9
-
-    covered_count = 0
-    if "Rv0678" in covered_genes:
-        covered_count += n_rv_only
-    if "atpE" in covered_genes:
-        covered_count += n_atpe_only
-    if "pepQ" in covered_genes:
-        covered_count += n_pepq_only
-    if any(g in covered_genes for g in ["Rv0678", "atpE", "pepQ"]):
-        covered_count += n_multi
-
-    sens_known = round(covered_count / n_known_total, 4)
-    # Overall sensitivity upper bound among all 866 resistant strains
-    sens_overall = round(covered_count / 866, 4)
-    missed_pct = round((1.0 - sens_known) * 100, 2)
+def compute_cohort_panel_coverage(
+    covered_genes: frozenset[str], resistant_gene_sets: Mapping[frozenset[str], int],
+) -> dict:
+    """Count each resistant isolate once if the panel intersects its observed core loci."""
+    total = sum(resistant_gene_sets.values())
+    known = total - resistant_gene_sets.get(frozenset(), 0)
+    covered = sum(n for genes, n in resistant_gene_sets.items() if genes & covered_genes)
+    sens_known = covered / known if known else 0.0
     missed_loci = sorted(set(ALL_BDQ_GENES) - covered_genes)
 
     return {
-        "known_locus_sensitivity": sens_known,
-        "overall_sensitivity_upper_bound": sens_overall,
-        "missed_known_pct": missed_pct,
+        "covered_resistant": covered,
+        "known_locus_sensitivity": round(sens_known, 4),
+        "overall_sensitivity_upper_bound": round(covered / total, 4) if total else 0.0,
+        "missed_known_pct": round((1.0 - sens_known) * 100, 2),
         "missed_loci": missed_loci,
     }

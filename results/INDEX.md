@@ -1,6 +1,6 @@
 # Discern — Results Index
 
-**14/49 tests pass** ✅ · _generated 2026-11-19T17:18:58.364694+00:00_
+**14/54 tests pass** ✅ · _generated 2026-12-18T12:31:49.492160+00:00_
 
 Navigate: trained models live in `models/`, other approaches in `approaches/`. Pick one → its summary page → individual test reports.
 
@@ -42,11 +42,13 @@ Navigate: trained models live in `models/`, other approaches in `approaches/`. P
 |---|---|---|---|
 | Hybrid (exploratory) | 1 | 1/1 | [SUMMARY.md](approaches/hybrid/SUMMARY.md) |
 | MIC label-noise audit | 1 | 0/1 | [SUMMARY.md](approaches/mic_audit/SUMMARY.md) |
+| Sequencing panel coverage | 1 | 0/1 | [SUMMARY.md](approaches/panel_audit/SUMMARY.md) |
 | Predictive values (PPV/NPV) | 1 | 1/1 | [SUMMARY.md](approaches/predictive_values/SUMMARY.md) |
 | Prevalence correction | 1 | 1/1 | [SUMMARY.md](approaches/prevalence_correction/SUMMARY.md) |
 | Variant priority list | 1 | 1/1 | [SUMMARY.md](approaches/priority_list/SUMMARY.md) |
 | Research Archive | 1 | 0/1 | [SUMMARY.md](approaches/research_archive/SUMMARY.md) |
 | Production ship decision | 2 | 0/2 | [SUMMARY.md](approaches/ship_decision/SUMMARY.md) |
+| Verify v3 bug-fix audits | 4 | 0/4 | [SUMMARY.md](approaches/verify_v3_fixes/SUMMARY.md) |
 | Value-of-information queue | 1 | 0/1 | [SUMMARY.md](approaches/voi_queue/SUMMARY.md) |
 
 ## External validation

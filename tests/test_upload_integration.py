@@ -11,12 +11,29 @@ from discern.longitudinal import analyze_patient_timelines
 
 
 @pytest.mark.parametrize("route", ["/review", "/queue"])
-def test_batch_prevalence_renders_and_manual_default_can_override(route: str) -> None:
+def test_collapsed_batch_prevalence_does_not_prefill_result(route: str) -> None:
     payload = "sample_id\n" + "".join(f"TEST_{i}\n" for i in range(30))
     with TestClient(app) as client:
         queue = client.post(route, data={"csv": payload})
         assert queue.status_code == 200
         assert "Positive Predictive Value (PPV) vs Resistance Prevalence Curve" in queue.text
+        assert "unanchored estimate hits its lower boundary" in queue.text
+        link = re.search(r'href="(/result\?sample_id=TEST_0[^"]*)"', queue.text)
+        assert link
+        destination = link[1].replace("&amp;", "&")
+        assert "Pre-filled from batch" not in client.get(destination).text
+        manual = client.get(destination + "&prevalence=0.05")
+        assert manual.status_code == 200
+        assert "Pre-filled from batch" not in manual.text
+
+
+def test_interior_batch_prevalence_can_be_overridden_by_manual_default() -> None:
+    payload = "sample_id,gene,mutation,frs\n" + "".join(
+        f"TEST_{i},Rv0678,{'141_ins_c' if i < 15 else 'S68S'},1\n" for i in range(30)
+    )
+    with TestClient(app) as client:
+        queue = client.post("/queue", data={"csv": payload})
+        assert queue.status_code == 200
         link = re.search(r'href="(/result\?sample_id=TEST_0[^"]*)"', queue.text)
         assert link
         destination = link[1].replace("&amp;", "&")
@@ -24,6 +41,7 @@ def test_batch_prevalence_renders_and_manual_default_can_override(route: str) ->
         manual = client.get(destination + "&prevalence=0.05")
         assert manual.status_code == 200
         assert "Pre-filled from batch" not in manual.text
+        assert 'name="prevalence" value="0.05"' in manual.text
 
 
 def test_panel_page_loads_saved_comparison() -> None:

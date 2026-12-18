@@ -8,6 +8,7 @@ import math
 import re
 from pathlib import Path
 
+from .grammar import valid_mutation
 from .research import UploadError
 
 AA3_TO_1 = {
@@ -31,7 +32,7 @@ BDQ_GENE_ALIAS = {
 def hgvs_to_garc(change: str) -> str:
     """Normalize HGVS syntax (p.Met146Thr, p.Glu13*, c.-11C>A, c.192dupG) into exact GARC syntax."""
     s = str(change).strip()
-    if not s:
+    if not s or len(s) > 512:
         return s
 
     # Strip protein prefix if present
@@ -69,24 +70,41 @@ def hgvs_to_garc(change: str) -> str:
             return f"{ref}-{pos}{alt}"
 
         # Duplication: e.g. c.192dupG or c.192dup
-        m_dup = re.match(r"^(\d+)(?:_\d+)?dup([A-Za-z]*)$", rest)
+        m_dup = re.fullmatch(r"(\d+)(?:_(\d+))?dup([ACGTacgt]*)", rest)
         if m_dup:
-            nt = m_dup.group(2).lower() or "n"
-            return f"{m_dup.group(1)}_ins_{nt}"
+            start, end = int(m_dup[1]), int(m_dup[2] or m_dup[1])
+            bases = m_dup[3].lower()
+            if 0 < start <= end and (not bases or len(bases) == end - start + 1):
+                return f"{end}_ins_{bases or end - start + 1}"
+            return s
 
         # Insertion: e.g. c.192_193insG
-        m_ins = re.match(r"^(\d+)_\d+ins([A-Za-z]+)$", rest)
-        if m_ins:
-            return f"{m_ins.group(1)}_ins_{m_ins.group(2).lower()}"
+        m_ins = re.fullmatch(r"(\d+)_(\d+)ins([ACGTacgt]+)", rest)
+        if m_ins and 0 < int(m_ins[1]) == int(m_ins[2]) - 1:
+            return f"{m_ins[1]}_ins_{m_ins[3].lower()}"
 
         # Deletion: e.g. c.193delG or c.193del or c.193_195del
-        m_del = re.match(r"^(\d+)(?:_\d+)?del([A-Za-z]*)$", rest)
+        m_del = re.fullmatch(r"(\d+)(?:_(\d+))?del([ACGTacgt]*)", rest)
         if m_del:
-            nt = m_del.group(2).lower() or "n"
-            return f"{m_del.group(1)}_del_{nt}"
+            start, end = int(m_del[1]), int(m_del[2] or m_del[1])
+            bases = m_del[3].lower()
+            if 0 < start <= end and (not bases or m_del[2] is None or len(bases) == end - start + 1):
+                return f"{start}_del_{bases or end - start + 1}"
 
     # Already valid GARC format or unhandled string
     return s
+
+
+def _vendor_change(value: object, line: int) -> str:
+    change = str(value).strip()
+    if re.match(r"^p\.\(?[A-Za-z]+\d+[A-Za-z*]*fs", change, re.IGNORECASE):
+        raise UploadError("nucleotide_change_required", "Use nucleotide (c.) notation for frameshifts.",
+                          line=line, column="mutation")
+    mutation = hgvs_to_garc(change)
+    if not valid_mutation(mutation):
+        raise UploadError("invalid_profile", "Use valid mutation notation and coordinates.",
+                          line=line, column="mutation")
+    return mutation
 
 
 def _fraction(value: object, line: int, *, percent: bool = False, table: bool = False) -> float:
@@ -125,14 +143,24 @@ def detect_and_parse_upload(payload: bytes, filename: str = "") -> dict:
             raise UploadError("invalid_export", "Use a TB-Profiler export with variant lists.")
         sid = str(data.get("id") or default_id).strip()
         rows = []
+        total = sum(map(len, groups))
         for line, item in enumerate((item for group in groups for item in group), 1):
             if not isinstance(item, dict) or not isinstance(item.get("gene"), str):
                 raise UploadError("invalid_export", "A variant record needs a gene name.", line=line, column="gene")
             gene = BDQ_GENE_ALIAS.get(item["gene"].strip().lower())
             if gene:
-                rows.append({"sample_id": sid, "gene": gene, "mutation": hgvs_to_garc(item.get("change", "")),
+                rows.append({"sample_id": sid, "gene": gene, "mutation": _vendor_change(item.get("change", ""), line),
                              "frs": _fraction(item.get("freq"), line)})
-        return {"format": "tb_profiler_json", "inferred_assay": "wgs", "rows": rows, "sample_ids": [sid]}
+        metadata = {}
+        for key, name in (("main_lin", "lineage"), ("sublin", "sublineage")):
+            value = data.get(key)
+            if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9._+, /-]{1,80}", value.strip()):
+                metadata[name] = value.strip()
+        return {
+            "format": "tb_profiler_json", "inferred_assay": "wgs", "rows": rows, "sample_ids": [sid],
+            "metadata": metadata,
+            "row_accounting": {"input": total, "retained": len(rows), "outside_target_genes": total - len(rows)},
+        }
 
     delimiter = "\t" if "\t" in text.splitlines()[0] else ","
     reader = csv.reader(io.StringIO(text, newline=""), delimiter=delimiter, strict=True)
@@ -155,10 +183,12 @@ def detect_and_parse_upload(payload: bytes, filename: str = "") -> dict:
             )
             rows = []
             sample_ids = set()
+            total = 0
             declared_percent = "%" in headers[freq_idx]
             for parts in reader:
                 if not parts or not any(part.strip() for part in parts):
                     continue
+                total += 1
                 line = reader.line_num
                 if len(parts) != len(headers):
                     raise UploadError("invalid_export", "Use the same columns on all rows.", line=line)
@@ -171,7 +201,7 @@ def detect_and_parse_upload(payload: bytes, filename: str = "") -> dict:
                     rows.append({
                         "sample_id": sid,
                         "gene": gene,
-                        "mutation": hgvs_to_garc(parts[change_idx]),
+                        "mutation": _vendor_change(parts[change_idx], line),
                         "frs": _fraction(parts[freq_idx], line, percent=declared_percent, table=True),
                     })
             extension = "tsv" if delimiter == "\t" else "csv"
@@ -179,6 +209,7 @@ def detect_and_parse_upload(payload: bytes, filename: str = "") -> dict:
                 "format": "deeplex_csv" if deeplex else f"ampore_tb_{extension}",
                 "inferred_assay": "deeplex_myc_tb" if deeplex else "ampore_tb",
                 "rows": rows, "sample_ids": sorted(sample_ids),
+                "row_accounting": {"input": total, "retained": len(rows), "outside_target_genes": total - len(rows)},
             }
     except csv.Error:
         raise UploadError("malformed_csv", "Check the export quoting and separators.", line=reader.line_num or 1) from None

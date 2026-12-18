@@ -798,6 +798,18 @@ Descriptive · [Source JSON](../results/approaches/mic_audit/e17_borderline_mic/
 
 [borderline_by_mic.csv](../results/approaches/mic_audit/e17_borderline_mic/borderline_by_mic.csv) · [full_vs_excluded.csv](../results/approaches/mic_audit/e17_borderline_mic/full_vs_excluded.csv)
 
+## panel_audit/e24_distinct_isolate_coverage
+
+Descriptive · [Source JSON](../results/approaches/panel_audit/e24_distinct_isolate_coverage/results.json)
+
+| Metric | Observed | Expected | Tolerance |
+|---|---|---|---|
+| `total_resistant` | 866 | — | — |
+| `known_locus_resistant` | 729 | — | — |
+| `invisible_resistant_no_core_variant` | 137 | — | — |
+
+[panel_summary.csv](../results/approaches/panel_audit/e24_distinct_isolate_coverage/panel_summary.csv)
+
 ## predictive_values/e13_ppv_npv
 
 Passed · [Source JSON](../results/approaches/predictive_values/e13_ppv_npv/results.json)
@@ -908,6 +920,59 @@ Descriptive · [Source JSON](../results/approaches/ship_decision/e19_ladder_summ
 | `epistatic_veto` | True | — | — |
 
 [ladder.csv](../results/approaches/ship_decision/e19_ladder_summary/ladder.csv)
+
+## verify_v3_fixes/intake
+
+Descriptive · [Source JSON](../results/approaches/verify_v3_fixes/intake/results.json)
+
+| Metric | Observed | Expected | Tolerance |
+|---|---|---|---|
+| `raw_rows` | 95076 | — | — |
+| `in_cohort` | 25554 | — | — |
+| `numeric_indels` | 0 | — | — |
+| `exclusion_changed` | 0 | — | — |
+
+[row_accounting.csv](../results/approaches/verify_v3_fixes/intake/row_accounting.csv)
+
+## verify_v3_fixes/queue
+
+Descriptive · [Source JSON](../results/approaches/verify_v3_fixes/queue/results.json)
+
+| Metric | Observed | Expected | Tolerance |
+|---|---|---|---|
+| `referred` | 661 | — | — |
+| `zero_budget_proxy_resolution` | 127 | — | — |
+
+[equal_test_budget.csv](../results/approaches/verify_v3_fixes/queue/equal_test_budget.csv)
+
+## verify_v3_fixes/statistics
+
+Descriptive · [Source JSON](../results/approaches/verify_v3_fixes/statistics/results.json)
+
+| Metric | Observed | Expected | Tolerance |
+|---|---|---|---|
+| `band_n` | 114 | — | — |
+| `band_resistant` | 13 | — | — |
+| `band_npv` | 0.8859649122807017 | — | — |
+| `raw_mae` | 0.00675429523088902 | — | — |
+| `anchored_mae` | 0.006105797941164434 | — | — |
+| `raw_rmse` | 0.013360496489432841 | — | — |
+| `anchored_rmse` | 0.01150125939602039 | — | — |
+
+[site_prevalence.csv](../results/approaches/verify_v3_fixes/statistics/site_prevalence.csv)
+
+## verify_v3_fixes/veto_policy
+
+Descriptive · [Source JSON](../results/approaches/verify_v3_fixes/veto_policy/results.json)
+
+| Metric | Observed | Expected | Tolerance |
+|---|---|---|---|
+| `promoted` | True | — | — |
+| `s1_sens_firm_reduction` | 0.0 | — | — |
+| `km_call_changes` | 0 | — | — |
+| `annotation_eligibility_changes` | 14 | — | — |
+
+[cohort_metrics.csv](../results/approaches/verify_v3_fixes/veto_policy/cohort_metrics.csv) · [transitions.csv](../results/approaches/verify_v3_fixes/veto_policy/transitions.csv)
 
 ## voi_queue/e15_label_reveal_sim
 

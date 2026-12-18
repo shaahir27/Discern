@@ -4,7 +4,6 @@ import csv
 import io
 import json
 import os
-import re
 from collections import Counter
 from decimal import Decimal, InvalidOperation
 from itertools import islice
@@ -14,6 +13,7 @@ from typing import Any
 import pandas as pd
 
 from .evidence import EvidenceStore
+from .grammar import mutation_position
 
 BANNER = "Research use only. For evaluation and education. Clinical decisions require laboratory confirmation."
 MODE = "held-out in cross-validation"
@@ -28,6 +28,7 @@ REPORTS = {
     "priority": "priority_list/e12_variant_priority",
     "ship": "ship_decision/e19_ladder_summary",
     "intervals": "research_archive/g8_evaluation_context",
+    "live_policy": "verify_v3_fixes/veto_policy",
 }
 MAX_CSV_BYTES = 16_384
 PRIVATE_HEADERS = {"uniqueid", "sample_id", "subjid", "accession", "run_accession"}
@@ -258,16 +259,10 @@ class Archive:
         group = self.groups.get_group(sid)
         for item in group.drop_duplicates(["gene", "mutation"]).itertuples():
             card_data = self.card(f"{item.gene}@{item.mutation}")
-            pos_match = re.search(r"^[A-Z](\d+)[A-Z]$", item.mutation)
-            pos_val = int(pos_match.group(1)) if pos_match else None
-            if pos_val is None:
-                m_digits = re.search(r"(\d+)", item.mutation)
-                if m_digits:
-                    pos_val = int(m_digits.group(1))
             evidence.append({
                 **card_data,
                 "frs": float(item.frs),
-                "pos": pos_val,
+                "pos": mutation_position(item.mutation),
                 "lof_annotation": self.lof_effects.get(f"{item.gene}@{item.mutation}"),
             })
         return {

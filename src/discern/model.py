@@ -60,3 +60,14 @@ def sens_at_spec(y, p, spec_t):
     fpr, tpr, _ = roc_curve(y, p)
     ok = (1 - fpr) >= spec_t
     return float(tpr[ok].max())
+
+
+def inversion_band(p, y, t_bin, lo) -> dict:
+    """Report held-out observations accepted by both conflicting threshold rules."""
+    p, y, t_bin, lo = map(np.asarray, (p, y, t_bin, lo))
+    labels = y[(lo > t_bin) & (p >= t_bin) & (p <= lo)]
+    return {
+        "n": int(labels.size),
+        "n_resistant": int(labels.sum()),
+        "npv": float(1 - labels.mean()) if labels.size else None,
+    }

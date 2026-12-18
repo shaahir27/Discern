@@ -130,11 +130,12 @@ def test_subclonal_heteroresistance_warning(tmp_path):
 
 def test_epistatic_veto_end_to_end():
     predictor = Predictor()
+    variant = next(name for name in sorted(predictor.veto_high_conf) if predictor._call_variant(name, 1.0) == "R")
     
-    # Rv0678 + mmpL5 LoF -> Epistatic veto fires, call downgraded from R to U, warning added
+    # Use a coding stop observation for the live policy. Unverified indels are excluded.
     res = predictor.predict([
-        {"gene": "Rv0678", "mutation": "141_ins_c", "frs": 1.0},
-        {"gene": "mmpL5", "mutation": "141_ins_c", "frs": 1.0},
+        {"gene": "Rv0678", "mutation": variant.split("@", 1)[1], "frs": 1.0},
+        {"gene": "mmpL5", "mutation": "A10!", "frs": 1.0},
     ])
     assert res["tier_a"].get("epistatic_veto_applied") is True
     assert res["call"] == "U"
@@ -148,7 +149,7 @@ def test_live_veto_requires_a_high_confidence_annotation():
 
     result = predictor.predict([
         {"gene": "Rv0678", "mutation": "141_ins_c", "frs": 1.0},
-        {"gene": "mmpL5", "mutation": "141_ins_c", "frs": 1.0},
+        {"gene": "mmpL5", "mutation": "A10!", "frs": 1.0},
     ])
 
     assert result["call"] == "R"
@@ -165,7 +166,7 @@ def test_live_veto_preserves_independent_resistant_calls(monkeypatch, independen
 
     result = predictor.predict([
         {"gene": "Rv0678", "mutation": "141_ins_c", "frs": 1.0},
-        {"gene": "mmpL5", "mutation": "141_ins_c", "frs": 1.0},
+        {"gene": "mmpL5", "mutation": "A10!", "frs": 1.0},
         {"gene": independent_gene, "mutation": "A1T", "frs": 1.0},
     ])
 

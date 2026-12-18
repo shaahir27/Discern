@@ -68,7 +68,6 @@ None of these numbers are typed by hand into the app or this document.
 | External cohort (KM: 792 isolates, 35 resistant, never trained on) | catalogue sensitivity 0.792, specificity 0.988; model AUC 0.868 | `results/approaches/external_km/e_km_validation` |
 | WHO v2 catalogue, same data, applied as-is | sensitivity 0.801, specificity 0.981 (at FRS &ge; 0.1) | `results/approaches/who_baseline/e02_who_as_is_frs0.1` |
 | Acceptance gate | 14 / 14 pre-registered checks pass | `eval/verify.py` |
-| Test suite | 98 tests pass | `pytest tests/` |
 
 The model's AUC matches the catalogue; it does not beat it, and Discern does not claim to beat the WHO
 catalogue. That is by design — the model is not here to out-call the catalogue. It is here to rank the
@@ -184,16 +183,11 @@ loci *Rv0678*, *atpE*, and *pepQ*. `_aggregate` then collapses the per-variant c
 isolate: any Resistant makes the isolate Resistant, otherwise any Unresolved makes it Send-for-lab,
 otherwise Susceptible.
 
-**`mechanism.py` — the pump-damage veto.** *Rv0678* is only the repressor; the pump that actually pushes
-bedaquiline out of the cell is MmpS5-MmpL5. If an isolate carries an *Rv0678* variant **and** a
-high-confidence loss-of-function mutation in *mmpL5* or *mmpS5* **and** no *atpE* variant, the pump is
-broken and the resistance mechanism cannot work. The veto downgrades that call from Resistant to
-Send-for-lab (it never downgrades to Susceptible, and never touches an *atpE*-driven call). On the
-cross-validation cohort it moved 41 calls: 39 were truly susceptible (false alarms removed) and 2 were
-truly resistant (now referred to the lab rather than called resistant). Firm specificity rose from
-0.984 to 0.987; firm sensitivity changed by &minus;0.0006, inside the pre-registered 0.005 margin. On
-the external KM cohort the veto fired on zero isolates, so KM gives no direct evidence about it.
-Source: `results/models/lr_mechanism/e16_lof_ablation`.
+**`mechanism.py` — catalogue referral safeguard.** The live rule requires eligible, supported
+modifier evidence. A downgrade sends the affected catalogue finding for laboratory confirmation.
+Independent resistant findings retain their catalogue call. Unverified modifier indels appear
+as observations and remain ineligible for a downgrade. The historical E16 study and live
+policy have separate audit reports. [Live policy audit](results/approaches/verify_v3_fixes/veto_policy/REPORT.md)
 
 **`features.py` and `model.py` — the ranking model.** Each isolate becomes a 120-number fingerprint: a
 vocabulary of variants seen in at least three training isolates, plus gene-level flags (missense,
@@ -217,10 +211,9 @@ with a note that NICD is enriched for resistance. A variant with no card is flag
 isolate, runs the flow in the diagram and assembles the response: the call, the probability, the
 evidence, the warnings, the versions, and the research-use banner.
 
-**`voi.py` — rank the lab queue.** Unresolved isolates are ordered by how much a lab would learn from
-culturing them (carrier count times expected information gain), so limited culture slots go to the
-isolates that resolve the most uncertainty. In simulation, culturing the top 10 variant sets resolved
-about 38% of referrals. Source: `results/approaches/voi_queue`.
+**`voi.py` — audit research queue strategies.** The live queue orders unresolved cases by model
+probability. The retrospective comparison evaluates research alternatives at equal lab-test budgets
+and records which cases the proxy already resolves before testing. [Queue audit](results/approaches/verify_v3_fixes/queue/REPORT.md)
 
 **`conformal.py` — honest certificates.** Risk-controlled thresholds certify the resistant zone (the
 achieved error stays under the target bound). The susceptible zone does **not** certify at the
@@ -312,7 +305,7 @@ Stated plainly, because a triage tool that hides its limits is not trustworthy:
 
 ```bash
 make verify    # 14 pre-registered acceptance checks (recomputed from results/*.json)
-make test      # the pytest suite (98 tests)
+make test      # run the pytest suite
 ```
 
 Or directly: `python eval/verify.py` and `pytest tests/ -q`. The verifier recomputes every tolerance

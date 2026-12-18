@@ -20,6 +20,10 @@ The audited catalogue downgrade changed 41 S1 calls to lab referral, including 2
 
 E16 evaluated the archived cohort. It provides no panel-specific false-resistant counts. Similar read fractions do not establish that two variants occur on the same genome.
 
+The current live catalogue policy has 79.24% firm sensitivity and 98.35% firm specificity on the S1 audit. The candidate changed 0 KM calls. The live policy audit and the historical E16 evaluation have separate report records.
+
+Unverified modifier indels are ineligible for a catalogue downgrade. Review laboratory evidence when sequence or phase information is missing.
+
 Snobre et al. (AAC, 2024) reported susceptible phenotypes for some Rv0678 frameshifts. Schön et al. (AAC, 2025) highlighted systematic differences in MIC measurements across laboratories. Published work describes the c-11a promoter variant in the context of bedaquiline hypersusceptibility (Köser et al., ERJ, 2024). Discern's unresolved calls require laboratory confirmation.
 
 KM includes 792 non-overlapping isolates with 35 resistant. The archived model AUC was 0.8682. The cohort is a sensitivity analysis with medium-quality labels and undocumented assay and critical concentration.

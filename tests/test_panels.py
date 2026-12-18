@@ -90,8 +90,9 @@ def test_predictor_integration():
 
 def test_panel_audit_negative_controls():
     # Negative controls test for compute_cohort_panel_coverage
-    ctrl_full = compute_cohort_panel_coverage(frozenset({"Rv0678", "atpE", "pepQ", "mmpL5", "mmpS5"}))
+    counts = {frozenset({"Rv0678", "atpE"}): 1, frozenset(): 1}
+    ctrl_full = compute_cohort_panel_coverage(frozenset({"Rv0678", "atpE", "pepQ", "mmpL5", "mmpS5"}), counts)
     assert ctrl_full["known_locus_sensitivity"] == 1.0
 
-    ctrl_empty = compute_cohort_panel_coverage(frozenset())
+    ctrl_empty = compute_cohort_panel_coverage(frozenset(), counts)
     assert ctrl_empty["known_locus_sensitivity"] == 0.0

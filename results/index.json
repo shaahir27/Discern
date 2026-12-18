@@ -916,6 +916,24 @@
         }
       }
     },
+    "panel_audit": {
+      "name": "Sequencing panel coverage",
+      "type": "analysis",
+      "container": "approaches",
+      "summary_file": "SUMMARY.md",
+      "tests": {
+        "e24_distinct_isolate_coverage": {
+          "path": "approaches/panel_audit/e24_distinct_isolate_coverage/results.json",
+          "pass_all": null,
+          "headline": "total_resistant=866",
+          "observed": {
+            "total_resistant": 866,
+            "known_locus_resistant": 729,
+            "invisible_resistant_no_core_variant": 137
+          }
+        }
+      }
+    },
     "predictive_values": {
       "name": "Predictive values (PPV/NPV)",
       "type": "analysis",
@@ -1130,6 +1148,59 @@
         }
       }
     },
+    "verify_v3_fixes": {
+      "name": "Verify v3 bug-fix audits",
+      "type": "analysis",
+      "container": "approaches",
+      "summary_file": "SUMMARY.md",
+      "tests": {
+        "intake": {
+          "path": "approaches/verify_v3_fixes/intake/results.json",
+          "pass_all": null,
+          "headline": "raw_rows=95076",
+          "observed": {
+            "raw_rows": 95076,
+            "in_cohort": 25554,
+            "numeric_indels": 0,
+            "exclusion_changed": 0
+          }
+        },
+        "queue": {
+          "path": "approaches/verify_v3_fixes/queue/results.json",
+          "pass_all": null,
+          "headline": "referred=661",
+          "observed": {
+            "referred": 661,
+            "zero_budget_proxy_resolution": 127
+          }
+        },
+        "statistics": {
+          "path": "approaches/verify_v3_fixes/statistics/results.json",
+          "pass_all": null,
+          "headline": "band_n=114",
+          "observed": {
+            "band_n": 114,
+            "band_resistant": 13,
+            "band_npv": 0.8859649122807017,
+            "raw_mae": 0.00675429523088902,
+            "anchored_mae": 0.006105797941164434,
+            "raw_rmse": 0.013360496489432841,
+            "anchored_rmse": 0.01150125939602039
+          }
+        },
+        "veto_policy": {
+          "path": "approaches/verify_v3_fixes/veto_policy/results.json",
+          "pass_all": null,
+          "headline": "s1_sens_firm_reduction=0.0000",
+          "observed": {
+            "promoted": true,
+            "s1_sens_firm_reduction": 0.0,
+            "km_call_changes": 0,
+            "annotation_eligibility_changes": 14
+          }
+        }
+      }
+    },
     "voi_queue": {
       "name": "Value-of-information queue",
       "type": "analysis",
@@ -1218,5 +1289,5 @@
       }
     }
   },
-  "generated": "2026-11-19T17:18:58.364694+00:00"
+  "generated": "2026-12-18T12:31:49.492160+00:00"
 }

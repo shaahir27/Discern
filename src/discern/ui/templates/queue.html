@@ -176,6 +176,8 @@
       Estimated local BDQ resistance prevalence: <strong>{{ "%.1f"|format(batch_prevalence.pi_hat * 100) }}%</strong>
       <span>(95% bootstrap CI: {{ "%.1f"|format(batch_prevalence.ci95_low * 100) }}%–{{ "%.1f"|format(batch_prevalence.ci95_high * 100) }}%, N={{ batch_prevalence.n }} distinct patients)</span>
     </p>
+    {% if batch_prevalence.note %}<p class="fine">{{ batch_prevalence.note }}</p>{% endif %}
+    {% if not batch_prevalence.converged %}<p class="fine">The estimate did not converge. Enter a local prevalence.</p>{% endif %}
     <div class="predictive-grid">
       <div>
         <span class="fine">Implied PPV (if Resistant)</span>

@@ -2,12 +2,19 @@
 from __future__ import annotations
 
 import json
+from hashlib import sha256
+from pathlib import Path
 
 import pandas as pd
 import piezo
 
 SC = ["UNIQUEID", "DRUG", "SOURCE", "METHOD_3", "PHENOTYPE", "METHOD_MIC"]
 EXCLUDE = ["mmpL5", "mmpS5"]
+
+
+def catalogue_digest(path: Path) -> str:
+    """Identify the exact catalogue text across Windows and Linux checkouts."""
+    return sha256(path.read_text(encoding="utf-8").encode("utf-8")).hexdigest()
 
 
 def cat_muts(m: pd.DataFrame) -> pd.DataFrame:

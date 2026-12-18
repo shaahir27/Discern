@@ -63,6 +63,7 @@ def _is_homopolymer(cds: str, pos: int, length: int, nt: str) -> bool:
     """Single-nt indel inside a run of >=3 identical bases (artifact-prone). pos is 1-based."""
     if abs(length) != 1:
         return False
+    cds = cds.lower()
     p = int(pos)
     if length > 0:  # insertion of nt after position p
         b = nt.lower()
@@ -222,3 +223,31 @@ def apply_veto(calls: np.ndarray, veto_fire: np.ndarray) -> np.ndarray:
     out = np.array(calls, dtype=object)
     out[(out == "R") & veto_fire] = "U"
     return out
+
+
+def live_veto_targets(
+    rows: pd.DataFrame, high_conf: set[str], *, strict_modifier: bool = True,
+    missense_bypass: bool = True,
+) -> pd.Series:
+    """Select individual catalogue drivers that can be deferred with the evidence supplied."""
+    drivers = rows.GENE.eq("Rv0678") & rows.MUT.isin(high_conf)
+    bypass = rows.GENE.eq("atpE")
+    if missense_bypass:
+        bypass &= rows.is_mis
+    if strict_modifier:
+        # Variant tables carry neither a validated modifier-locus reference nor read phasing.
+        # A coding indel alone cannot establish eligibility or exclude a frame-restoring partner.
+        stop = rows.is_stop & rows.suffix.str.extract(r"^[A-Z](\d+)!$", expand=False).astype(float).between(1, 964)
+        complete_deletion = rows.suffix.str.fullmatch(r"del_1(?:\.0+)?")
+        modifier = rows.GENE.eq("mmpL5") & (stop | complete_deletion)
+    else:
+        modifier = rows.GENE.isin(["mmpL5", "mmpS5"]) & (rows.is_indel | rows.is_stop)
+    support = rows.UNIQUEID.map(rows.loc[modifier].groupby("UNIQUEID").FRSf.max()).astype(float).fillna(0.0)
+    driver_fraction = rows.FRSf if strict_modifier else rows.UNIQUEID.map(
+        rows.loc[drivers].groupby("UNIQUEID").FRSf.max()
+    )
+    linked = support.ge(driver_fraction - 0.20) & support.gt(0)
+    if strict_modifier:
+        # The unknown-phase upper bound for an unaffected subpopulation must be below the scoring floor.
+        linked &= support.gt(0.90)
+    return drivers & linked & ~rows.UNIQUEID.isin(rows.loc[bypass, "UNIQUEID"])

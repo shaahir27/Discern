@@ -15,6 +15,20 @@ def model_card(reports: Reports) -> list[tuple[str, list[str]]]:
         f"{row['lower']:.4f}–{row['upper']:.4f})."
         for row in context["extra"]["intervals"]
     ]
+    live_policy = []
+    if REPORTS["live_policy"] in reports.paths:
+        live = reports.get(REPORTS["live_policy"])
+        metrics = live["extra"]["s1_metrics"] if live["extra"]["promoted"] else cat
+        live_policy.append(
+            f"The current live catalogue policy has {metrics['sens_firm']:.2%} firm sensitivity "
+            f"and {metrics['spec_firm']:.2%} firm specificity on the S1 audit. "
+            f"The candidate changed {live['observed']['km_call_changes']} KM calls. "
+            "The live policy audit and the historical E16 evaluation have separate report records."
+        )
+        live_policy.append(
+            "Unverified modifier indels are ineligible for a catalogue downgrade. "
+            "Review laboratory evidence when sequence or phase information is missing."
+        )
     return [
         ("Intended use", [
             ("Discern presents archived research on bedaquiline resistance in tuberculosis. "
@@ -37,6 +51,7 @@ def model_card(reports: Reports) -> list[tuple[str, list[str]]]:
             f"including {mechanism['s1_n_flips_resistant']} phenotypically resistant isolates (E16)."),
             ("E16 evaluated the archived cohort. It provides no panel-specific false-resistant counts. "
              "Similar read fractions do not establish that two variants occur on the same genome."),
+            *live_policy,
             ("Snobre et al. (AAC, 2024) reported susceptible phenotypes for some Rv0678 frameshifts. "
              "Schön et al. (AAC, 2025) highlighted systematic differences in MIC measurements across laboratories. "
              "Published work describes the c-11a promoter variant in the context of bedaquiline "

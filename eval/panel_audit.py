@@ -1,64 +1,54 @@
-"""Cohort-level panel coverage audit across commercial and research tNGS panels."""
+"""Count distinct resistant isolates with eligible variants covered by each configured panel."""
 from __future__ import annotations
 
-import json
+import argparse
+from collections import Counter
 from pathlib import Path
+
 import pandas as pd
+import yaml
 
-from discern.panels import PANELS, compute_cohort_panel_coverage
+from discern.panels import CORE_BDQ_GENES, PANELS, compute_cohort_panel_coverage
+from discern.results_io import write_result
 
-RESULTS_DIR = Path("results/approaches/panel_audit/e24_panel_coverage")
 
-
-def run_cohort_panel_audit() -> dict:
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-
-    summary_rows = []
-    results_dict = {
-        "title": "Sequencing-Assay & tNGS Panel Blind-Spot Audit",
-        "description": "Coverage upper bounds and blind spots across tNGS panels on the 866-isolate BDQ-R reference cohort",
-        "reference_counts": {
-            "total_resistant": 866,
-            "known_locus_resistant": 729,
-            "invisible_resistant_no_core_variant": 137,
-        },
-        "panels": {},
-        "caveat": "Coverage is an upper bound on detection; tNGS depth, low VAF, and homopolymer calling errors can further reduce real-world sensitivity (Hall et al., eLife 2024; Ismail et al., AAC 2025).",
-    }
-
-    for key, p in PANELS.items():
-        cov = compute_cohort_panel_coverage(p.covered_genes)
-        row = {
-            "panel_key": key,
-            "panel_label": p.label,
-            "platform": p.platform,
-            "vaf_floor": p.vaf_floor,
-            "covered_genes": ",".join(sorted(list(p.covered_genes))),
-            "known_locus_sensitivity": cov["known_locus_sensitivity"],
-            "overall_sensitivity_upper_bound": cov["overall_sensitivity_upper_bound"],
-            "missed_known_pct": cov["missed_known_pct"],
-            "missed_loci": ",".join(cov["missed_loci"]),
+def run_cohort_panel_audit(processed: Path, results: Path, floor: float) -> Path:
+    samples = pd.read_parquet(processed / "samples.parquet", columns=["UNIQUEID", "y"])
+    mutations = pd.read_parquet(processed / "mutations.parquet")
+    resistant_ids = samples.loc[samples.y.eq(1), "UNIQUEID"]
+    eligible = mutations[
+        mutations.UNIQUEID.isin(resistant_ids) & mutations.GENE.isin(CORE_BDQ_GENES)
+        & ~mutations.IS_SYN & ~mutations.IS_NULL & mutations.FRSf.ge(floor)
+    ]
+    by_isolate = eligible.groupby("UNIQUEID").GENE.agg(frozenset)
+    counts = Counter(by_isolate)
+    counts[frozenset()] = len(resistant_ids) - len(by_isolate)
+    panels = {}
+    for key, panel in PANELS.items():
+        coverage = compute_cohort_panel_coverage(panel.covered_genes, counts)
+        panels[key] = {
+            "panel_key": key, "panel_label": panel.label, "platform": panel.platform,
+            "vaf_floor": panel.vaf_floor, "covered_genes": ",".join(sorted(panel.covered_genes)),
+            **coverage, "notes": panel.notes,
         }
-        summary_rows.append(row)
-        results_dict["panels"][key] = {**row, "notes": p.notes}
-
-    # Negative controls
-    ctrl_full = compute_cohort_panel_coverage(frozenset({"Rv0678", "atpE", "pepQ", "mmpL5", "mmpS5"}))
-    ctrl_empty = compute_cohort_panel_coverage(frozenset())
-    results_dict["controls"] = {
-        "full_coverage_control": ctrl_full,
-        "empty_coverage_control": ctrl_empty,
+    totals = {
+        "total_resistant": len(resistant_ids), "known_locus_resistant": len(by_isolate),
+        "invisible_resistant_no_core_variant": counts[frozenset()],
     }
-
-    df = pd.DataFrame(summary_rows)
-    df.to_csv(RESULTS_DIR / "panel_summary.csv", index=False)
-
-    with open(RESULTS_DIR / "results.json", "w", encoding="utf-8") as f:
-        json.dump(results_dict, f, indent=2)
-
-    print(f"Panel audit written to {RESULTS_DIR}")
-    return results_dict
+    return write_result(
+        "panel_audit", "e24_distinct_isolate_coverage", totals, results_root=results,
+        tables={"panel_summary": pd.DataFrame(panels.values())},
+        extra={"panels": panels, "reference_counts": totals, "reference_frs_floor": floor},
+        method="Count each phenotypically resistant isolate once if any eligible core locus is covered. "
+               "Use the frozen scoring floor across panels for this cohort comparison.",
+        caveats="Nominal locus coverage is distinct from measured sequencing callability and sensitivity.",
+        reproduce="python eval/panel_audit.py --results-dir results",
+    )
 
 
 if __name__ == "__main__":
-    run_cohort_panel_audit()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--results-dir", type=Path, required=True)
+    args = parser.parse_args()
+    config = yaml.safe_load(Path("config.yaml").read_text(encoding="utf-8"))
+    print(run_cohort_panel_audit(Path(config["paths"]["processed"]), args.results_dir, config["features"]["frs_min"]))

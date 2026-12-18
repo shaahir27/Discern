@@ -195,6 +195,10 @@
           </span>
         </div>
 
+        {% if item.annotation_status %}
+        <p class="fine">The reported change has no reviewed functional annotation.</p>
+        {% endif %}
+
         {% if item.by_source %}
           <!-- 3-Tile Structured Cohort Breakdown -->
           <div class="cohort-summary-grid">
@@ -464,6 +468,15 @@
     <a href="/panels">Compare methods</a>
   </div>
   <p class="fine">{{ record.panel_audit.assay_label }}</p>
+  {% if record.sample_metadata and (record.sample_metadata.lineage or record.sample_metadata.sublineage) %}
+  <dl>
+    {% if record.sample_metadata.lineage %}<dt>Reported lineage</dt><dd>{{ record.sample_metadata.lineage }}</dd>{% endif %}
+    {% if record.sample_metadata.sublineage %}<dt>Reported sublineage</dt><dd>{{ record.sample_metadata.sublineage }}</dd>{% endif %}
+  </dl>
+  {% endif %}
+  {% if upload_quality and upload_quality.row_accounting and upload_quality.row_accounting.outside_target_genes %}
+  <p class="fine">{{ upload_quality.row_accounting.outside_target_genes }} upload rows describe genes outside Discern's target loci.</p>
+  {% endif %}
   <div class="coverage-strip">
     {% for g in ["Rv0678", "atpE", "pepQ", "mmpL5", "mmpS5"] %}
       {% set st = record.panel_audit.gene_status.get(g, "wild_type") %}
@@ -487,11 +500,11 @@
   <div class="prevalence" id="prevalence-recalculator"
        data-is-live="{{ 'true' if record.is_live else 'false' }}"
        data-prob-train="{{ record.probability_train if record.probability_train is defined and record.probability_train is number else (record.probability if record.probability is number else '') }}"
-       data-pi-tr="{{ record.score_context.reference_prevalence if record.score_context and record.score_context.reference_prevalence is defined else 0.072969 }}"
-       data-sens-u-as-s="0.603926"
-       data-spec-u-as-s="0.984185"
-       data-sens-u-as-r="0.841801"
-       data-spec-u-as-r="0.942829">
+       data-pi-tr="{{ record.score_context.reference_prevalence }}"
+       data-sens-u-as-s="{{ call_rates.sens_U_as_S }}"
+       data-spec-u-as-s="{{ call_rates.spec_U_as_S }}"
+       data-sens-u-as-r="{{ call_rates.sens_U_as_R }}"
+       data-spec-u-as-r="{{ call_rates.spec_U_as_R }}">
   <div>
     <p>Change the assumed proportion of resistant cases. {% if record.is_live %}This also recalculates the live score.{% else %}The archived score stays at its recorded value.{% endif %}</p>
     <form action="/result#estimates" method="get" class="form-stack">
@@ -499,6 +512,7 @@
       {% if batch_id %}<input type="hidden" name="batch" value="{{ batch_id }}">{% endif %}
       {% if replay_assay and replay_assay != "wgs" %}<input type="hidden" name="assay" value="{{ replay_assay }}">{% endif %}
       {% if prefilled_from_batch %}<p class="fine">Pre-filled from batch MLLS estimate. Use the slider to set a different prevalence.</p>{% endif %}
+      {% if batch_prevalence_note %}<p class="fine">{{ batch_prevalence_note }}</p>{% endif %}
       <label for="prevalence">Assumed resistance prevalence <output id="prevalence-value" for="prevalence">{{ "%.1f"|format(prevalence * 100) }}%</output></label>
       <input id="prevalence" type="range" min="0.001" max="0.5" step="0.001" name="prevalence" value="{{ prevalence }}" aria-describedby="prevalence-help">
       <p class="fine" id="prevalence-help">The starting value is a placeholder for a laboratory estimate.</p>

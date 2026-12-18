@@ -7,6 +7,8 @@ Retrospective (assumes catalogued variants transfer across lineages); not prospe
 """
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
+
 import numpy as np
 from scipy.special import betaln, digamma
 from scipy.stats import binomtest
@@ -44,3 +46,26 @@ def rank_sets(set_df, strategy: str, seed: int = 0):
         rng.shuffle(keys)
         return keys
     raise ValueError(strategy)
+
+
+def test_budget_summary(
+    profiles: Mapping[str, Iterable[str]], order: Iterable[str], counts: Mapping[str, tuple[int, int]],
+    labels: Mapping[str, int], budget: int,
+) -> dict[str, int]:
+    """Count observed labels and additional proxy resolutions at an equal lab-test cost."""
+    firm = {variant for variant, (n, k) in counts.items() if variant_unlock(n, k) != "U"}
+    baseline = {sample for sample, variants in profiles.items() if firm.intersection(variants)}
+    order = [sample for sample in dict.fromkeys(order) if sample in profiles and sample not in baseline]
+    tested = set(order[:budget])
+    updated = dict(counts)
+    for sample in sorted(tested):
+        y = labels[sample]
+        for variant in set(profiles[sample]):
+            n, k = updated.get(variant, (0, 0))
+            updated[variant] = n + 1, k + y
+
+    firm = {variant for variant, (n, k) in updated.items() if variant_unlock(n, k) != "U"}
+    candidates = profiles.keys() - baseline - tested
+    newly = sum(bool(firm.intersection(profiles[sample])) for sample in candidates)
+    return {"baseline": len(baseline), "tested": len(tested), "new_unretested": newly,
+            "unresolved": len(candidates) - newly}

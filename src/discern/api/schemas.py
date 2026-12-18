@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationInfo, field_validat
 
 from ..decision import GENES
 from ..grammar import valid_mutation
+from ..panels import PANELS
 
 _SAMPLE_ID = re.compile(r"[A-Za-z0-9_-]{1,40}")
 
@@ -44,7 +45,15 @@ class PredictRequest(BaseModel):
 
     sample_id: str | None = None
     prevalence: float = Field(0.05, ge=0.001, le=0.5)
+    assay: str = "wgs"
     variants: list[Variant] = Field(default_factory=list)
+
+    @field_validator("assay")
+    @classmethod
+    def _assay(cls, value: str) -> str:
+        if value not in PANELS:
+            raise ValueError("Use a supported sequencing assay.")
+        return value
 
     @field_validator("sample_id")
     @classmethod

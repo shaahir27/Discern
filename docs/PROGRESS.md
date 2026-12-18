@@ -330,3 +330,22 @@ Chromium verified replay and evidence display at desktop, tablet, and phone widt
 14/14 acceptance tests passed.
 89 passed in 15.62s
 ```
+
+## Verify v3 bug-fix gate
+
+The work started from `5e3432e` with Python 3.12. The baseline passed all saved checks and the original pytest suite. The raw intake audit reconciles every source row. The updated panel report counts each resistant isolate once. The threshold-band, prevalence, and queue comparisons are registered as new descriptive reports.
+
+The live catalogue candidate passed D011. The historical E16 snapshot, its reconstruction, the pinned live comparator, the individual fixes, and the combined result have separate rows in the transition audit. The revised modifier made no changes on KM. That cohort therefore provides no direct evidence about a revised downgrade. Live call rates use the revised policy audit.
+
+Unverified modifier indels remain ineligible for automated downgrades. The supplied profiles do not establish phase or provide a validated modifier-locus reference for those records. Unlisted truncating notation can be surfaced as an unverified observation. The frozen catalogue supplies the grade.
+
+Recomputed preparation matched the archived values. The fresh E04 run reproduced every archived out-of-fold probability and fold threshold. All pinned golden files were byte-identical except the registry indexes, which gained new reports. The demo profiles reproduced their pinned replay and live calls and scores.
+
+```text
+14/14 acceptance tests passed.
+122 passed in 26.58s
+All checks passed!
+Offline container smoke passed: only loopback, app pages, replay, live JSON, CSV batch and upload.
+```
+
+[Audits](../results/approaches/verify_v3_fixes/SUMMARY.md) · [Panel report](../results/approaches/panel_audit/e24_distinct_isolate_coverage/REPORT.md) · [Implementation plan](VERIFY_V3_BUG_FIX_PLAN.md)

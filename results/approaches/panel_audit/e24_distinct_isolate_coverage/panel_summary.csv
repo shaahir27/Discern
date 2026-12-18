@@ -1,0 +1,6 @@
+panel_key,panel_label,platform,vaf_floor,covered_genes,covered_resistant,known_locus_sensitivity,overall_sensitivity_upper_bound,missed_known_pct,missed_loci,notes
+wgs,Whole Genome Sequencing (WGS) — All 5 loci,mixed,0.1,"Rv0678,atpE,mmpL5,mmpS5,pepQ",729,1.0,0.8418,0.0,[],Comprehensive 5-locus coverage (default).
+deeplex_myc_tb,GenoScreen Deeplex Myc-TB (Commercial tNGS),illumina,0.03,Rv0678,707,0.9698,0.8164,3.02,"['atpE', 'mmpL5', 'mmpS5', 'pepQ']","Targeted Illumina panel; sequences Rv0678 only (missing atpE, pepQ, mmpL5, mmpS5)."
+deeplex_xl,Deeplex Myc-TB XL (Expanded beta tNGS),illumina,0.03,"Rv0678,atpE,mmpL5,mmpS5,pepQ",729,1.0,0.8418,0.0,[],Expanded research panel covering all 5 bedaquiline resistance loci.
+ampore_tb,ONT AmPORE-TB / wf-tb-amr (Nanopore),nanopore,0.15,"Rv0678,atpE",714,0.9794,0.8245,2.06,"['mmpL5', 'mmpS5', 'pepQ']",Targeted Oxford Nanopore amplicon panel; missing pepQ and mmpL5/mmpS5.
+icmr_nirt_minion,ICMR-NIRT India MinION Pilot,nanopore,0.15,Rv0678,707,0.9698,0.8164,3.02,"['atpE', 'mmpL5', 'mmpS5', 'pepQ']",Targeted MinION sequencing for Indian surveillance; sequences Rv0678 only.

@@ -22,6 +22,7 @@
         <th scope="col">Assay</th>
         {% for gene in ['Rv0678', 'atpE', 'pepQ', 'mmpL5', 'mmpS5'] %}<th scope="col">{{ gene }}</th>{% endfor %}
         <th scope="col" class="num"><abbr title="Variant allele fraction">VAF</abbr> floor</th>
+        <th scope="col" class="num">Resistant isolates with a covered finding</th>
       </tr></thead>
       <tbody>
         {% for key, panel in panels_data.panels.items() %}
@@ -38,6 +39,7 @@
               </td>
             {% endfor %}
             <td class="num"><span class="vaf-pill">&ge; {{ "%.0f"|format(panel.vaf_floor * 100) }}%</span></td>
+            <td class="num">{{ panel.covered_resistant }} / {{ counts.total_resistant }}</td>
           </tr>
         {% endfor %}
       </tbody>
@@ -47,6 +49,7 @@
 <div class="reading-layout panel-footnote">
   <section class="prose" aria-labelledby="panel-limits">
     <h2 id="panel-limits">Coverage limits</h2>
+    <p>The cohort comparison uses a common {{ "%.0f"|format(panels_data.reference_frs_floor * 100) }}% variant fraction floor.</p>
     <p>These are configured assay profiles. The archive lacks validated panel-specific sensitivity and false-resistant counts.</p>
   </section>
   <section class="context-aside">

@@ -222,7 +222,7 @@ async def predict_api(request: Request, payload: PredictRequest) -> dict:
         variants=variants,
         prevalence=payload.prevalence,
         sample_id=payload.sample_id,
-        assay=getattr(payload, "assay", "wgs") or "wgs",
+        assay=payload.assay,
     )
     result["banner"] = BANNER
     return result
@@ -277,6 +277,8 @@ async def form_csv(request: Request) -> tuple[bytes, str, str]:
     if len(raw_csv) > MAX_CSV_BYTES:
         raise UploadError("file_too_large", "Choose a smaller file.", status=413)
     assay = form.get("assay", ["wgs"])[0].strip() or "wgs"
+    if assay not in PANELS:
+        raise UploadError("invalid_assay", "Choose a supported assay.", column="assay")
     filename = form.get("filename", [""])[0]
     if len(filename.encode("utf-8")) > 255 or "/" in filename or "\\" in filename or "\x00" in filename:
         raise UploadError("invalid_filename", "Choose a file with a valid name.")
@@ -377,9 +379,11 @@ def parse_upload(payload: bytes, assay: str, data: Archive, *, filename: str = "
                 raise UploadError("invalid_profile", "Check this field in the uploaded profile.",
                                   line=issue["line"], column=issue["field"])
         quality["format"] = parsed["format"]
+        quality["row_accounting"] = parsed.get("row_accounting")
+    metadata = parsed.get("metadata", {})
     samples: dict[str, dict] = {}
     for sample_id in sample_ids:
-        samples[sample_id] = {"variants": [], "assay": inferred_assay}
+        samples[sample_id] = {"variants": [], "assay": inferred_assay, "metadata": metadata}
     for line, row in rows:
         sample_id = row["sample_id"]
         sample = samples.setdefault(sample_id, {"variants": [], "assay": inferred_assay})
@@ -413,12 +417,13 @@ def score_upload(samples: dict[str, dict], predictor: Predictor) -> tuple[dict, 
     for sid, sample in samples.items():
         variants = sample["variants"]
         assay = sample["assay"]
-        pred = predictor.predict(variants, prevalence=DEFAULT_PREVALENCE, sample_id=sid, assay=assay)
+        pred = predictor.predict(
+            variants, prevalence=DEFAULT_PREVALENCE, sample_id=sid, assay=assay,
+            metadata=sample.get("metadata"),
+        )
         model = pred["model"]
-        fractions: dict[str, float] = {}
-        for variant in variants:
-            key = variant["gene"] + "@" + variant["mutation"].split("@")[-1]
-            fractions[key] = max(fractions.get(key, 0.0), variant["frs"])
+        variant_calls = pred["tier_a"]["variant_calls"]
+        fractions = {variant["variant"]: variant["frs"] for variant in variant_calls}
         basic_record = {
             "sample_id": sid,
             "call": pred["call"],
@@ -439,6 +444,7 @@ def score_upload(samples: dict[str, dict], predictor: Predictor) -> tuple[dict, 
             "tier_a": pred["tier_a"],
             "clinical_reflex": pred["clinical_reflex"],
             "panel_audit": pred["panel_audit"],
+            "sample_metadata": pred["sample_metadata"],
             "mode": "Live model evaluation (Discern Tier A + Tier B)",
             "banner": BANNER,
             "score_context": {
@@ -452,7 +458,8 @@ def score_upload(samples: dict[str, dict], predictor: Predictor) -> tuple[dict, 
             **basic_record,
             "collection_date": sample.get("collection_date"),
             "probability_train": model["probability_train_prevalence"],
-            "variants": variants,
+            "variants": [{"gene": row["gene"], "mutation": row["variant"].split("@", 1)[1],
+                          "frs": row["frs"]} for row in variant_calls],
         })
 
     timelines = analyze_patient_timelines(visits)
@@ -462,12 +469,12 @@ def score_upload(samples: dict[str, dict], predictor: Predictor) -> tuple[dict, 
             row["has_longitudinal_alerts"] = timeline["has_alerts"]
             records[row["sample_id"]]["longitudinal_timeline"] = timeline
     alerts = batch_recurrence_audit(
-        {sid: row["variants"] for sid, row in samples.items()}, predictor.ev,
+        {row["sample_id"]: row["variants"] for row in visits}, predictor.ev,
         patient_map={sid: row.get("patient_id") or sid for sid, row in samples.items()},
     )
 
     probabilities = deduplicate_patient_probabilities(visits)
-    prevalence = estimate_prevalence_mlls(probabilities, predictor.pi_tr)
+    prevalence = estimate_prevalence_mlls(probabilities, predictor.pi_tr, beta_anchor=predictor.use_anchored_prevalence)
     if prevalence["status"] == "estimated":
         metrics = predictor.cat_metrics
         prevalence["ppv_hat"], prevalence["npv_hat"] = archived_predictive_values(metrics, prevalence["pi_hat"])
@@ -511,13 +518,14 @@ def result(
         predictor = get_predictor(request)
         record = upload.records[sample_id].copy()
         estimated = upload.prevalence.get("pi_hat")
-        prefilled = manual_prevalence is None and estimated is not None and upload.prevalence["converged"]
+        prefilled = manual_prevalence is None and estimated is not None and upload.prevalence["usable_for_prefill"]
         if prefilled:
             prevalence = min(0.5, max(0.001, estimated))
         record["probability"] = float(adjust(record["probability_train"], predictor.pi_tr, prevalence))
         ppv, npv = archived_predictive_values(predictor.cat_metrics, prevalence)
         return render(request, "result", active="home", title="Bedaquiline result", record=attach_domain_tracks(record),
                       prevalence=prevalence, ppv=ppv, npv=npv, upload_quality=upload.quality,
+                      call_rates=predictor.cat_metrics, batch_prevalence_note=upload.prevalence.get("note"),
                       prefilled_from_batch=prefilled, batch_id=batch)
 
     try:
@@ -526,9 +534,10 @@ def result(
         return render(request, "error", status=404, title="Recorded isolate unavailable", active="home",
                       detail="Choose an isolate from the replay collection.")
     record["panel_audit"] = audit_sample_panel(data.profile(sample_id), assay)
-    ppv, npv = archived_predictive_values(data.reports.observed("catalogue"), prevalence)
+    call_rates = data.reports.observed("catalogue")
+    ppv, npv = archived_predictive_values(call_rates, prevalence)
     return render(request, "result", active="home", title="Bedaquiline result", record=attach_domain_tracks(record),
-                  prevalence=prevalence, ppv=ppv, npv=npv, replay_assay=assay)
+                  prevalence=prevalence, ppv=ppv, npv=npv, call_rates=call_rates, replay_assay=assay)
 
 
 @app.get("/queue", response_class=HTMLResponse)
@@ -621,11 +630,11 @@ def card(request: Request) -> Response:
 
 @app.get("/panels", response_class=HTMLResponse)
 def panels_page(request: Request) -> Response:
-    panels_json_path = workspace() / "results/approaches/panel_audit/e24_panel_coverage/results.json"
+    panels_json_path = workspace() / "results/approaches/panel_audit/e24_distinct_isolate_coverage/results.json"
     if not panels_json_path.is_file():
         return render(request, "error", status=404, title="Panel coverage unavailable", active="panels",
                       detail="The saved panel coverage report is missing.")
-    panels_data = read_json(panels_json_path)
+    panels_data = read_json(panels_json_path)["extra"]
     return render(request, "panels", title="Panel coverage", active="panels", panels_data=panels_data)
 
 

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Added Verify v3 bug-fix audits and preserved the golden catalogue, model, and replay artifacts.
+- Fixed variant notation intake and signed evidence coordinates. Retained vendor lineage metadata and validated the sequencing panel on JSON requests.
+- Separated panel detection limits from the scoring floor and regenerated panel coverage from distinct cohort isolates.
+- Revised live catalogue referral safeguards and tied displayed predictive values to the audited live policy.
+- Reported held-out threshold-band risk, guarded batch prevalence prefill, and compared research queues at equal lab-test budgets.
+
 - Fixed the live catalogue review rule to require a high-confidence annotation and preserve independent resistant findings.
 - Added recorded referral explanations and moved cohort-specific counts to the front of each result card. Clarified the E10, E14, and E15 evaluation limits.
 - Fixed lab-export frequency units, filename handling, and duplicate-row feedback. Retained assay selection in replay and added private batch CSV export.

@@ -34,7 +34,7 @@ def apply_garc(cds: str, name: str) -> str | None:
         p, b = int(m.group(1)), m.group(2).upper()
         return cds[:p] + b + cds[p:] if 0 < p <= len(cds) else None
     m = _DEL.match(name)
-    if m:
+    if m and del_matches_reference(cds, name):
         p, b = int(m.group(1)), m.group(2).upper()
         return cds[: p - 1] + cds[p - 1 + len(b):] if 0 < p and p - 1 + len(b) <= len(cds) else None
     return None
@@ -90,7 +90,7 @@ class IndelIndex:
 
     def __init__(self, cds: str, training_names, counts: dict | None = None):
         self.cds, self.by_seq = cds, {}
-        for n in sorted(set(training_names), key=lambda x: -(counts or {}).get(x, 0)):
+        for n in sorted(set(training_names), key=lambda x: (-(counts or {}).get(x, 0), x)):
             s = apply_garc(cds, n)
             if s is not None:
                 self.by_seq.setdefault(s, n)

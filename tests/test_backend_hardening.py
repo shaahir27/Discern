@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from discern.api.app import app
 from discern.api.schemas import PredictRequest, Variant
 from discern.decision import Predictor
-from discern.research import MAX_CSV_BYTES, Archive
+from discern.research import MAX_CSV_BYTES, Archive, read_json
 
 
 def test_csv_reports_location_without_echoing_a_submitted_value() -> None:
@@ -64,16 +64,31 @@ def test_predictive_values_use_call_rates_across_all_archived_cases() -> None:
         assert f"{expected_npv:.1%}" in page.text
 
 
-def test_legacy_predictive_values_use_the_archived_e16_policy() -> None:
-    rates = pd.read_csv("results/models/lr_mechanism/e16_lof_ablation/s1_veto_metrics.csv").set_index("state").loc["ON"]
+def test_live_predictive_values_use_the_versioned_policy_audit() -> None:
+    evidence = read_json(Path("results/approaches/verify_v3_fixes/veto_policy/results.json"))["extra"]
+    rates = pd.Series(evidence["s1_metrics"])
     prevalence = 0.05
     true_r = prevalence * rates.sens_U_as_S
     false_r = (1 - prevalence) * (1 - rates.spec_U_as_S)
     true_s = (1 - prevalence) * rates.spec_U_as_R
     false_s = prevalence * (1 - rates.sens_U_as_R)
     values = Predictor().predict([], prevalence=prevalence)["predictive_values"]
+    assert values["catalogue_policy"] == evidence["policy"]
     assert values["ppv_if_R"] == pytest.approx(true_r / (true_r + false_r))
     assert values["npv_if_S"] == pytest.approx(true_s / (true_s + false_s))
+
+
+def test_live_prevalence_slider_uses_the_same_rates_as_the_api():
+    with TestClient(app) as client:
+        queue = client.post("/review", data={"csv": "sample_id\nv3-empty-profile\n"}, follow_redirects=False)
+        assert queue.status_code == 303
+        result = client.get(queue.headers["location"])
+        assert result.status_code == 200
+    rates = Predictor().cat_metrics
+    assert all(
+        f'data-{key.lower().replace("_", "-")}="{rates[key]}"' in result.text
+        for key in ("sens_U_as_S", "spec_U_as_S", "sens_U_as_R", "spec_U_as_R")
+    )
 
 
 def test_legacy_schema_rejects_free_text_and_mismatched_prefix() -> None:
