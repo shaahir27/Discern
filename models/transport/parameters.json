@@ -1,0 +1,78 @@
+{
+  "decisions": [
+    "D020",
+    "D021",
+    "D022",
+    "D023",
+    "D024"
+  ],
+  "held_out_low_resistance_classes": {
+    "pepQ_missense": {
+      "patients": 178,
+      "resistant_patients": 1,
+      "upper95": 0.0264
+    }
+  },
+  "inconclusive_classes": {
+    "atpE_other": {
+      "patients": 0
+    }
+  },
+  "lineage_terms": {
+    "lineage1": {
+      "ci95": [
+        -1.0121,
+        -0.6696
+      ],
+      "kept": true,
+      "shift_log2": -0.8276
+    },
+    "lineage3": {
+      "ci95": [
+        0.2712,
+        0.4825
+      ],
+      "kept": false,
+      "shift_log2": 0.38
+    }
+  },
+  "modifiers": {
+    "Rv0678@c-11a": {
+      "ci95": [
+        -2.6876,
+        -2.2664
+      ],
+      "lr_pooled": 4.4291,
+      "lr_stratified": 0.5287,
+      "n_comparator": 188,
+      "n_solo": 57,
+      "shift_log2": -2.4764
+    }
+  },
+  "passenger_classes": [
+    "Rv0678_promoter",
+    "pepQ_missense"
+  ],
+  "passenger_variants": {
+    "Rv0678@c-11a": {
+      "ci95": [
+        0.3446,
+        0.8112
+      ],
+      "lr_stratified": 0.5287,
+      "n_carriers": 147
+    }
+  },
+  "schema": 1,
+  "source_reports": {
+    "p1_c11a": "e3f967efccef7648a0670575d9b34653c8867731bb93bea902f02d570ab822e8",
+    "p1_candidates": "03af0b6bf9242a8ea206b47a1fcd3dc301322ff5b04c07d667f467250156e0b1",
+    "p1_coverage": "b580571fc492fe643bb933729e8e256de1b2268921a952ed94556ded73ac2340",
+    "p1_demotion": "12ca29c1579fda008cdca42928bd0594bdc312c85f5b30dd407298bffd5380ae",
+    "p1_invisible": "d1a8a074d7d87edec9deb867e33a905bff30539e2c9ae1331eabcab98ed76dc4",
+    "p1_lineage": "dcc76aa384cb5e96aa1a606716b647df448b11e3671f62192dd8cc32e0054977",
+    "p1_ratios": "ee480113e0a09f8fac563dcff124838dcbf3ef7ff27dd5e2cd5e8e95287019f5",
+    "p1_sweep": "192e6fea47b88fcabf6297a1f1c28c666f372798f593ad63035f5df58af18b67"
+  },
+  "use": "descriptive context only; never changes a call, a score or a queue order"
+}

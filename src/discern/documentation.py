@@ -3,6 +3,57 @@
 from .research import REPORTS, Reports
 
 
+def _direction(value: float, low: str = "lower", high: str = "higher") -> str:
+    return low if value < 0 else high
+
+
+def pillar1_findings(reports: Reports) -> list[str]:
+    """Plain statements of the Pillar 1 results, every number read from the registered reports."""
+    keys = ("p1_invisible", "p1_lineage", "p1_coverage", "p1_demotion", "p1_c11a", "p1_ratios", "p1_sweep", "p1_candidates")
+    if any(REPORTS[k] not in reports.paths for k in keys):
+        return []
+    inv, cov, dem, mod = (reports.observed(k) for k in ("p1_invisible", "p1_coverage", "p1_demotion", "p1_c11a"))
+    sweep, cand = reports.observed("p1_sweep"), reports.observed("p1_candidates")
+    lineage = reports.frame("p1_lineage", "lineage_shifts.csv")
+    l1 = lineage[(lineage.a == "lineage1") & (lineage.errors == "normal")].iloc[0]
+    ratios = reports.frame("p1_ratios", "variant_ratios.csv").set_index("variant").loc["Rv0678@c-11a"]
+    candidates = reports.frame("p1_candidates", "candidates.csv").set_index("id")
+    split_gain = candidates.loc["SP", "auc"] - candidates.loc["C0", "auc"]
+    lines = [
+        (f"Genotype-invisible resistance. {inv['CRyPTIC_invisible_resistant_with_mic']} CRyPTIC and "
+         f"{inv['NICD_invisible_resistant_with_mic']} NICD resistant isolates with no retained core variant carry an MIC. "
+         f"{inv['CRyPTIC_invisible_borderline_share']:.0%} and {inv['NICD_invisible_borderline_share']:.0%} sit one dilution "
+         "above the cutoff. The registered label-noise explanation is "
+         f"{'supported' if inv['noise_explanation_supported'] else 'not supported'}, so allele-fraction and "
+         "structural-variant work take priority."),
+        (f"Lineage baseline. Wild-type lineage 1 isolates have an MIC baseline {abs(l1.shift_log2):.2f} dilutions "
+         f"{_direction(l1.shift_log2)} than lineage 4 (95% interval {l1.ci_low:.2f} to {l1.ci_high:.2f}). A lineage term is "
+         f"{'kept' if reports.observed('p1_lineage')['include_term_lineage1'] else 'dropped'} for lineage 1 and "
+         f"{'kept' if reports.observed('p1_lineage')['include_term_lineage3'] else 'dropped'} for lineage 3."),
+        (f"Held-out site coverage. Class-level resistant counts fell inside the 90% predictive interval in "
+         f"{cov['coverage_primary_tau']:.0%} of {cov['qualifying_cells']} cells, against the registered 80% line, so "
+         "class predictions by site are descriptive context only. Adding the held-out site's own prevalence as an offset "
+         f"gave {reports.observed('p1_ratios')['coverage_oracle_prevalence']:.0%}. That prevalence is not available "
+         "at deployment, so it bounds the benefit and is not an estimate of it."),
+        (f"Held-out demotions. pepQ missense findings were resistant in {dem['pepQ_missense_heldout_resistant_patients']} of "
+         f"{dem['pepQ_missense_heldout_patients']} held-out patients (upper 95% bound {dem['pepQ_missense_upper95']:.1%}). "
+         f"atpE non-missense findings are {dem['atpE_other_verdict']}: too few isolates carry them alone."),
+        (f"c-11a. Isolates whose only core variant is c-11a have an MIC {abs(mod['primary_shift_log2']):.2f} dilutions "
+         f"{_direction(mod['primary_shift_log2'])} than lineage-matched wild-type (95% interval {mod['primary_ci_low']:.2f} to "
+         f"{mod['primary_ci_high']:.2f}). Its likelihood ratio is {ratios.lr_stratified:.2f} within sources and "
+         f"{ratios.lr_pooled:.2f} when sources are pooled."),
+        (f"Candidate features. On S1 the best log-loss came from {sweep['best_candidate_by_logloss']} in the floor and "
+         f"aggregation sweep and {cand['best_candidate_by_logloss']} in the epistasis, Hill and class-split sweep. The class "
+         f"split changed AUC by {split_gain:+.4f}. "
+         f"{len(sweep['candidates_meeting_s1_gate']) + len(cand['candidates_meeting_s1_gate'])} candidates met the S1 half "
+         f"of the promotion gate and {len(sweep['candidates_meeting_km_gate']) + len(cand['candidates_meeting_km_gate'])} met "
+         f"the KM half, which has only {reports.observed('km')['n_resistant']} resistant isolates, so small differences "
+         f"there carry little information. {len(sweep['promotable_candidates']) + len(cand['promotable_candidates'])} met "
+         "both, so the golden features stay the default."),
+    ]
+    return lines
+
+
 def model_card(reports: Reports) -> list[tuple[str, list[str]]]:
     prep, cat, model, mechanism, km, conformal = (
         reports.observed(name) for name in ("prep", "catalogue", "model", "mechanism", "km", "conformal")
@@ -83,6 +134,7 @@ def model_card(reports: Reports) -> list[tuple[str, list[str]]]:
             f"{conformal['s_best_achievable_bound']:.4%} at delta {conformal['delta']:.2f}. "
             "Certificate bounds failed to transfer across labs in the archived experiments."),
         ]),
+        ("Pillar 1 findings", pillar1_findings(reports)),
         ("Uncertainty intervals", intervals),
         ("Replay provenance", [
             ("Replay retrieves an immutable prediction from the fold that held out the displayed isolate. "

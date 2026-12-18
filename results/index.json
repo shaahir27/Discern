@@ -934,6 +934,141 @@
         }
       }
     },
+    "pillar1_posterior": {
+      "name": "Pillar 1 — assay-anchored posterior experiments",
+      "type": "analysis",
+      "container": "approaches",
+      "summary_file": "SUMMARY.md",
+      "tests": {
+        "e25_invisible_mic": {
+          "path": "approaches/pillar1_posterior/e25_invisible_mic/results.json",
+          "pass_all": null,
+          "headline": "CRyPTIC_invisible_resistant_with_mic=26",
+          "observed": {
+            "CRyPTIC_invisible_resistant_with_mic": 26,
+            "CRyPTIC_invisible_borderline_share": 0.34615384615384615,
+            "NICD_invisible_resistant_with_mic": 29,
+            "NICD_invisible_borderline_share": 0.4827586206896552,
+            "noise_explanation_supported": false
+          }
+        },
+        "e26_lineage_baseline": {
+          "path": "approaches/pillar1_posterior/e26_lineage_baseline/results.json",
+          "pass_all": null,
+          "headline": "n_lineage1=517",
+          "observed": {
+            "n_lineage1": 517,
+            "n_lineage2": 3615,
+            "n_lineage3": 682,
+            "n_lineage4": 4834,
+            "include_term_lineage1": true,
+            "include_term_lineage3": false
+          }
+        },
+        "e27_class_site_coverage": {
+          "path": "approaches/pillar1_posterior/e27_class_site_coverage/results.json",
+          "pass_all": null,
+          "headline": "qualifying_cells=11",
+          "observed": {
+            "qualifying_cells": 11,
+            "coverage_primary_tau": 0.45454545454545453,
+            "verdict": "demote_to_descriptive",
+            "coverage_pooled_tau_0.5": 0.36363636363636365,
+            "coverage_pooled_tau_0.85": 0.45454545454545453,
+            "coverage_pooled_tau_1.2": 0.45454545454545453
+          }
+        },
+        "e28_demotion_holdout": {
+          "path": "approaches/pillar1_posterior/e28_demotion_holdout/results.json",
+          "pass_all": null,
+          "headline": "pepQ_missense_heldout_patients=178",
+          "observed": {
+            "pepQ_missense_heldout_patients": 178,
+            "pepQ_missense_heldout_resistant_patients": 1,
+            "pepQ_missense_upper95": 0.026372284802073202,
+            "pepQ_missense_verdict": "pass",
+            "pepQ_missense_heldout_CRyPTIC_resistant": "0/176",
+            "pepQ_missense_heldout_NICD_resistant": "1/7",
+            "atpE_other_heldout_patients": 0,
+            "atpE_other_heldout_resistant_patients": 0,
+            "atpE_other_upper95": null,
+            "atpE_other_verdict": "inconclusive",
+            "atpE_other_heldout_CRyPTIC_resistant": "0/2"
+          }
+        },
+        "e29_c11a_modifier": {
+          "path": "approaches/pillar1_posterior/e29_c11a_modifier/results.json",
+          "pass_all": null,
+          "headline": "primary_shift_log2=-2.4764",
+          "observed": {
+            "primary_shift_log2": -2.476441353012195,
+            "primary_ci_low": -2.6875893868311227,
+            "primary_ci_high": -2.2664201920028773,
+            "primary_n_solo": 57,
+            "primary_n_comparator": 188,
+            "c11a_is_modifier": true
+          }
+        },
+        "e30_stratified_vs_pooled": {
+          "path": "approaches/pillar1_posterior/e30_stratified_vs_pooled/results.json",
+          "pass_all": null,
+          "headline": "coverage_pooled=0.4545",
+          "observed": {
+            "coverage_pooled": 0.45454545454545453,
+            "coverage_oracle_prevalence": 0.9090909090909091,
+            "oracle_gain": 0.45454545454545453,
+            "improves": true,
+            "classes_with_pooled_vs_stratified_gap": 2,
+            "variants_flagged_lowers_resistance": 1,
+            "variants_with_source_conflict": 1
+          }
+        },
+        "e31_floor_aggregation_sweep": {
+          "path": "approaches/pillar1_posterior/e31_floor_aggregation_sweep/results.json",
+          "pass_all": null,
+          "headline": "control_auc=0.9085",
+          "observed": {
+            "control_auc": 0.9085389366535497,
+            "control_logloss": 0.13046446012603566,
+            "best_candidate_by_logloss": "AG1",
+            "best_logloss": 0.12546926312284404,
+            "best_logloss_gain_over_control": 0.00499519700319162,
+            "candidates_meeting_s1_gate": [],
+            "control_km_auc": 0.8681826759765995,
+            "candidates_meeting_km_gate": [
+              "F02",
+              "F05",
+              "AG1",
+              "AG2"
+            ],
+            "km_gate_evaluated": true,
+            "promotable_candidates": [],
+            "any_candidate_promotable": false
+          }
+        },
+        "e32_epistasis_hill_split": {
+          "path": "approaches/pillar1_posterior/e32_epistasis_hill_split/results.json",
+          "pass_all": null,
+          "headline": "control_auc=0.9085",
+          "observed": {
+            "control_auc": 0.9085389366535497,
+            "control_logloss": 0.13046446012603566,
+            "best_candidate_by_logloss": "H10",
+            "best_logloss": 0.12367523467067684,
+            "best_logloss_gain_over_control": 0.006789225455358816,
+            "candidates_meeting_s1_gate": [],
+            "control_km_auc": 0.8681826759765995,
+            "candidates_meeting_km_gate": [
+              "H10",
+              "H25"
+            ],
+            "km_gate_evaluated": true,
+            "promotable_candidates": [],
+            "any_candidate_promotable": false
+          }
+        }
+      }
+    },
     "predictive_values": {
       "name": "Predictive values (PPV/NPV)",
       "type": "analysis",
@@ -1295,5 +1430,5 @@
       }
     }
   },
-  "generated": "2026-12-18T13:13:09.973604+00:00"
+  "generated": "2026-12-18T14:12:03.771053+00:00"
 }

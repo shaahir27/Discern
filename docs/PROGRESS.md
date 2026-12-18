@@ -361,3 +361,17 @@ This machine has Python 3.14 only and no `data/raw` or `data/processed` files. T
 167 passed, 2 failed (missing data/processed), 1 skipped
 All checks passed!
 ```
+
+## Pillar 1 gate (2026-12-18, Python 3.14)
+
+The CRyPTIC v3.4.0 files were downloaded from Zenodo record 15680920 and checked against the release page MD5 values: `GENOMES.parquet`, `DST_MEASUREMENTS.parquet` and `MUTATIONS.parquet` all match. The `tb-bdq-cat` manifest hash matches `models/lr_model/metadata.json`.
+
+Experiments 1 to 8 ran under D020 to D024. The engine for held-out site coverage missed its pre-registered line and is descriptive only. No candidate feature setting cleared the D013 gate (none exceeds the S1 AUC line), so the golden model stays the default. D025 records the outcome.
+
+The veto-policy audit was not re-run: `data/processed/rv0678_cds.fasta` and the per-fold catalogue caches are not on this machine.
+
+```text
+14/14 acceptance tests passed.
+332 passed
+All checks passed!
+```

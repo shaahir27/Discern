@@ -1,0 +1,7 @@
+a,b,n_a,n_b,location_a,location_b,shift_log2,ci_low,ci_high,source,role,modifier,note
+solo_c11a,wildtype_lineage2.2.1,57,188,-7.04326745404475,-4.5668261010325555,-2.476441353012195,-2.6875893868311227,-2.2664201920028773,CRyPTIC,primary,True,
+solo_c11a,wildtype_lineage2,57,3615,-7.04326745404475,-5.5137224897804575,-1.5295449642642929,-1.6704903940355678,-1.3940686516496816,CRyPTIC,secondary,True,
+lof_with_c11a,lof_without_c11a,13,200,,,,,,CRyPTIC,loss_of_function,,fewer than 20 isolates with an MIC in a group
+solo_c11a,wildtype_lineage2.2.1,16,51,,,,,,NICD,primary,,fewer than 20 isolates with an MIC in a group
+solo_c11a,wildtype_lineage2,16,86,,,,,,NICD,secondary,,fewer than 20 isolates with an MIC in a group
+lof_with_c11a,lof_without_c11a,9,316,,,,,,NICD,loss_of_function,,fewer than 20 isolates with an MIC in a group

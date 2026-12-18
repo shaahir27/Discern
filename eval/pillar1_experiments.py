@@ -271,10 +271,9 @@ def exp4_exp12(table: pd.DataFrame, cfg: dict) -> tuple[Path, Path]:
     class_table = passenger_candidates(cls_counts, totals)
     evidence = pd.read_csv("models/lr_model/evidence_store.csv")
     variant_counts = pd.concat([
-        evidence.rename(columns={"CRyPTIC_n": "n_carriers", "CRyPTIC_r": "n_resistant"}).assign(source="CRyPTIC")
-        [["variant", "source", "n_carriers", "n_resistant"]],
-        evidence.rename(columns={"NICD_n": "n_carriers", "NICD_r": "n_resistant"}).assign(source="NICD")
-        [["variant", "source", "n_carriers", "n_resistant"]]])
+        evidence[["variant", f"{s}_n", f"{s}_r"]].rename(columns={f"{s}_n": "n_carriers", f"{s}_r": "n_resistant"})
+        .assign(source=s)[["variant", "source", "n_carriers", "n_resistant"]]
+        for s in ("CRyPTIC", "NICD")], ignore_index=True)
     variant_table = passenger_candidates(variant_counts[variant_counts.n_carriers > 0], totals)
     flagged = variant_table[variant_table.lowers_resistance_candidate]
     gain = cov("oracle_prevalence", PRIMARY_TAU) - primary

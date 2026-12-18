@@ -1,0 +1,16 @@
+class,split,held_out,train_n,train_resistant,train_upper95,demoted,heldout_n,heldout_patients,heldout_resistant,heldout_resistant_patients
+pepQ_missense,site,1,180,1,0.02608230332886085,True,3,3,0,0
+pepQ_missense,site,2,176,1,0.02666878642963602,True,7,7,0,0
+pepQ_missense,site,3,166,1,0.02825725152664459,True,17,17,0,0
+pepQ_missense,site,4,172,1,0.027282249955415977,True,11,11,0,0
+pepQ_missense,site,5,121,1,0.03860415476665625,True,62,61,0,0
+pepQ_missense,site,6,168,1,0.027924599432367112,True,15,15,0,0
+pepQ_missense,site,8,162,1,0.0289469108723009,True,21,17,0,0
+pepQ_missense,site,10,169,0,0.01757004113876349,True,14,14,1,1
+pepQ_missense,site,14,151,1,0.031029531193283187,True,32,32,0,0
+pepQ_missense,site,20,182,1,0.02579862928926274,True,1,1,0,0
+pepQ_missense,source,CRyPTIC,7,1,0.5207029735913071,False,176,171,0,0
+pepQ_missense,source,NICD,176,0,0.016877163787066447,True,7,7,1,1
+atpE_other,site,6,1,0,0.95,False,1,1,0,0
+atpE_other,site,10,1,0,0.95,False,1,1,0,0
+atpE_other,source,CRyPTIC,0,0,1.0,False,2,2,0,0

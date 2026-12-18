@@ -475,3 +475,15 @@ All candidates change one setting of the golden F2 model (logistic regression, C
 **Reported for each candidate.** S1 AUC, average precision, log-loss of the calibrated probabilities, AUC within each source, and sensitivity at specificity of at least 98% within each source after removing borderline isolates. Isolates without an MIC stay in. The selection criterion for experiment 7 is the lowest pooled S1 log-loss.
 
 **Promotion.** A candidate is promotable only if S1 AUC exceeds 0.91354 and KM AUC is at least 0.868183 (D013). The KM cohort needs the full CRyPTIC v3.4.0 mutation table. While that table is incomplete, the KM half cannot be evaluated, the gate is recorded as not met, and no candidate is promoted. The S1 result is still reported. The golden model stays the default whatever S1 shows.
+
+## D025 — Pillar 1 outcome and integration (2026-12-18, after experiments 1 to 8 ran)
+
+**KM half of the D013 gate.** The complete CRyPTIC v3.4.0 `MUTATIONS.parquet` arrived after D024 was locked, so the rule in D022 item 6 (gate recorded as not met when the KM cohort cannot be built) no longer applied. Experiments 7 and 8 were re-run with the KM cohort scored for every candidate, using the promotion rule exactly as D024 states it. The control reproduces the pinned KM AUC of 0.868183 to six places (0.8681827), and the control still reproduces E04 on S1, or the run stops.
+
+**Result.** No candidate exceeds the S1 AUC of 0.91354, so none is promotable whatever its KM result. Six candidates (F02, F05, AG1, AG2, H10, H25) reach the KM line. F02, F05 and AG2 differ from the control by less than 0.0002 and are ties. H10 and H25 raise KM AUC by about 0.017 and lower S1 log-loss, but the KM cohort has 35 resistant isolates and S1 AUC falls slightly. This is recorded as a lead for a larger external cohort. It is not a basis for changing the model.
+
+**Experiment 4.** The class by site predictive engine missed its pre-registered coverage line, so it is demoted to descriptive display. It never acts on a call, a score, a warning or the queue order.
+
+**Integration.** The held-out findings that survived (the lineage 1 wild-type MIC shift, the c-11a modifier, the pepQ missense class with 1 resistant of 178 held-out patients, and the passenger candidates) are stored in `models/transport/parameters.json` with the hash of each source report. `Pillar1Context` reads that file and adds descriptive notes to evidence cards. The switch is `enhanced.pillar1_context` in `config.yaml`. It defaults to off and `config.yaml` is not edited, because D011 pinned its hash. Tests show that turning it on changes only the evidence cards.
+
+**Still blocked.** The veto-policy audit needs `data/processed/rv0678_cds.fasta` and the per-fold catalogue caches, which are not on this machine. The audit was not re-run, and the committed result stands unverified here.

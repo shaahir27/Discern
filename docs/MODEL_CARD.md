@@ -40,6 +40,20 @@ The available external cohort does not establish sensitivity in India. Results c
 
 The conformal S-zone missed its target. Its best achievable bound was 1.5516% at delta 0.05. Certificate bounds failed to transfer across labs in the archived experiments.
 
+## Pillar 1 findings
+
+Genotype-invisible resistance. 26 CRyPTIC and 29 NICD resistant isolates with no retained core variant carry an MIC. 35% and 48% sit one dilution above the cutoff. The registered label-noise explanation is not supported, so allele-fraction and structural-variant work take priority.
+
+Lineage baseline. Wild-type lineage 1 isolates have an MIC baseline 0.83 dilutions lower than lineage 4 (95% interval -1.01 to -0.67). A lineage term is kept for lineage 1 and dropped for lineage 3.
+
+Held-out site coverage. Class-level resistant counts fell inside the 90% predictive interval in 45% of 11 cells, against the registered 80% line, so class predictions by site are descriptive context only. Adding the held-out site's own prevalence as an offset gave 91%. That prevalence is not available at deployment, so it bounds the benefit and is not an estimate of it.
+
+Held-out demotions. pepQ missense findings were resistant in 1 of 178 held-out patients (upper 95% bound 2.6%). atpE non-missense findings are inconclusive: too few isolates carry them alone.
+
+c-11a. Isolates whose only core variant is c-11a have an MIC 2.48 dilutions lower than lineage-matched wild-type (95% interval -2.69 to -2.27). Its likelihood ratio is 0.53 within sources and 4.43 when sources are pooled.
+
+Candidate features. On S1 the best log-loss came from AG1 in the floor and aggregation sweep and H10 in the epistasis, Hill and class-split sweep. The class split changed AUC by +0.0020. 0 candidates met the S1 half of the promotion gate and 6 met the KM half, which has only 35 resistant isolates, so small differences there carry little information. 0 met both, so the golden features stay the default.
+
 ## Uncertainty intervals
 
 S1 catalogue sensitivity 0.7924 (95% interval 0.7596–0.8243).

@@ -201,6 +201,13 @@
         <p class="fine">The reported change has no reviewed functional annotation.</p>
         {% endif %}
 
+        {% if item.pillar1_context %}
+        <div class="fine">
+          {% for note in item.pillar1_context.notes %}<p>{{ note.text }}</p>{% endfor %}
+          <p>This note describes held-out evidence. It does not change the call or the queue order.</p>
+        </div>
+        {% endif %}
+
         {% if item.by_source %}
           <!-- 3-Tile Structured Cohort Breakdown -->
           <div class="cohort-summary-grid">

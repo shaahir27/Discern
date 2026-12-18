@@ -21,6 +21,7 @@ from .indel_canon import RV0678_CDS, IndelIndex, apply_garc
 from .mechanism import annotate_unlisted_truncation, apply_veto, live_veto_targets
 from .model import score
 from .panels import PANELS, audit_sample_panel
+from .pillar1_context import Pillar1Context
 from .prevalence import adjust, archived_predictive_values
 
 GENES = {"Rv0678", "atpE", "pepQ", "mmpL5", "mmpS5"}
@@ -71,6 +72,9 @@ class Predictor:
         config = {}
         if config_path.is_file():
             config = yaml.safe_load(config_path.read_text(encoding="utf-8")) or {}
+        # Descriptive Pillar 1 context on evidence cards. Off unless the config opts in; it never touches a call.
+        self.pillar1 = (Pillar1Context.load(models_dir.parent / "transport/parameters.json")
+                        if config.get("enhanced", {}).get("pillar1_context", False) else None)
         self.veto_high_conf: set[str] | None = None
         self.catalogue_policy = "golden"
         stats_file = results_dir / "approaches/verify_v3_fixes/statistics/results.json"
@@ -301,6 +305,10 @@ class Predictor:
             card["pos"] = mutation_position(mut.split("@", 1)[-1])
             if status:
                 card["annotation_status"] = status
+            if self.pillar1 is not None:
+                context = self.pillar1.for_row(mdf.loc[mdf.MUT.eq(mut)].iloc[0])
+                if context:
+                    card["pillar1_context"] = context
             evidence.append(card)
         ppv, npv = archived_predictive_values(self.cat_metrics, prevalence)
         return {

@@ -1,0 +1,43 @@
+{
+  "model": "pillar1_posterior",
+  "test": "e25_invisible_mic",
+  "timestamp": "2026-12-18T13:58:24.751287+00:00",
+  "git_commit": "4942a4f",
+  "data_manifest_sha256": "40a4ac904529c836e1f37fda4a03ea6a310dcbed0680f7d865c61b6a8a26bb86",
+  "versions": {
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "catomatic": "0.2.3",
+    "piezo": "0.9.2",
+    "pyarrow": "26.0.1"
+  },
+  "observed": {
+    "CRyPTIC_invisible_resistant_with_mic": 26,
+    "CRyPTIC_invisible_borderline_share": 0.34615384615384615,
+    "NICD_invisible_resistant_with_mic": 29,
+    "NICD_invisible_borderline_share": 0.4827586206896552,
+    "noise_explanation_supported": false
+  },
+  "expected": {},
+  "tolerance": {},
+  "diff": {},
+  "within_tol": {},
+  "pass_all": null,
+  "method": "D020 experiment 1. Resistant isolates with no retained core variant (0.10 floor) are compared by MIC band with resistant isolates that carry a variant and with wild-type susceptible isolates, per source.",
+  "interpretation": "Noise explanation not supported under the registered condition. Failed: CRyPTIC: 26 isolates with an MIC, borderline share 0.35; NICD: 29 isolates with an MIC, borderline share 0.48",
+  "caveats": "NICD reports an MIC for 612 of 1,164 isolates, so its invisible group may be too small to decide. Resistant here means MIC above the assay cutoff, so every invisible isolate is at least one dilution above it.",
+  "reproduce": "python eval/pillar1_experiments.py e25",
+  "supports": "Verify v3 section 12 experiment 1",
+  "csv_files": [
+    "band_counts.csv",
+    "readings.csv"
+  ],
+  "extra": {
+    "failed_conditions": [
+      "CRyPTIC: 26 isolates with an MIC, borderline share 0.35",
+      "NICD: 29 isolates with an MIC, borderline share 0.48"
+    ]
+  }
+}

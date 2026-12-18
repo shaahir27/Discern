@@ -1,0 +1,7 @@
+source,group,n_with_mic,clear_s,borderline,clear_r,borderline_share
+CRyPTIC,invisible_resistant,26,0,9,17,0.34615384615384615
+CRyPTIC,visible_resistant,57,0,44,13,0.7719298245614035
+CRyPTIC,wildtype_susceptible,10043,9467,576,0,0.05735338046400478
+NICD,invisible_resistant,29,0,14,15,0.4827586206896552
+NICD,visible_resistant,443,0,128,315,0.28893905191873587
+NICD,wildtype_susceptible,121,44,77,0,0.6363636363636364

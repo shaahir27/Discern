@@ -1,6 +1,6 @@
 # Discern — Results Index
 
-**14/54 tests pass** ✅ · _generated 2026-12-18T13:13:09.973604+00:00_
+**14/62 tests pass** ✅ · _generated 2026-12-18T14:12:03.771053+00:00_
 
 Navigate: trained models live in `models/`, other approaches in `approaches/`. Pick one → its summary page → individual test reports.
 
@@ -43,6 +43,7 @@ Navigate: trained models live in `models/`, other approaches in `approaches/`. P
 | Hybrid (exploratory) | 1 | 1/1 | [SUMMARY.md](approaches/hybrid/SUMMARY.md) |
 | MIC label-noise audit | 1 | 0/1 | [SUMMARY.md](approaches/mic_audit/SUMMARY.md) |
 | Sequencing panel coverage | 1 | 0/1 | [SUMMARY.md](approaches/panel_audit/SUMMARY.md) |
+| Pillar 1 — assay-anchored posterior experiments | 8 | 0/8 | [SUMMARY.md](approaches/pillar1_posterior/SUMMARY.md) |
 | Predictive values (PPV/NPV) | 1 | 1/1 | [SUMMARY.md](approaches/predictive_values/SUMMARY.md) |
 | Prevalence correction | 1 | 1/1 | [SUMMARY.md](approaches/prevalence_correction/SUMMARY.md) |
 | Variant priority list | 1 | 1/1 | [SUMMARY.md](approaches/priority_list/SUMMARY.md) |

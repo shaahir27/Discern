@@ -810,6 +810,134 @@ Descriptive · [Source JSON](../results/approaches/panel_audit/e24_distinct_isol
 
 [panel_summary.csv](../results/approaches/panel_audit/e24_distinct_isolate_coverage/panel_summary.csv)
 
+## pillar1_posterior/e25_invisible_mic
+
+Descriptive · [Source JSON](../results/approaches/pillar1_posterior/e25_invisible_mic/results.json)
+
+| Metric | Observed | Expected | Tolerance |
+|---|---|---|---|
+| `CRyPTIC_invisible_resistant_with_mic` | 26 | — | — |
+| `CRyPTIC_invisible_borderline_share` | 0.34615384615384615 | — | — |
+| `NICD_invisible_resistant_with_mic` | 29 | — | — |
+| `NICD_invisible_borderline_share` | 0.4827586206896552 | — | — |
+| `noise_explanation_supported` | False | — | — |
+
+[band_counts.csv](../results/approaches/pillar1_posterior/e25_invisible_mic/band_counts.csv) · [readings.csv](../results/approaches/pillar1_posterior/e25_invisible_mic/readings.csv)
+
+## pillar1_posterior/e26_lineage_baseline
+
+Descriptive · [Source JSON](../results/approaches/pillar1_posterior/e26_lineage_baseline/results.json)
+
+| Metric | Observed | Expected | Tolerance |
+|---|---|---|---|
+| `n_lineage1` | 517 | — | — |
+| `n_lineage2` | 3615 | — | — |
+| `n_lineage3` | 682 | — | — |
+| `n_lineage4` | 4834 | — | — |
+| `include_term_lineage1` | True | — | — |
+| `include_term_lineage3` | False | — | — |
+
+[lineage_shifts.csv](../results/approaches/pillar1_posterior/e26_lineage_baseline/lineage_shifts.csv)
+
+## pillar1_posterior/e27_class_site_coverage
+
+Descriptive · [Source JSON](../results/approaches/pillar1_posterior/e27_class_site_coverage/results.json)
+
+| Metric | Observed | Expected | Tolerance |
+|---|---|---|---|
+| `qualifying_cells` | 11 | — | — |
+| `coverage_primary_tau` | 0.45454545454545453 | — | — |
+| `verdict` | demote_to_descriptive | — | — |
+| `coverage_pooled_tau_0.5` | 0.36363636363636365 | — | — |
+| `coverage_pooled_tau_0.85` | 0.45454545454545453 | — | — |
+| `coverage_pooled_tau_1.2` | 0.45454545454545453 | — | — |
+
+[coverage_summary.csv](../results/approaches/pillar1_posterior/e27_class_site_coverage/coverage_summary.csv) · [cells.csv](../results/approaches/pillar1_posterior/e27_class_site_coverage/cells.csv)
+
+## pillar1_posterior/e28_demotion_holdout
+
+Descriptive · [Source JSON](../results/approaches/pillar1_posterior/e28_demotion_holdout/results.json)
+
+| Metric | Observed | Expected | Tolerance |
+|---|---|---|---|
+| `pepQ_missense_heldout_patients` | 178 | — | — |
+| `pepQ_missense_heldout_resistant_patients` | 1 | — | — |
+| `pepQ_missense_upper95` | 0.026372284802073202 | — | — |
+| `pepQ_missense_verdict` | pass | — | — |
+| `pepQ_missense_heldout_CRyPTIC_resistant` | 0/176 | — | — |
+| `pepQ_missense_heldout_NICD_resistant` | 1/7 | — | — |
+| `atpE_other_heldout_patients` | 0 | — | — |
+| `atpE_other_heldout_resistant_patients` | 0 | — | — |
+| `atpE_other_verdict` | inconclusive | — | — |
+| `atpE_other_heldout_CRyPTIC_resistant` | 0/2 | — | — |
+
+[holdout_cells.csv](../results/approaches/pillar1_posterior/e28_demotion_holdout/holdout_cells.csv)
+
+## pillar1_posterior/e29_c11a_modifier
+
+Descriptive · [Source JSON](../results/approaches/pillar1_posterior/e29_c11a_modifier/results.json)
+
+| Metric | Observed | Expected | Tolerance |
+|---|---|---|---|
+| `primary_shift_log2` | -2.476441353012195 | — | — |
+| `primary_ci_low` | -2.6875893868311227 | — | — |
+| `primary_ci_high` | -2.2664201920028773 | — | — |
+| `primary_n_solo` | 57 | — | — |
+| `primary_n_comparator` | 188 | — | — |
+| `c11a_is_modifier` | True | — | — |
+
+[shifts.csv](../results/approaches/pillar1_posterior/e29_c11a_modifier/shifts.csv)
+
+## pillar1_posterior/e30_stratified_vs_pooled
+
+Descriptive · [Source JSON](../results/approaches/pillar1_posterior/e30_stratified_vs_pooled/results.json)
+
+| Metric | Observed | Expected | Tolerance |
+|---|---|---|---|
+| `coverage_pooled` | 0.45454545454545453 | — | — |
+| `coverage_oracle_prevalence` | 0.9090909090909091 | — | — |
+| `oracle_gain` | 0.45454545454545453 | — | — |
+| `improves` | True | — | — |
+| `classes_with_pooled_vs_stratified_gap` | 2 | — | — |
+| `variants_flagged_lowers_resistance` | 1 | — | — |
+| `variants_with_source_conflict` | 1 | — | — |
+
+[class_ratios.csv](../results/approaches/pillar1_posterior/e30_stratified_vs_pooled/class_ratios.csv) · [variant_ratios.csv](../results/approaches/pillar1_posterior/e30_stratified_vs_pooled/variant_ratios.csv) · [coverage_by_model.csv](../results/approaches/pillar1_posterior/e30_stratified_vs_pooled/coverage_by_model.csv)
+
+## pillar1_posterior/e31_floor_aggregation_sweep
+
+Descriptive · [Source JSON](../results/approaches/pillar1_posterior/e31_floor_aggregation_sweep/results.json)
+
+| Metric | Observed | Expected | Tolerance |
+|---|---|---|---|
+| `control_auc` | 0.9085389366535497 | — | — |
+| `control_logloss` | 0.13046446012603566 | — | — |
+| `best_candidate_by_logloss` | AG1 | — | — |
+| `best_logloss` | 0.12546926312284404 | — | — |
+| `best_logloss_gain_over_control` | 0.00499519700319162 | — | — |
+| `control_km_auc` | 0.8681826759765995 | — | — |
+| `km_gate_evaluated` | True | — | — |
+| `any_candidate_promotable` | False | — | — |
+
+[candidates.csv](../results/approaches/pillar1_posterior/e31_floor_aggregation_sweep/candidates.csv)
+
+## pillar1_posterior/e32_epistasis_hill_split
+
+Descriptive · [Source JSON](../results/approaches/pillar1_posterior/e32_epistasis_hill_split/results.json)
+
+| Metric | Observed | Expected | Tolerance |
+|---|---|---|---|
+| `control_auc` | 0.9085389366535497 | — | — |
+| `control_logloss` | 0.13046446012603566 | — | — |
+| `best_candidate_by_logloss` | H10 | — | — |
+| `best_logloss` | 0.12367523467067684 | — | — |
+| `best_logloss_gain_over_control` | 0.006789225455358816 | — | — |
+| `control_km_auc` | 0.8681826759765995 | — | — |
+| `km_gate_evaluated` | True | — | — |
+| `any_candidate_promotable` | False | — | — |
+
+[candidates.csv](../results/approaches/pillar1_posterior/e32_epistasis_hill_split/candidates.csv)
+
 ## predictive_values/e13_ppv_npv
 
 Passed · [Source JSON](../results/approaches/predictive_values/e13_ppv_npv/results.json)

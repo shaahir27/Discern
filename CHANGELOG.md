@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added Pillar 1 on `feat/pillar-1-posterior`: a Student-t and logit random-effects core, MIC-anchored transport arithmetic, five decision labels, passenger screening, 13 pre-registered experiments (E25 to E32) and an opt-in descriptive context note on evidence cards. No candidate cleared the D013 gate, so the golden model, catalogue and every call are unchanged.
+- Added `make pillar1`, `models/transport/parameters.json` and D020 to D025.
 - Closed Verify v3 gaps: reference-derived annotations for unlisted `Rv0678` truncations, canonical names on the evidence endpoint, a below-scoring-floor panel status, and mixed-lineage retention.
 - Reported the shipped-threshold band (157 isolates, 24 resistant) on the model card and documented the final Verify v3 decisions in D019.
 - Corrected stale panel coverage figures and registry counts in the codebase guide.

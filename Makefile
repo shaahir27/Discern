@@ -1,7 +1,7 @@
 PYTHON ?= python
 PYTEST_ARGS ?= -q
 
-.PHONY: verify test docs app
+.PHONY: verify test docs app pillar1
 
 verify:
 	"$(PYTHON)" eval/verify.py
@@ -15,3 +15,8 @@ docs:
 
 app:
 	"$(PYTHON)" -m uvicorn discern.api.app:app --app-dir src --host 127.0.0.1 --port 8000 --no-access-log
+
+pillar1:
+	"$(PYTHON)" eval/pillar1_experiments.py all
+	"$(PYTHON)" eval/pillar1_candidates.py all
+	"$(PYTHON)" eval/generate_docs.py

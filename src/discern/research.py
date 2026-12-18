@@ -30,6 +30,14 @@ REPORTS = {
     "intervals": "research_archive/g8_evaluation_context",
     "live_policy": "verify_v3_fixes/veto_policy",
     "threshold_band": "verify_v3_fixes/statistics",
+    "p1_invisible": "pillar1_posterior/e25_invisible_mic",
+    "p1_lineage": "pillar1_posterior/e26_lineage_baseline",
+    "p1_coverage": "pillar1_posterior/e27_class_site_coverage",
+    "p1_demotion": "pillar1_posterior/e28_demotion_holdout",
+    "p1_c11a": "pillar1_posterior/e29_c11a_modifier",
+    "p1_ratios": "pillar1_posterior/e30_stratified_vs_pooled",
+    "p1_sweep": "pillar1_posterior/e31_floor_aggregation_sweep",
+    "p1_candidates": "pillar1_posterior/e32_epistasis_hill_split",
 }
 MAX_CSV_BYTES = 16_384
 PRIVATE_HEADERS = {"uniqueid", "sample_id", "subjid", "accession", "run_accession"}
@@ -136,6 +144,10 @@ class Reports:
 
     def observed(self, name: str) -> dict:
         return self.get(REPORTS[name])["observed"]
+
+    def frame(self, name: str, table: str) -> pd.DataFrame:
+        """A registered report's CSV table by report name and table file."""
+        return pd.read_csv(self.paths[REPORTS[name]].with_name(table))
 
     def tables(self, key: str, report: dict) -> list[str]:
         names = []
