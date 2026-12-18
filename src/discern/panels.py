@@ -77,8 +77,14 @@ def _parse_indel_pos(suffix: str) -> int | None:
     return None
 
 
-def audit_sample_panel(variants: list[dict], assay_key: str = "wgs") -> dict:
-    """Audit a sample's variant list against a specific sequencing assay/panel."""
+def audit_sample_panel(variants: list[dict], assay_key: str = "wgs", scoring_floor: float | None = None) -> dict:
+    """Audit a sample's variant list against a specific sequencing assay/panel.
+
+    The panel's own detection limit decides what the assay can report. ``scoring_floor`` is the separate fraction
+    below which the catalogue and model ignore a reported variant. A gene whose only reported findings fall below
+    it gets the status ``mutated_below_scoring_floor``, is listed in ``below_scoring_floor``, and raises a warning,
+    so a reported variant is never mistaken for one that was scored.
+    """
     panel = PANELS.get(assay_key, PANELS["wgs"])
     warnings: list[str] = []
 
@@ -88,6 +94,8 @@ def audit_sample_panel(variants: list[dict], assay_key: str = "wgs") -> dict:
     # Determine per-gene mutation presence
     gene_mutated: dict[str, bool] = {g: False for g in ALL_BDQ_GENES}
     below_limit: set[str] = set()
+    reported_unscored: set[str] = set()
+    scored: set[str] = set()
     has_homopolymer_risk = False
     has_below_lod = False
 
@@ -101,6 +109,8 @@ def audit_sample_panel(variants: list[dict], assay_key: str = "wgs") -> dict:
         if gene in panel.covered_genes and not (flags["IS_SYN"] or flags["IS_NULL"]):
             if frs >= panel.vaf_floor:
                 gene_mutated[gene] = True
+                if scoring_floor is not None:
+                    (reported_unscored if frs < scoring_floor else scored).add(gene)
             else:
                 below_limit.add(gene)
 
@@ -113,10 +123,13 @@ def audit_sample_panel(variants: list[dict], assay_key: str = "wgs") -> dict:
                 has_homopolymer_risk = True
 
     # Gene status
+    unscored_only = reported_unscored - scored
     gene_status: dict[str, str] = {}
     for g in ALL_BDQ_GENES:
         if g not in panel.covered_genes:
             gene_status[g] = "not_interrogated"
+        elif g in unscored_only:
+            gene_status[g] = "mutated_below_scoring_floor"
         elif gene_mutated[g]:
             gene_status[g] = "mutated"
         elif g in below_limit:
@@ -140,13 +153,18 @@ def audit_sample_panel(variants: list[dict], assay_key: str = "wgs") -> dict:
     if has_below_lod:
         warnings.append("BELOW_PANEL_LOD")
 
+    if unscored_only:
+        warnings.append("PANEL_FINDING_BELOW_SCORING_FLOOR")
+
     return {
         "assay_key": panel.key,
         "assay_label": panel.label,
         "platform": panel.platform,
         "vaf_floor": panel.vaf_floor,
+        "scoring_floor": scoring_floor,
         "covered_genes": sorted(panel.covered_genes),
         "unsequenced_genes": sorted(set(ALL_BDQ_GENES) - panel.covered_genes),
+        "below_scoring_floor": sorted(unscored_only),
         "gene_status": gene_status,
         "epistatic_veto_status": epistatic_veto_status,
         "warnings": warnings,

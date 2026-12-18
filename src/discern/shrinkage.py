@@ -3,6 +3,10 @@
 Rare variants are shrunk toward their mechanism-class mean (DBD/mid/late/full_del/other),
 estimated by method of moments. A standard estimator choice (not an invention) — ablate, don't
 headline. Produces raw vs shrunk proportions + Wilson CIs for evidence cards.
+
+Known limit (Verify v3 N2): the pseudo-count kappa is not capped, so a class with little between-variant
+spread can collapse every member to the class mean. Keep `enhanced.shrinkage` off in `config.yaml` for
+display and ranking until the cap is added.
 """
 from __future__ import annotations
 

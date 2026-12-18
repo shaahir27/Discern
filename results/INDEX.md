@@ -1,6 +1,6 @@
 # Discern — Results Index
 
-**14/54 tests pass** ✅ · _generated 2026-12-18T12:31:49.492160+00:00_
+**14/54 tests pass** ✅ · _generated 2026-12-18T13:13:09.973604+00:00_
 
 Navigate: trained models live in `models/`, other approaches in `approaches/`. Pick one → its summary page → individual test reports.
 

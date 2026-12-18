@@ -195,7 +195,9 @@
           </span>
         </div>
 
-        {% if item.annotation_status %}
+        {% if item.annotation_status == "reference_derived" %}
+        <p class="fine">This change is not in the archive. Its functional annotation comes from the Rv0678 reference sequence. It describes the change and does not grade it.</p>
+        {% elif item.annotation_status %}
         <p class="fine">The reported change has no reviewed functional annotation.</p>
         {% endif %}
 
@@ -438,6 +440,10 @@
         <div class="alert alert-secondary">
           <strong>Low Evidence</strong>: Variant has fewer than 10 recorded carriers in the evidence store.
         </div>
+      {% elif w == "PANEL_FINDING_BELOW_SCORING_FLOOR" %}
+        <div class="alert alert-secondary">
+          <strong>Reported below the scoring threshold</strong>: The assay reported a variant at a read fraction below the fraction Discern scores, so the call does not use it.
+        </div>
       {% elif w == "NO_VARIANT_INVISIBLE_RESISTANCE_POSSIBLE" %}
         <div class="alert alert-secondary">
           <strong>No core variants reported</strong>. Phenotypic resistance can occur in profiles like this (~16% invisible resistance).
@@ -482,6 +488,8 @@
       {% set st = record.panel_audit.gene_status.get(g, "wild_type") %}
       {% if st == "mutated" %}
         <span class="pill-gene pill-mutated" title="{{ g }}: Retained variant detected"><strong>{{ g }}</strong><span>Variant reported</span></span>
+      {% elif st == "mutated_below_scoring_floor" %}
+        <span class="pill-gene pill-wt" title="{{ g }}: Reported by the assay below the fraction used for scoring"><strong>{{ g }}</strong><span>Reported, not scored</span></span>
       {% elif st == "wild_type" %}
         <span class="pill-gene pill-wt" title="{{ g }}: No retained variant reported"><strong>{{ g }}</strong><span>No variant reported</span></span>
       {% elif st == "below_detection_limit" %}

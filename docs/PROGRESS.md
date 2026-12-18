@@ -349,3 +349,15 @@ Offline container smoke passed: only loopback, app pages, replay, live JSON, CSV
 ```
 
 [Audits](../results/approaches/verify_v3_fixes/SUMMARY.md) · [Panel report](../results/approaches/panel_audit/e24_distinct_isolate_coverage/REPORT.md) · [Implementation plan](VERIFY_V3_BUG_FIX_PLAN.md)
+
+### Verify v3 audit pass (Python 3.14, no raw data on this machine)
+
+A second pass compared the repository with the specification's defect register. It added reference-derived annotations for unlisted `Rv0678` truncations (B4), canonical names on the evidence endpoint (B1), a below-scoring-floor panel status (B10), mixed-lineage retention (B6), and the shipped-threshold band on the model card (N3). D019 records the final decisions and the deferred items.
+
+This machine has Python 3.14 only and no `data/raw` or `data/processed` files. Two archive tests that read `samples.parquet` fail here and one indel-canonicalisation test is skipped. They need the gitignored cohort tables. The raw-data audits were not re-run. The container smoke check was not repeated.
+
+```text
+14/14 acceptance tests passed.
+167 passed, 2 failed (missing data/processed), 1 skipped
+All checks passed!
+```

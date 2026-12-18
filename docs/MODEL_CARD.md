@@ -34,6 +34,8 @@ The performance archive presents the uncertainty intervals that accompany the sa
 
 In S1, 15.8% of resistant isolates lacked a retained core-gene variant. An archived susceptible call can therefore coexist with a resistant laboratory phenotype.
 
+In the shipped model the binary threshold (0.0230) is below the low-risk threshold (0.0549). 157 pooled out-of-fold isolates fall between them and 24 were resistant, a negative predictive value of 0.847 in that band. Isolates at or below the low-risk threshold have a negative predictive value of 0.9849 overall, so a low probability does not make a sample safe to clear.
+
 The available external cohort does not establish sensitivity in India. Results can vary by laboratory, lineage mix, and local prevalence.
 
 The conformal S-zone missed its target. Its best achievable bound was 1.5516% at delta 0.05. Certificate bounds failed to transfer across labs in the archived experiments.

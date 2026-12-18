@@ -85,6 +85,11 @@ def statistics(output: Path) -> Path:
     thresholds = pd.DataFrame(e04["extra"]["thresholds_per_fold"])
     bins, low = (oof.fold.map(thresholds[name]).to_numpy() for name in ("t_bin", "lo"))
     band = inversion_band(oof.p, oof.y, bins, low)
+    # The specification counts the band with the single production thresholds on the pooled scores. That answers
+    # a different question from each fold's own thresholds, so both views are reported side by side.
+    production = json.loads(Path("models/lr_model/metadata.json").read_text(encoding="utf-8"))["thresholds"]
+    pooled = inversion_band(oof.p, oof.y, production["t_bin"], production["lo"])
+    at_or_below_lo = oof.y[oof.p <= production["lo"]]
     estimates = []
     for site, data in oof.groupby("SITEID", sort=True):
         if len(data) < 100:
@@ -111,13 +116,20 @@ def statistics(output: Path) -> Path:
     return write(
         "statistics", {
             "band_n": band["n"], "band_resistant": band["n_resistant"], "band_npv": band["npv"],
+            "production_t_bin": float(production["t_bin"]), "production_lo": float(production["lo"]),
+            "production_band_n": pooled["n"], "production_band_resistant": pooled["n_resistant"],
+            "production_band_npv": pooled["npv"],
+            "production_npv_at_or_below_lo": float(1 - at_or_below_lo.mean()),
             "raw_mae": float(mae[False]), "anchored_mae": float(mae[True]),
             "raw_rmse": float(rmse[False]), "anchored_rmse": float(rmse[True]),
         }, output, tables={"site_prevalence": table}, extra={"promote_beta_anchor": promotes},
-        method="Audit fold-specific threshold inversion. Compare both prevalence methods at the same "
-               "sites using saved patient-grouped OOF scores and a common reference prior.",
+        method="Audit threshold inversion twice: with each fold's own thresholds (band_*) and with the single "
+               "production thresholds on the pooled out-of-fold scores (production_*). Compare both prevalence "
+               "methods at the same sites using saved patient-grouped OOF scores and a common reference prior.",
         caveats="Patients were held out within S1. Whole sites were not withheld during S1 training. "
-                "Bootstrap intervals measure sampling variability under label-shift assumptions.",
+                "Bootstrap intervals measure sampling variability under label-shift assumptions. The pooled "
+                "production view applies thresholds fitted on all rows to scores from five fold models, so it "
+                "describes the shipped thresholds and is not a held-out estimate.",
     )
 
 
@@ -296,12 +308,13 @@ def main() -> None:
     args = parser.parse_args()
     config = yaml.safe_load(Path("config.yaml").read_text(encoding="utf-8"))
     processed = Path(config["paths"]["processed"])
-    samples = pd.read_parquet(processed / "samples.parquet")
     floor = config["features"]["frs_min"]
+    if args.audit == "statistics":  # reads only saved out-of-fold scores and thresholds, so no raw data is needed
+        print(statistics(args.results_dir))
+        return
+    samples = pd.read_parquet(processed / "samples.parquet")
     if args.audit == "intake":
         result = intake_audit(samples, Path(config["paths"]["raw"]), floor, args.results_dir)
-    elif args.audit == "statistics":
-        result = statistics(args.results_dir)
     elif args.audit == "queue":
         result = queue_audit(pd.read_parquet(processed / "mutations.parquet"), floor,
                              config["seeds"]["bootstrap"], args.results_dir)

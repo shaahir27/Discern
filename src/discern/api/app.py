@@ -208,10 +208,15 @@ def evidence(request: Request, gene: str, mutation: str) -> dict:
         raise HTTPException(422, f"Gene must be one of {sorted(GENES)}")
     if not valid_mutation(mut_suffix):
         raise HTTPException(422, "Mutation must be standard variant notation.")
-    card = archive(request).evidence.card(f"{gene}@{mut_suffix}")
+    # Equivalent spellings of one coding indel share a canonical name with the live prediction.
+    canonical, _ambiguous = get_predictor(request).canonical_mutation(gene, mut_suffix)
+    card = archive(request).evidence.card(f"{gene}@{canonical}")
     if card is None:
         raise HTTPException(404, f"Evidence card for {gene}@{mut_suffix} not found in the archive.")
-    return {**card, "banner": BANNER}
+    body = {**card, "banner": BANNER}
+    if canonical != mut_suffix:
+        body["requested"] = f"{gene}@{mut_suffix}"
+    return body
 
 
 @app.post("/predict")
@@ -533,7 +538,9 @@ def result(
     except KeyError:
         return render(request, "error", status=404, title="Recorded isolate unavailable", active="home",
                       detail="Choose an isolate from the replay collection.")
-    record["panel_audit"] = audit_sample_panel(data.profile(sample_id), assay)
+    record["panel_audit"] = audit_sample_panel(
+        data.profile(sample_id), assay, scoring_floor=get_predictor(request).art["frs_min"],
+    )
     call_rates = data.reports.observed("catalogue")
     ppv, npv = archived_predictive_values(call_rates, prevalence)
     return render(request, "result", active="home", title="Bedaquiline result", record=attach_domain_tracks(record),

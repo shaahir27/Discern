@@ -136,6 +136,50 @@ def classify_truncating(cds: str, row) -> dict | None:
     return None
 
 
+_LIVE_STOP = re.compile(r"^([A-Z])(\d+)!$")
+_LIVE_INDEL = re.compile(r"^(\d+)_(ins|del)_(?:([acgt]+)|(\d+))$")
+
+
+def annotate_unlisted_truncation(cds: str, suffix: str) -> dict | None:
+    """Reference-derived annotation for an Rv0678 stop or coding indel that the archive does not list (B4).
+
+    Builds the row that ``classify_truncating`` expects from the variant name alone and checks every stated
+    coordinate and base against the reference first. Returns ``None`` when the name cannot be resolved against
+    the reference: unknown notation, a promoter or out-of-range coordinate, a residue or deleted base that
+    disagrees with the reference, or an insertion whose bases are unknown. The result describes the change; it
+    never grades it, so callers must not turn it into a resistant call.
+    """
+    stop = _LIVE_STOP.fullmatch(suffix)
+    if stop:
+        pos = int(stop[2])
+        residues = translate(cds, start_to_m=True).rstrip("*")
+        if not 1 <= pos <= len(residues) or residues[pos - 1] != stop[1]:
+            return None
+        return classify_truncating(cds, {"suffix": suffix, "is_stop": True, "is_indel": False,
+                                         "AMINO_ACID_NUMBER": pos})
+    indel = _LIVE_INDEL.fullmatch(suffix)
+    if not indel:
+        return None
+    pos, kind, bases, count = int(indel[1]), indel[2], indel[3], indel[4]
+    if pos < 1 or pos > len(cds):
+        return None
+    if kind == "ins":
+        if bases is None:  # a length alone does not say which codons change
+            return None
+        length, nt = len(bases), bases
+    else:
+        length = len(bases) if bases else int(count)
+        if length < 1 or pos - 1 + length > len(cds):
+            return None
+        if bases and cds[pos - 1:pos - 1 + length].lower() != bases:
+            return None
+        length, nt = -length, bases or np.nan
+    return classify_truncating(cds, {
+        "suffix": suffix, "is_stop": False, "is_indel": True, "GENE_POSITION": float(pos),
+        "INDEL_LENGTH": float(length), "INDEL_NUCLEOTIDES": nt,
+    })
+
+
 def variant_effects(m: pd.DataFrame, cds: str) -> pd.DataFrame:
     """Per distinct Rv0678 truncating variant: mechanism class + carrier/resistant counts."""
     rv = m[(m.GENE == "Rv0678") & (m.is_stop | m.is_indel) & (~m.IS_SYN) & (~m.IS_NULL)]

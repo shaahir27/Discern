@@ -29,6 +29,7 @@ REPORTS = {
     "ship": "ship_decision/e19_ladder_summary",
     "intervals": "research_archive/g8_evaluation_context",
     "live_policy": "verify_v3_fixes/veto_policy",
+    "threshold_band": "verify_v3_fixes/statistics",
 }
 MAX_CSV_BYTES = 16_384
 PRIVATE_HEADERS = {"uniqueid", "sample_id", "subjid", "accession", "run_accession"}

@@ -161,6 +161,14 @@ def _manifest_hash(results_root: Path) -> str | None:
             return json.loads(mf.read_text(encoding="utf-8")).get("manifest_sha256")
         except (OSError, ValueError, AttributeError):
             return None
+    # Raw data is not part of a checkout. An audit that only reads saved artifacts still names the dataset
+    # behind them: the production model records the manifest it was trained from.
+    production = results_root.parent / "models/lr_model/metadata.json"
+    if production.exists():
+        try:
+            return json.loads(production.read_text(encoding="utf-8")).get("data_manifest_sha256")
+        except (OSError, ValueError, AttributeError):
+            return None
     return None
 
 

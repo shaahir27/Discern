@@ -262,6 +262,8 @@ Production SHA-256 values at E19
 | `config.yaml` | `4bf1717f2c90757725be2f2cbb5263efab8df63ec110e1105483affcc30cbfd2` |
 | `models/lr_mechanism/lof_effects.csv` | `d8b4ea377199b28f2960d21be3577ed036b4793064cab4e0f1f90c9603629ac4` |
 
+_Amended by D019: the live predictor now takes the high-confidence flag from the audited live policy (`verify_v3_fixes/veto_policy`), not from this file. The pinned file keeps its E19 hash and is not edited._
+
 ## D012 — E21 tuning grids and evaluation protocol (locked before fitting)
 
 Compare five classifiers on the golden F2 features and saved S1 folds. In each outer
@@ -364,3 +366,15 @@ For B7, reconcile raw rows to cohort exclusion, synonymous, null, below scoring 
 Compute the B11 panel comparison from distinct resistant isolate gene sets under the unchanged E24 scoring floor. Report a corrected descriptive record separately from the old report. For N3, use fold-specific thresholds and report the out-of-fold band risk without changing either threshold. For N4, assess raw and anchored values from the same held-out site predictions, with sites of at least 100 cohort isolates as specified in the PDF comparison. Require both MAE and RMSE to be no worse before promoting the anchored estimator. Flag boundary collapse under either method and preserve manual precedence.
 
 For N6, use the same archived U universe, compare strategies at equal numbers of unique tests, and measure incremental proxy resolution above the zero-test state. Estimate priors only from firm-case evidence. Preserve the legacy E15 report. The revised result is retrospective and does not drive the live queue.
+
+## D019 — Verify v3 final implementation decisions
+
+1. **B3 modifier indels.** An `mmpL5` indel is never an eligible modifier. The package holds no `mmpL5` coding sequence and no read phasing, so net reading-frame and 30 bp combination rules cannot be evaluated. An uncertain modifier is insufficient, so the call stays as the frozen catalogue gave it. Eligible modifiers are an `mmpL5` stop (codon 1 to 964) or a full deletion, with modifier FRS above 0.90 and at least driver FRS minus 0.20. The downgrade is R to U only. `mmpS5` raises an investigational warning and never downgrades. Only an `atpE` missense variant scored at FRS 0.1 or above bypasses the downgrade (N1).
+2. **B4 unlisted truncations.** An `Rv0678` stop or indel that the archive does not list gets a reference-derived annotation when the stated residue or deleted bases match the `Rv0678` reference. It is marked `reference_derived`. Names that cannot be resolved are marked unverified. The annotation informs the evidence card and the late-truncation note. It never grades a variant and never extends the audited downgrade set, because the deployed rule must stay paired with the metrics that audited it.
+3. **B8 homopolymer flag.** The case-insensitive reference is applied through the audited policy set (105 high-confidence variants). The pinned `lof_effects.csv` has 119 because of 14 homopolymer single-base insertions, and it stays byte-identical. Live cards override its flag from the audited set.
+4. **B9 assay precedence.** The form assay applies when it is not the default `wgs`. Otherwise the vendor-inferred assay applies. A per-row `assay` column in a Discern CSV overrides both. An unknown or conflicting value raises a typed error. An explicit `wgs` cannot override vendor inference.
+5. **B10 scoring floor.** An assay can report a variant below the model scoring floor. The panel audit marks that gene `mutated_below_scoring_floor` and adds `PANEL_FINDING_BELOW_SCORING_FLOOR`. The call is unchanged. Only the Deeplex floor (0.03) can trigger it.
+6. **B14 asymmetry.** A live catalogue exception returns U with `CATALOGUE_EVALUATION_FAILED`. The offline baseline functions keep exception to S because they reproduce the published WHO v2 evaluation. The two paths answer different questions.
+7. **N3 reporting.** Report two views and change neither threshold. Fold-specific bands describe each fold. The shipped thresholds give a pooled band with `t_bin` 0.0230 below `lo` 0.0549, 157 isolates and 24 resistant. The model card states both figures from `verify_v3_fixes/statistics`.
+8. **N4 estimator.** The Beta(1.5, 28.5)-anchored estimator is promoted because its MAE and RMSE are both no worse than the raw estimator. A boundary-collapse flag is reported for either method. A manual prevalence still takes precedence.
+9. **Deferred.** N2 (shrinkage kappa is uncapped, and shrinkage stays disabled in `config.yaml`), N5, N7, N8, N9 and N10 belong to the later research phases in the plan. B11 against the gitignored cohort table cannot be verified without the raw data.

@@ -954,6 +954,12 @@ Descriptive · [Source JSON](../results/approaches/verify_v3_fixes/statistics/re
 | `band_n` | 114 | — | — |
 | `band_resistant` | 13 | — | — |
 | `band_npv` | 0.8859649122807017 | — | — |
+| `production_t_bin` | 0.023 | — | — |
+| `production_lo` | 0.0549 | — | — |
+| `production_band_n` | 157 | — | — |
+| `production_band_resistant` | 24 | — | — |
+| `production_band_npv` | 0.8471337579617835 | — | — |
+| `production_npv_at_or_below_lo` | 0.9848513184963531 | — | — |
 | `raw_mae` | 0.00675429523088902 | — | — |
 | `anchored_mae` | 0.006105797941164434 | — | — |
 | `raw_rmse` | 0.013360496489432841 | — | — |

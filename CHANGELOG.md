@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Closed Verify v3 gaps: reference-derived annotations for unlisted `Rv0678` truncations, canonical names on the evidence endpoint, a below-scoring-floor panel status, and mixed-lineage retention.
+- Reported the shipped-threshold band (157 isolates, 24 resistant) on the model card and documented the final Verify v3 decisions in D019.
+- Corrected stale panel coverage figures and registry counts in the codebase guide.
 - Added Verify v3 bug-fix audits and preserved the golden catalogue, model, and replay artifacts.
 - Fixed variant notation intake and signed evidence coordinates. Retained vendor lineage metadata and validated the sequencing panel on JSON requests.
 - Separated panel detection limits from the scoring floor and regenerated panel coverage from distinct cohort isolates.

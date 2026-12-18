@@ -18,7 +18,7 @@ from .evidence import EvidenceStore
 from .features import design, sample_tables
 from .grammar import classify, mutation_position
 from .indel_canon import RV0678_CDS, IndelIndex, apply_garc
-from .mechanism import apply_veto, live_veto_targets
+from .mechanism import annotate_unlisted_truncation, apply_veto, live_veto_targets
 from .model import score
 from .panels import PANELS, audit_sample_panel
 from .prevalence import adjust, archived_predictive_values
@@ -98,6 +98,11 @@ class Predictor:
                     self.veto_high_conf = set(policy["high_conf"])
                     self.cat_metrics = policy["s1_metrics"]
                     self.cat_sens, self.cat_spec = self.cat_metrics["sens_firm"], self.cat_metrics["spec_firm"]
+                    # The pinned annotation file predates the B8 repeat-quality correction. Show the corrected
+                    # flag, so a card never contradicts the audited rule the predictor applies.
+                    for mutation, effect in self.lof_effects.items():
+                        if mutation.startswith("Rv0678@"):
+                            effect["high_conf"] = mutation in self.veto_high_conf
                 else:
                     self.veto_high_conf = set()
             else:
@@ -105,20 +110,29 @@ class Predictor:
         replay = pd.read_parquet(results_dir / "oof_predictions.parquet")
         self.u_p = replay.loc[replay.cat_call == "U", "p"].values
 
+    def canonical_mutation(self, gene: str, mutation: str) -> tuple[str, bool]:
+        """Return the archive's name for an equivalent Rv0678 coding indel, and whether the spelling is ambiguous.
+
+        One identity serves the catalogue, the features, the evidence lookup, and the reason codes. A name the
+        archive already holds is kept. A name whose sequence matches curated names that disagree on the grade
+        keeps the submitted spelling and is reported as ambiguous.
+        """
+        suffix = mutation.split("@")[-1]
+        if gene != "Rv0678" or self.ev.has(f"{gene}@{suffix}"):
+            return suffix, False
+        sequence = apply_garc(RV0678_CDS, suffix)
+        if sequence in self.ambiguous_indels:
+            return suffix, True
+        return self.indels.by_seq.get(sequence, suffix), False
+
     def _mutation_rows(self, variants, sample_id):
         rows = {}
         submitted = {}
         for v in variants:
             gene, mut = v["gene"], v["mutation"]
             original = mut.split("@")[-1]
-            suf = original
             frs = float(v.get("frs", 1.0))
-            ambiguous = False
-            if gene == "Rv0678" and not self.ev.has(f"{gene}@{original}"):
-                sequence = apply_garc(RV0678_CDS, original)
-                ambiguous = sequence in self.ambiguous_indels
-                if not ambiguous:
-                    suf = self.indels.by_seq.get(sequence, suf)
+            suf, ambiguous = self.canonical_mutation(gene, original)
             key = f"{gene}@{suf}"
             submitted.setdefault(key, set()).add(original)
             if key in rows and rows[key]["FRSf"] >= frs:
@@ -133,6 +147,24 @@ class Predictor:
         for key, row in rows.items():
             row["submitted"] = sorted(submitted[key] - {row["suffix"]})
         return pd.DataFrame(rows.values())
+
+    def _truncation_annotation(self, row) -> tuple[dict | None, str | None]:
+        """Return (annotation, status) for a row. Annotations describe a change; they never grade it.
+
+        An archived annotation wins. An Rv0678 stop or indel the archive lacks is classified from the reference
+        sequence when its notation resolves (B4). The catalogue still supplies the only grade, and the veto keeps
+        using the audited annotation set, so a derived annotation can neither add a resistant call nor extend the
+        audited downgrade rule.
+        """
+        listed = self.lof_effects.get(row.MUT)
+        if listed is not None:
+            return listed, None
+        if row.GENE != "Rv0678" or not (row.is_stop or row.is_indel):
+            return None, None
+        derived = annotate_unlisted_truncation(RV0678_CDS, row.suffix)
+        if derived is None:
+            return None, "unverified_truncation" if row.is_stop else "unverified_indel"
+        return {"MUT": row.MUT, **derived, "annotation_source": "reference_derived"}, "reference_derived"
 
     def _call_variant(self, mut: str, frs: float) -> str:
         if frs < self.art["frs_min"]:
@@ -219,7 +251,7 @@ class Predictor:
         has_late_trunc = False
         for _, r in mdf.iterrows():
             if r.GENE == "Rv0678" and not r.IS_SYN and not r.IS_NULL and r.FRSf >= self.art["frs_min"]:
-                lof_info = self.lof_effects.get(r.MUT)
+                lof_info, _ = self._truncation_annotation(r)
                 if lof_info and (lof_info.get("first_stop_aa", 0) > 160 or lof_info.get("late_preserved")):
                     has_late_trunc = True
                     break
@@ -252,7 +284,7 @@ class Predictor:
         if mdf.ambiguous.any():
             warnings.append("AMBIGUOUS_VARIANT_REPRESENTATION")
 
-        panel_audit = audit_sample_panel(variants, assay)
+        panel_audit = audit_sample_panel(variants, assay, scoring_floor=self.art["frs_min"])
         for pw in panel_audit.get("warnings", []):
             if pw not in warnings:
                 warnings.append(pw)
@@ -265,11 +297,10 @@ class Predictor:
                         "ci95_low": None, "ci95_high": None, "by_source": {}, "note": "Novel variant - not in evidence store."}
             else:
                 card = dict(card)
-            card["lof_annotation"] = self.lof_effects.get(mut)
+            card["lof_annotation"], status = self._truncation_annotation(mdf.loc[mdf.MUT.eq(mut)].iloc[0])
             card["pos"] = mutation_position(mut.split("@", 1)[-1])
-            row = mdf.loc[mdf.MUT.eq(mut)].iloc[0]
-            if card["lof_annotation"] is None and row.GENE == "Rv0678" and (row.is_stop or row.is_indel):
-                card["annotation_status"] = "unverified_truncation" if row.is_stop else "unverified_indel"
+            if status:
+                card["annotation_status"] = status
             evidence.append(card)
         ppv, npv = archived_predictive_values(self.cat_metrics, prevalence)
         return {

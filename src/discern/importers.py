@@ -154,7 +154,9 @@ def detect_and_parse_upload(payload: bytes, filename: str = "") -> dict:
         metadata = {}
         for key, name in (("main_lin", "lineage"), ("sublin", "sublineage")):
             value = data.get(key)
-            if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9._+, /-]{1,80}", value.strip()):
+            # TB-Profiler joins the lineages of a mixed sample with ";" (for example lineage1.2.1;lineage2.2.1).
+            # Keep that string as reported. A value outside this alphabet is left out, never rewritten.
+            if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9._+,; /-]{1,80}", value.strip()):
                 metadata[name] = value.strip()
         return {
             "format": "tb_profiler_json", "inferred_assay": "wgs", "rows": rows, "sample_ids": [sid],

@@ -29,6 +29,17 @@ def model_card(reports: Reports) -> list[tuple[str, list[str]]]:
             "Unverified modifier indels are ineligible for a catalogue downgrade. "
             "Review laboratory evidence when sequence or phase information is missing."
         )
+    threshold_band = []
+    if REPORTS["threshold_band"] in reports.paths:
+        band = reports.observed("threshold_band")
+        threshold_band.append(
+            f"In the shipped model the binary threshold ({band['production_t_bin']:.4f}) is below the low-risk "
+            f"threshold ({band['production_lo']:.4f}). {band['production_band_n']} pooled out-of-fold isolates fall "
+            f"between them and {band['production_band_resistant']} were resistant, a negative predictive value of "
+            f"{band['production_band_npv']:.3f} in that band. Isolates at or below the low-risk threshold have a "
+            f"negative predictive value of {band['production_npv_at_or_below_lo']:.4f} overall, so a low probability "
+            "does not make a sample safe to clear."
+        )
     return [
         ("Intended use", [
             ("Discern presents archived research on bedaquiline resistance in tuberculosis. "
@@ -65,6 +76,7 @@ def model_card(reports: Reports) -> list[tuple[str, list[str]]]:
         ("Limits and interpretation", [
             (f"In S1, {invisible:.1%} of resistant isolates lacked a retained core-gene variant. "
              "An archived susceptible call can therefore coexist with a resistant laboratory phenotype."),
+            *threshold_band,
             ("The available external cohort does not establish sensitivity in India. Results can vary by "
             "laboratory, lineage mix, and local prevalence."),
             (f"The conformal S-zone missed its target. Its best achievable bound was "
