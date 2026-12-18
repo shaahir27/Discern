@@ -64,6 +64,7 @@ APPROACHES = {
     "ship_decision": ("Production ship decision", "analysis"),
     "panel_audit": ("Sequencing panel coverage", "analysis"),
     "verify_v3_fixes": ("Verify v3 bug-fix audits", "analysis"),
+    "pillar1_posterior": ("Pillar 1 — assay-anchored posterior experiments", "analysis"),
 }
 
 # Legacy folder names -> canonical approach.
@@ -95,6 +96,12 @@ TEST_TITLES = {
     "e11_imbalance_learning_curve": "E11 · Imbalance + learning curve",
     "e12_variant_priority": "E12 · Variant priority list",
     "e13_ppv_npv": "E13 · PPV/NPV at prevalence",
+    "e25_invisible_mic": "E25 · MIC of genotype-invisible resistant isolates",
+    "e26_lineage_baseline": "E26 · Wild-type MIC baseline by lineage",
+    "e27_class_site_coverage": "E27 · Leave-one-site-out class interval coverage",
+    "e28_demotion_holdout": "E28 · Held-out test of the pepQ and atpE demotions",
+    "e29_c11a_modifier": "E29 · c-11a MIC shift against wild-type",
+    "e30_stratified_vs_pooled": "E30 · Source-stratified against pooled class ratios",
 }
 _ACRONYMS = {"cv": "CV", "loso": "LOSO", "ppv": "PPV", "npv": "NPV", "frs": "FRS", "who": "WHO",
              "mic": "MIC", "voi": "VOI", "s1": "S1", "s2": "S2", "s3": "S3", "s4": "S4",

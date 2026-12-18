@@ -453,3 +453,7 @@ The analysis table reproduced three figures quoted in the specification before t
 4. **Experiment 1 verdict.** The verdict is "supported" only under the literal condition in D021. Otherwise it is "not supported" and the result names the failed condition.
 5. **Experiment 6 assays.** The pass or kill decision uses the CRyPTIC plate. NICD is reported separately and only if at least 20 isolates carry an MIC.
 6. **Experiments 7 and 8.** If the KM cohort cannot be built, only the S1 half of the D013 gate is computed, the gate is recorded as not met, and no candidate is promoted.
+
+## D023 — Correction to the experiment 5 bound (locked 2026-12-18T13:58:12Z, before experiment 5 ran)
+
+D022 item 3 gave a patient-clustered bootstrap for the upper 95% bound in experiment 5. That bootstrap is degenerate when no carrier is resistant: every resample returns 0, so the bound is 0 and the test would pass on three carriers. Experiment 5 instead collapses carriers to patients and takes the Clopper-Pearson upper 95% bound, with the same 5% limit. The result is inconclusive when fewer than 72 held-out patients carry a demoted class, because that is the smallest number that can show a 5% bound with no resistant carrier. D022 items 1, 2, 4, 5 and 6 are unchanged, and the bootstrap still applies to experiments 3 and 6.
