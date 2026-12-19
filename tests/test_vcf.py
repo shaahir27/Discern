@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import gzip
+import re
 import time
 from collections import Counter
 from urllib.parse import urlencode
@@ -164,6 +165,51 @@ def test_pump_promoter_changes_are_not_reported():
     g = G["Rv0678"]
     out = parse_vcf(vcf([f"NC_000962.3\t{g.lo - 11}\t.\tC\tA\t60\tPASS\t.\tGT\t1"]))
     assert [(r["gene"], r["mutation"]) for r in out["rows"]] == [("Rv0678", "c-11a")]
+
+
+def test_single_sample_unnameable_vcf_variant_reaches_result_page():
+    from fastapi.testclient import TestClient
+
+    g = G["Rv0678"]
+    ref = g.cds[0]
+    alt = next(base for base in "ACGT" if base != ref)
+    payload = vcf([
+        f"NC_000962.3\t{g.lo}\t.\t{ref}\t{alt}\t60\tPASS\t.\tGT\t1",
+    ])
+    with TestClient(app) as client:
+        response = client.post("/review", data={"csv": payload, "filename": "review.vcf", "assay": "wgs"})
+
+    assert response.status_code == 200
+    assert "Send for lab test" in response.text
+    assert "VCF variant needs manual review" in response.text
+    assert "VCF variants requiring review" in response.text
+    assert "start codon change" in response.text
+
+
+def test_multisample_vcf_review_state_is_scoped_to_affected_sample():
+    from fastapi.testclient import TestClient
+
+    g = G["Rv0678"]
+    ref = g.cds[0]
+    alt = next(base for base in "ACGT" if base != ref)
+    payload = vcf([
+        f"NC_000962.3\t{g.lo}\t.\t{ref}\t{alt}\t60\tPASS\t.\tGT\t1\t0",
+    ], ("S_REVIEW", "S_CLEAR"))
+    with TestClient(app) as client:
+        queue = client.post("/queue", data={"csv": payload, "filename": "multi.vcf", "assay": "wgs"})
+        review_link = re.search(r'href="(/result\?sample_id=S_REVIEW&amp;batch=[^"]+)"', queue.text)
+        clear_link = re.search(r'href="(/result\?sample_id=S_CLEAR&amp;batch=[^"]+)"', queue.text)
+        assert review_link and clear_link
+        review = client.get(review_link[1].replace("&amp;", "&"))
+        clear = client.get(clear_link[1].replace("&amp;", "&"))
+
+    assert queue.status_code == 200
+    assert review.status_code == 200
+    assert clear.status_code == 200
+    assert "VCF variants requiring review" in review.text
+    assert "Send for lab test" in review.text
+    assert "VCF variants requiring review" not in clear.text
+    assert "Susceptible" in clear.text
 
 
 def test_100_sample_vcf_end_to_end_under_a_minute():

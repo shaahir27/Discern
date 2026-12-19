@@ -16,10 +16,12 @@
 
   <section class="result-brief" aria-label="Sample outcome">
     <div class="verdict">
-      <p class="readout-label">Catalogue call</p>
+      <p class="readout-label">{{ "Final triage call" if record.vcf_review_required else "Catalogue call" }}</p>
       <h2 class="call-display call-{{ record.call }}">{{ record.call_label }}</h2>
       {% if record.call == "U" %}
-        {% if not record.is_live %}
+        {% if record.vcf_review_required %}
+          <p class="referral-reason">The VCF contains one or more target-gene changes that could not be named safely. The profile is incomplete until they are reviewed.</p>
+        {% elif not record.is_live %}
           <p class="referral-reason">The archive records the referral outcome. The reason was not saved.</p>
         {% elif catalogue_failed %}
           <p class="referral-reason">The catalogue could not evaluate the reported profile.</p>
@@ -112,7 +114,7 @@
     </div>
   {% endif %}
 
-  {% set critical_warning_codes = ['HETERORESISTANCE_SUBCLONAL', 'MODEL_DISAGREES', 'NOVEL_VARIANT', 'EPISTATIC_PUMP_INACTIVATION'] %}
+  {% set critical_warning_codes = ['HETERORESISTANCE_SUBCLONAL', 'MODEL_DISAGREES', 'NOVEL_VARIANT', 'EPISTATIC_PUMP_INACTIVATION', 'VCF_VARIANT_NEEDS_REVIEW'] %}
   {% set high_priority_alerts = record.warnings|select('in', critical_warning_codes)|list if record.warnings else [] %}
   {% set standard_warnings = record.warnings|reject('in', critical_warning_codes)|list if record.warnings else [] %}
 
@@ -131,6 +133,8 @@
               Novel Variant Detected
             {% elif w == "EPISTATIC_PUMP_INACTIVATION" %}
               Epistatic Pump Inactivation Rule Applied
+            {% elif w == "VCF_VARIANT_NEEDS_REVIEW" %}
+              VCF variant needs manual review
             {% else %}
               {{ w|replace('_', ' ')|title }}
             {% endif %}
@@ -145,10 +149,35 @@
             One or more variants have not been previously observed in the public training cohort. Triage cannot predict outcome with high statistical confidence.
           {% elif w == "EPISTATIC_PUMP_INACTIVATION" %}
             Loss-of-function mutation in efflux pump components (mmpL5/mmpS5) physically cancels resistance, downgrading call to laboratory culture referral.
+          {% elif w == "VCF_VARIANT_NEEDS_REVIEW" %}
+            One or more variants in a target gene could not be named safely from this VCF. They were not scored. The sample is referred for laboratory review; do not interpret this result as a complete profile.
           {% endif %}
         </p>
       </div>
     {% endfor %}
+  </section>
+  {% endif %}
+
+  {% if record.vcf_needs_review %}
+  <section class="panel quality-issues-details" aria-labelledby="vcf-review-heading">
+    <h2 id="vcf-review-heading">VCF variants requiring review</h2>
+    <p>These target-gene variants could not be safely converted to a supported mutation name. They were not scored, so this sample is referred for laboratory review.</p>
+    <div class="table-scroll">
+      <table class="quality-issues-table">
+        <thead><tr><th scope="col">Gene</th><th scope="col">Position</th><th scope="col">Change</th><th scope="col">Read fraction</th><th scope="col">Reason</th></tr></thead>
+        <tbody>
+          {% for item in record.vcf_needs_review %}
+          <tr>
+            <td>{{ item.gene }}</td>
+            <td>{{ item.position }}</td>
+            <td><code>{{ item.ref[:20] }} &rarr; {{ item.alt[:20] }}</code></td>
+            <td>{{ "%.1f"|format(item.frs * 100) }}%</td>
+            <td>{{ item.reason }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
   </section>
   {% endif %}
 

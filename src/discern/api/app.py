@@ -390,7 +390,12 @@ def parse_upload(payload: bytes, assay: str, data: Archive, *, filename: str = "
     metadata = parsed.get("metadata", {})
     samples: dict[str, dict] = {}
     for sample_id in sample_ids:
-        samples[sample_id] = {"variants": [], "assay": inferred_assay, "metadata": metadata}
+        samples[sample_id] = {
+            "variants": [], "assay": inferred_assay, "metadata": metadata,
+            "vcf_needs_review": [],
+        }
+    for item in parsed.get("needs_review", []):
+        samples[item["sample_id"]]["vcf_needs_review"].append(item)
     for line, row in rows:
         sample_id = row["sample_id"]
         sample = samples.setdefault(sample_id, {"variants": [], "assay": inferred_assay})
@@ -431,10 +436,16 @@ def score_upload(samples: dict[str, dict], predictor: Predictor) -> tuple[dict, 
         model = pred["model"]
         variant_calls = pred["tier_a"]["variant_calls"]
         fractions = {variant["variant"]: variant["frs"] for variant in variant_calls}
+        vcf_needs_review = sample.get("vcf_needs_review", [])
+        call = "U" if vcf_needs_review else pred["call"]
+        call_label = "Send for lab test" if vcf_needs_review else pred["call_label"]
+        warnings = list(pred["warnings"])
+        if vcf_needs_review:
+            warnings.append("VCF_VARIANT_NEEDS_REVIEW")
         basic_record = {
             "sample_id": sid,
-            "call": pred["call"],
-            "call_label": pred["call_label"],
+            "call": call,
+            "call_label": call_label,
             "probability": model["probability_at_prevalence"],
             "fold": "Live",
             "source": "Uploaded profile",
@@ -452,6 +463,8 @@ def score_upload(samples: dict[str, dict], predictor: Predictor) -> tuple[dict, 
             "clinical_reflex": pred["clinical_reflex"],
             "panel_audit": pred["panel_audit"],
             "sample_metadata": pred["sample_metadata"],
+            "vcf_needs_review": vcf_needs_review,
+            "vcf_review_required": bool(vcf_needs_review),
             "mode": "Live model evaluation (Discern Tier A + Tier B)",
             "banner": BANNER,
             "score_context": {
@@ -459,7 +472,7 @@ def score_upload(samples: dict[str, dict], predictor: Predictor) -> tuple[dict, 
                 "uncertainty": None,
                 "uncertainty_status": "live",
             },
-            "warnings": pred["warnings"],
+            "warnings": warnings,
         }
         visits.append({
             **basic_record,
