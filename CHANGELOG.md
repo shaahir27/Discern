@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Removed the three dataset tiles from the result page. The pooled archive disclosure and variant tracks remain available.
+
 - Corrected the Rv0678 structure numbering (PDB residue numbers run two above the gene's) and re-ran E08, E22 and E23 (D027). E08 plus-structure AUC moved from 0.5932 to 0.5467 and the other E08 values did not change. E22 now writes a registered result and its enhanced arm is unchanged in kind (S1 AUC 0.90628 against 0.90854), so nothing is promoted. E23 is unaffected.
 - Added Pillar 1 on `feat/pillar-1-posterior`: a Student-t and logit random-effects core, MIC-anchored transport arithmetic, five decision labels, passenger screening, 13 pre-registered experiments (E25 to E32) and an opt-in descriptive context note on evidence cards. No candidate cleared the D013 gate, so the golden model, catalogue and every call are unchanged.
 - Added `make pillar1`, `models/transport/parameters.json` and D020 to D025.

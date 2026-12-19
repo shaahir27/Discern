@@ -69,6 +69,9 @@ DEMO_LIVE_ISOLATE,Rv0678,141_ins_c,1.0
         assert "Resistant" in response.text
         assert "Live model evaluation" in response.text
         assert "DEMO_LIVE_ISOLATE" in response.text
+        assert "Rv0678 Domain Track" in response.text
+        assert "Pooled archive summary" in response.text
+        assert 'class="cohort-summary-grid"' not in response.text
 
         # Verify separation: Upload quality vs resistance results
         assert "Kept separate from archived resistance results" in response.text
@@ -97,6 +100,7 @@ def test_archived_referral_displays_evidence_without_inventing_a_reason() -> Non
         assert 'class="facts cohort-evidence"' in html
         assert "Archived carrier counts" in html
         assert "Pooled archive summary" in html
+        assert 'class="cohort-summary-grid"' not in html
         assert 'class="source-breakdown"' not in html
         first_card = html.index('class="panel variant-card"')
         next_card = html.find('class="panel variant-card"', first_card + 1)
