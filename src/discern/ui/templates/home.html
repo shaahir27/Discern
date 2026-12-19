@@ -1,15 +1,20 @@
 {% extends "base.html" %}
+{% block page_class %} intake-page{% endblock %}
+{% block page_scripts %}<script type="module" src="{{ asset_url('workbench-motion.js') }}"></script>{% endblock %}
 {% block content %}
 <div class="sample-intake" data-tour-auto>
-<header class="page-heading">
-  <h1>{{ t('nav.home') }}</h1>
-  <p>{{ t('home.intro') }}</p>
-</header>
-  <section class="panel upload-panel" aria-label="{{ t('home.aria_file') }}">
+  <section class="panel upload-panel" aria-labelledby="intake-heading">
+    <header class="page-heading">
+      <h1 id="intake-heading">{{ t('nav.home') }}</h1>
+      <p>{{ t('home.intro') }}</p>
+    </header>
     <form method="post" action="/review" class="form-stack">
       {% if error %}<p class="error" id="upload-error" role="alert" tabindex="-1" data-upload-error>{{ t.x(error) }}</p>{% endif %}
       <div class="dropzone" data-dropzone>
-        <span class="file-icon" aria-hidden="true"></span>
+        <span class="upload-emblem" aria-hidden="true">
+          <span class="upload-sheet"></span>
+          <span class="upload-mark"></span>
+        </span>
         <div class="dropzone-content">
           <label for="csv-file" class="pick-file"><strong>{{ t('home.choose') }}</strong><span>{{ t('home.drop') }}</span></label>
           <input id="csv-file" type="file" accept=".csv,.tsv,.json,.vcf,.vcf.gz,.gz,text/csv,text/tab-separated-values,application/json" data-max-bytes="{{ max_csv_bytes }}" aria-describedby="upload-help file-status{% if error %} upload-error{% endif %}"{% if error %} aria-invalid="true"{% endif %}>
@@ -53,8 +58,8 @@
       </section>
 
       <noscript><p class="fine">{{ t('home.noscript') }}</p></noscript>
-      <!-- Quick Manual Variant Entry (F7) -->
-      <details class="manual-variant-entry panel" id="manual-entry-panel">
+      <div class="intake-methods">
+      <details class="manual-variant-entry" id="manual-entry-panel">
         <summary>{{ t('home.manual') }}</summary>
         <div class="manual-form-grid">
           <div>
@@ -92,6 +97,7 @@
         <p class="fine">{{ t('home.csv_cols') }} <code>sample_id,gene,mutation,frs</code>.</p>
         <textarea id="csv" name="csv" rows="5" spellcheck="false" placeholder="sample_id,gene,mutation,frs"></textarea>
       </details>
+      </div>
       <div class="intake-submit">
         <details class="intake-options">
           <summary>{{ t('home.assay') }} <span class="fine">{{ t('home.optional') }}</span></summary>
@@ -108,7 +114,7 @@
     </form>
   </section>
   <div class="intake-secondary">
-    <a href="/example.csv">{{ t('home.download_example') }}</a>
+    <a class="button secondary" href="/example.csv">{{ t('home.download_example') }}</a>
     <details class="archive-access">
       <summary>{{ t('home.study_case') }}</summary>
       <form action="/result" method="get" class="form-stack">

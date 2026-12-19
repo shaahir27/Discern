@@ -88,6 +88,14 @@ if (slider) {
   });
 }
 
+const workspaceMenu = document.querySelector(".workspace-menu");
+if (workspaceMenu) {
+  const compactMenu = window.matchMedia("(max-width: 710px)");
+  const syncWorkspaceMenu = () => { workspaceMenu.open = !compactMenu.matches; };
+  syncWorkspaceMenu();
+  compactMenu.addEventListener("change", syncWorkspaceMenu);
+}
+
 const studyNavigation = document.querySelector(".study-navigation");
 if (studyNavigation && !studyNavigation.querySelector("[aria-current]") &&
     matchMedia("(max-width: 950px)").matches) {
@@ -491,7 +499,7 @@ if (fileInput) {
   function setStatus(message, error = false) {
     status.textContent = message;
     status.dataset.state = error ? "error" : "ready";
-    if (zone) zone.dataset.state = error ? "error" : contents.value ? "ready" : "idle";
+    if (zone) zone.dataset.state = error ? "error" : message && contents.value ? "ready" : "idle";
     if (error) fileInput.setAttribute("aria-invalid", "true");
     else fileInput.removeAttribute("aria-invalid");
   }
@@ -550,6 +558,13 @@ if (fileInput) {
     contents.addEventListener("input", () => {
       ++selection;
       filename.value = "";
+      fileInput.value = "";
+      const serverError = form.querySelector("[data-upload-error]");
+      if (serverError) {
+        serverError.hidden = true;
+        fileInput.setAttribute("aria-describedby", "upload-help file-status");
+      }
+      setStatus("");
       if (submit) submit.disabled = false;
       inspectUpload(contents.value);
     });
@@ -630,7 +645,7 @@ function initLongitudinalTimeline() {
   const trajectories = timeline.trajectories;
 
   // Series colors distinguish variants independently of the catalogue call.
-  const colorPalette = ["#126580", "#957515", "#567d76", "#6a516d"];
+  const colorPalette = ["#0B5D51", "#9F6810", "#2E5B75", "#7C1D22"];
 
   const variantColors = {};
   variants.forEach((v, idx) => {
@@ -723,9 +738,9 @@ function initLongitudinalTimeline() {
 
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
     path.setAttribute("d", pathD);
-    path.setAttribute("fill", layer === "__WT__" ? "#afc3ca" : variantColors[layer]);
-    path.setAttribute("opacity", layer === "__WT__" ? "0.35" : "0.85");
-    path.setAttribute("stroke", "#ffffff");
+    path.setAttribute("fill", layer === "__WT__" ? "#A8B9B2" : variantColors[layer]);
+    path.setAttribute("opacity", layer === "__WT__" ? "0.35" : "0.88");
+    path.setAttribute("stroke", "#F1F4F2");
     path.setAttribute("stroke-width", "1");
     ribbonsGroup.appendChild(path);
   });
@@ -738,7 +753,7 @@ function initLongitudinalTimeline() {
     line.setAttribute("y1", topY);
     line.setAttribute("x2", x);
     line.setAttribute("y2", botY);
-    line.setAttribute("stroke", "#94a3b8");
+    line.setAttribute("stroke", "#9BB0A7");
     line.setAttribute("stroke-width", "1.5");
     line.setAttribute("stroke-dasharray", "2,2");
     markersGroup.appendChild(line);
@@ -747,14 +762,14 @@ function initLongitudinalTimeline() {
     circle.setAttribute("cx", x);
     circle.setAttribute("cy", botY);
     circle.setAttribute("r", "4");
-    circle.setAttribute("fill", "#0f172a");
+    circle.setAttribute("fill", "#121C19");
     markersGroup.appendChild(circle);
 
     const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
     text.setAttribute("x", x);
     text.setAttribute("y", botY + 18);
     text.setAttribute("font-size", "10");
-    text.setAttribute("fill", "#475569");
+    text.setAttribute("fill", "#3B4E48");
     text.setAttribute("text-anchor", "middle");
     text.setAttribute("font-weight", "600");
     text.textContent = v.date_display;
@@ -920,7 +935,7 @@ function initQueueTableSorting() {
   if (!tbody) return;
 
   headers.forEach(header => {
-    header.addEventListener("click", () => {
+    header.querySelector(".sort-button")?.addEventListener("click", () => {
       const colIdx = Array.from(header.parentNode.children).indexOf(header);
       const currentSort = header.getAttribute("aria-sort");
       const isAsc = currentSort !== "ascending";
@@ -954,7 +969,7 @@ function initQueueTableSorting() {
       });
 
       headers.forEach(h => {
-        h.setAttribute("aria-sort", "none");
+        h.removeAttribute("aria-sort");
         const ind = h.querySelector(".sort-indicator");
         if (ind) ind.textContent = "↕";
       });

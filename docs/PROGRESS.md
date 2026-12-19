@@ -561,3 +561,14 @@ Owner's rule: a signed-in user is offered only what the role deserves. Built as 
 ```
 
 Not done here: native-speaker review of the new labels, building the Docker image.
+
+### Saved HTML design applied to the workbench
+
+Applied the graphite, sage, cobalt, and amber design in the shared templates and styles. The intake uses local Motion Mini for upload feedback, and the queue sort controls work with the keyboard.
+
+```text
+14/14 acceptance tests passed.
+674 passed, 37 warnings in 248.50s (0:04:08)
+```
+
+Chromium passed 80 layout checks, covering English, Telugu, and Hindi from 320 to 1440 pixels. The interaction checks covered sign-in, the guide, keyboard navigation and sorting, file-error recovery, normal and reduced motion, and offline asset loading. Nine axe checks reported no violations. The final focused run passed 51 Python tests and eight JavaScript tests. Screen-reader and Docker checks were outside this pass.

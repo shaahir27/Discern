@@ -20,3 +20,4 @@ build_discern_demo.py
 data/lab/
 .env.*
 !.env.example
+Discern - Offline Bedaquiline Resistance Classifier.html

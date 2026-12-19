@@ -3,21 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#E7ECE9">
   <title>{{ title }} · Discern</title>
   <link rel="icon" href="{{ asset_url('discern.svg') }}" type="image/svg+xml">
+  <link rel="preload" href="/static/vendor/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ asset_url('app.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('workbench.css') }}">
+  {% block page_styles %}{% endblock %}
   <script src="{{ asset_url('i18n.js') }}" defer></script>
   <script src="{{ asset_url('alerts-core.js') }}" defer></script>
   <script src="{{ asset_url('app.js') }}" defer></script>
   <script src="{{ asset_url('assist.js') }}" defer></script>
+  {% block page_scripts %}{% endblock %}
 </head>
-<body data-lang="{{ lang }}" data-lang-name="{{ languages[lang].name }}" data-speech-lang="{{ speech_lang }}">
+<body class="{% block body_class %}{% endblock %}" data-lang="{{ lang }}" data-lang-name="{{ languages[lang].name }}" data-speech-lang="{{ speech_lang }}">
   <a class="skip-link" href="#content">{{ t('base.skip') }}</a>
   {% set signed_out = login_enabled and not user %}
-  <div class="shell{% if signed_out %} no-nav{% endif %}" data-ui>
+  <div class="shell{% if signed_out %} no-nav{% endif %}{% block shell_class %}{% endblock %}" data-ui>
     <header class="topbar">
       <div class="bar-inner">
-        <a class="brand" href="/" aria-label="{{ t('base.brand_label') }}"><span class="brand-mark" aria-hidden="true"></span>Discern</a>
+        <a class="brand" href="/" aria-label="{{ t('base.brand_label') }}"><img src="{{ asset_url('discern.svg') }}" width="28" height="28" alt=""><span>Discern</span></a>
         <span class="workspace-name">{{ t('base.workspace') }}</span>
         <span class="local-state">{{ t('base.offline') }}</span>
         <div class="bar-tools" role="group" aria-label="{{ t('base.tools') }}">
@@ -25,7 +30,7 @@
             {% for code, info in languages.items() %}<a href="/language/{{ code }}?next={{ lang_next|urlencode }}" lang="{{ code }}" hreflang="{{ code }}"{% if code == lang %} aria-current="true"{% endif %}>{{ info.name }}</a>{% endfor %}
           </div>
           {% if signed_out %}
-            {% if active != 'login' %}<a class="tool-button" href="/login">{{ t('nav.login') }}</a>{% endif %}
+            {% if active != 'login' %}<a class="tool-button tool-login" href="/login">{{ t('nav.login') }}</a>{% endif %}
           {% else %}
           <button type="button" class="tool-button" data-tour-open>{{ t('base.tour') }}</button>
           <button type="button" class="tool-button" data-sound-toggle aria-pressed="false" data-label-on="{{ t('base.sound_on') }}" data-label-off="{{ t('base.sound_off') }}">{{ t('base.sound_off') }}</button>
@@ -34,10 +39,13 @@
       </div>
     </header>
     {% if not signed_out %}{% include "navigation.html" %}{% endif %}
-    <main class="sheet" id="content">
-      <div class="notice-bar"><p class="research-notice">{{ t('banner') }}</p></div>
+    <main class="sheet" id="content" tabindex="-1">
+      <div class="notice-bar">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.7 3 17.3a2 2 0 0 0 1.7 3h14.6a2 2 0 0 0 1.7-3L13.7 4.7a2 2 0 0 0-3.4 0ZM12 9v4m0 3h.01"/></svg>
+        <p class="research-notice">{{ t('banner') }}</p>
+      </div>
       {% if english_body and lang != 'en' %}<p class="english-note" role="note">{{ t('base.english_body') }}</p>{% endif %}
-      <div class="page"{% if english_body %} lang="en"{% endif %}>{% block content %}{% endblock %}</div>
+      <div class="page{% block page_class %}{% endblock %}"{% if english_body %} lang="en"{% endif %}>{% block content %}{% endblock %}</div>
     </main>
   </div>
   {% if not signed_out %}{% include "tour.html" %}{% endif %}

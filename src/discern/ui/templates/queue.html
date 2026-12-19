@@ -66,16 +66,16 @@
         <thead>
           <tr>
             <th scope="col" class="num">{{ t('col.rank') }}</th>
-            <th scope="col" data-sortable="text" aria-sort="none">{{ t('col.sample_id') }} <span class="sort-indicator" aria-hidden="true">↕</span></th>
-            <th scope="col" data-sortable="text" aria-sort="none">{{ t('queue.catalogue_call') }} <span class="sort-indicator" aria-hidden="true">↕</span></th>
-            <th scope="col" class="num" data-sortable="number" aria-sort="none">{{ t('queue.model_score') }} <span class="sort-indicator" aria-hidden="true">↕</span></th>
+            <th scope="col" data-sortable="text"><button class="sort-button" type="button">{{ t('col.sample_id') }} <span class="sort-indicator" aria-hidden="true">↕</span></button></th>
+            <th scope="col" data-sortable="text"><button class="sort-button" type="button">{{ t('queue.catalogue_call') }} <span class="sort-indicator" aria-hidden="true">↕</span></button></th>
+            <th scope="col" class="num" data-sortable="number"><button class="sort-button" type="button">{{ t('queue.model_score') }} <span class="sort-indicator" aria-hidden="true">↕</span></button></th>
             <th scope="col">{{ t('queue.source') if batch_id else t('queue.lab_finding') }}</th>
           </tr>
         </thead>
         <tbody>
         {% for row in rows %}
           {% set score_pct = "%.1f"|format(row.probability * 100) %}
-          {% set bar_color = '#dc2626' if row.probability >= 0.80 else ('#16a34a' if row.probability <= 0.05 else '#d97706') %}
+          {% set bar_color = '#A32C33' if row.probability >= 0.80 else ('#166F50' if row.probability <= 0.05 else '#9F6810') %}
           <tr data-sample-id="{{ row.sample_id }}">
             <td class="num row-rank">{% if row.rank %}<span class="rank-pill">#{{ row.rank }}</span>{% else %}—{% endif %}</td>
             <th scope="row"><a class="id" href="/result?sample_id={{ row.sample_id|urlencode }}{% if batch_id %}&amp;batch={{ batch_id|urlencode }}{% elif replay_assay and replay_assay != 'wgs' %}&amp;assay={{ replay_assay|urlencode }}{% endif %}">{{ row.sample_id }}</a>
@@ -84,7 +84,7 @@
             <td class="num">
               <div class="score-cell">
                 <svg class="mini-bar" viewBox="0 0 100 6" width="52" height="6" aria-hidden="true">
-                  <rect x="0" y="0" width="100" height="6" rx="3" fill="#e2e8f0" />
+                  <rect x="0" y="0" width="100" height="6" rx="3" fill="#CFD8D3" />
                   <rect x="0" y="0" width="{{ score_pct }}" height="6" rx="3" fill="{{ bar_color }}" />
                 </svg>
                 <span class="score-cell-num">{{ score_pct }}%</span>

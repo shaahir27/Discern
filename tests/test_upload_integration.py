@@ -54,10 +54,18 @@ def test_panel_page_loads_saved_comparison() -> None:
 def test_page_links_to_versioned_local_assets() -> None:
     with TestClient(app) as client:
         result = client.get("/")
-        for asset in ("app.css", "app.js"):
+        for asset in ("app.css", "workbench.css", "app.js", "workbench-motion.js"):
             url = re.search(rf'(/static/{re.escape(asset)}\?v=\d+)"', result.text)
             assert url
             assert client.get(url[1]).status_code == 200
+
+
+def test_queue_sorting_controls_are_keyboard_focusable() -> None:
+    with TestClient(app) as client:
+        response = client.get("/queue")
+    assert response.status_code == 200
+    controls = re.findall(r'<th\b[^>]*data-sortable[^>]*>\s*<button\b[^>]*type="button"', response.text)
+    assert len(controls) == 3
 
 
 def test_live_batch_links_are_private_and_do_not_shadow_replay() -> None:

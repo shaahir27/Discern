@@ -1,41 +1,301 @@
 {% extends "base.html" %}
-{% from "macros.html" import call_badge %}
+{% from "macros.html" import call_badge, call_icon %}
+{% block body_class %}is-landing{% endblock %}
+{% block shell_class %} shell-landing{% endblock %}
+{% block page_class %} welcome-page{% endblock %}
+{% block page_styles %}
+  <link rel="stylesheet" href="{{ asset_url('vendor/lenis/lenis.css') }}">
+  <link rel="stylesheet" href="{{ asset_url('landing.css') }}">
+{% endblock %}
+{% block page_scripts %}
+  <script src="{{ asset_url('vendor/gsap/gsap.min.js') }}" defer></script>
+  <script src="{{ asset_url('vendor/gsap/CustomEase.min.js') }}" defer></script>
+  <script src="{{ asset_url('vendor/gsap/ScrollTrigger.min.js') }}" defer></script>
+  <script src="{{ asset_url('vendor/gsap/SplitText.min.js') }}" defer></script>
+  <script src="{{ asset_url('vendor/gsap/DrawSVGPlugin.min.js') }}" defer></script>
+  <script src="{{ asset_url('vendor/lenis/lenis.min.js') }}" defer></script>
+  <script src="{{ asset_url('landing-motion.js') }}" defer></script>
+{% endblock %}
 {% block content %}
-<div class="landing">
-  <header class="page-heading">
-    <h1>Discern</h1>
-    <p>{{ t('landing.lead') }}</p>
-  </header>
+<div class="dl-page" data-dl-root>
+  <div class="dl-progress" aria-hidden="true"><span class="dl-progress-fill" data-dl-progress></span></div>
 
-  <section class="panel" aria-labelledby="landing-what">
-    <h2 id="landing-what">{{ t('landing.what_title') }}</h2>
-    <p>{{ t('landing.what_body') }}</p>
+  <!-- Hero: asymmetric mineral linen editorial stage + live interactive optical triage plate -->
+  <section class="dl-hero" aria-labelledby="welcome-heading" data-chapter="light">
+    <div class="dl-wrap dl-hero-grid">
+      <div class="dl-hero-copy">
+        <h1 id="welcome-heading" class="dl-display" data-dl-split>Discern</h1>
+        <p class="dl-hero-lead" data-dl-hero-item>{{ t('landing.lead') }}</p>
+        <div class="dl-hero-cta" data-dl-hero-item>
+          <a class="dl-btn dl-btn-primary" href="/login">
+            <span>{{ t('landing.cta') }}</span>
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg>
+          </a>
+          <p class="dl-cta-note">{{ t('landing.cta_note') }}</p>
+        </div>
+        <a class="dl-scroll-cue" href="#what-discern-does" data-dl-hero-item>
+          <span class="dl-scroll-line" aria-hidden="true"></span>
+          <span>{{ t('landing.scroll_hint') }}</span>
+        </a>
+      </div>
+
+      <!-- Authored Optical Calibration Specimen Plate (zero digits, CSP-safe SVG, live interactive state) -->
+      <figure class="dl-plate" data-dl-plate data-active-call="U" aria-label="{{ t('landing.schematic_label') }}">
+        <div class="dl-plate-head">
+          <span class="dl-plate-title">{{ t('landing.tier_rules') }}</span>
+          <span class="dl-plate-status" data-dl-plate-pill>{{ t('call.U') }}</span>
+        </div>
+
+        <div class="dl-plate-canvas">
+          <svg class="dl-aperture-svg" viewBox="0 0 520 390" role="img" aria-label="{{ t('landing.schematic_label') }}">
+            <!-- Optical calibration grid & corner reticles (pure vector geometry, no digits) -->
+            <g class="dl-svg-guides" fill="none" stroke="currentColor" stroke-width="1">
+              <circle cx="235" cy="195" r="148" opacity="0.14"/>
+              <circle cx="235" cy="195" r="102" opacity="0.22" stroke-dasharray="3 5"/>
+              <circle cx="235" cy="195" r="54" opacity="0.18"/>
+              <path d="M62 195h346M235 28v334" opacity="0.11"/>
+              <path d="M24 38V24h14M496 38V24h-14M24 352v14h14M496 352v14h-14" opacity="0.45"/>
+            </g>
+
+            <!-- Routing rails from sample input through rule gate into three outcome planes -->
+            <g class="dl-svg-rails" fill="none" stroke-width="1.8" stroke-linecap="round">
+              <path class="dl-rail-base" d="M44 195 H176" stroke="#7A8F86"/>
+              <path class="dl-rail-branch dl-branch-R" data-branch="R" d="M235 195 C292 195, 300 84, 378 84 H466" stroke="#A32C33"/>
+              <path class="dl-rail-branch dl-branch-U" data-branch="U" d="M235 195 H466" stroke="#9F6810"/>
+              <path class="dl-rail-branch dl-branch-S" data-branch="S" d="M235 195 C292 195, 300 306, 378 306 H466" stroke="#166F50"/>
+              <!-- Secondary advisory ranking arc feeding ONLY the U abstention lane -->
+              <path class="dl-rail-rank" d="M235 266 C286 266, 326 226, 366 195" stroke="#0B5D51" stroke-dasharray="5 5"/>
+            </g>
+
+            <!-- Input aperture node -->
+            <g class="dl-node-in">
+              <rect x="28" y="177" width="36" height="36" rx="4" fill="#F1F4F2" stroke="#0B5D51" stroke-width="1.8"/>
+              <path d="M38 189h16M38 195h12M38 201h14" stroke="#0B5D51" stroke-width="1.6"/>
+            </g>
+
+            <!-- Central Rule Gate aperture (Tier A owns the call) -->
+            <g class="dl-gate" data-dl-gate>
+              <circle cx="235" cy="195" r="42" fill="#E7ECE9" stroke="#0B5D51" stroke-width="2.2"/>
+              <circle class="dl-gate-inner" cx="235" cy="195" r="28" fill="#0B5D51"/>
+              <path class="dl-gate-cross" d="M222 195h26M235 182v26" stroke="#F1F4F2" stroke-width="1.8"/>
+              <rect x="229" y="189" width="12" height="12" fill="none" stroke="#83C5B7" stroke-width="1.5"/>
+            </g>
+
+            <!-- Advisory Ranking Queue diamond (never touches R or S) -->
+            <g class="dl-rank-node">
+              <polygon points="235,248 253,266 235,284 217,266" fill="#F1F4F2" stroke="#0B5D51" stroke-width="1.6"/>
+              <path d="M229 266h12M235 260v12" stroke="#0B5D51" stroke-width="1.4"/>
+            </g>
+
+            <!-- Active vernier ring sliding between the three outcome endpoints -->
+            <g class="dl-vernier" data-dl-vernier>
+              <circle cx="466" cy="195" r="21" fill="none" stroke="#121C19" stroke-width="1.8"/>
+              <path d="M466 168v6M466 216v6M439 195h6M487 195h6" stroke="#121C19" stroke-width="1.6"/>
+            </g>
+
+            <!-- Outcome terminal nodes -->
+            <g class="dl-term dl-term-R" data-node="R">
+              <circle cx="466" cy="84" r="11" fill="#F0DCDE" stroke="#7C1D22" stroke-width="2.2"/>
+              <circle cx="466" cy="84" r="4" fill="#7C1D22"/>
+            </g>
+            <g class="dl-term dl-term-U" data-node="U">
+              <circle cx="466" cy="195" r="11" fill="#EFE5CE" stroke="#6B4509" stroke-width="2.2"/>
+              <circle cx="466" cy="195" r="4" fill="#6B4509"/>
+            </g>
+            <g class="dl-term dl-term-S" data-node="S">
+              <circle cx="466" cy="306" r="11" fill="#D4E7DE" stroke="#0E533B" stroke-width="2.2"/>
+              <circle cx="466" cy="306" r="4" fill="#0E533B"/>
+            </g>
+
+            <!-- Calibrated live travelling pulse dot on the active rail -->
+            <circle class="dl-pulse-dot" data-dl-pulse cx="466" cy="195" r="4" fill="#121C19"/>
+          </svg>
+        </div>
+
+        <!-- Interactive outcome switcher: the page's live tactile instrument -->
+        <div class="dl-outcome-switch" role="tablist" aria-label="{{ t('landing.select_outcome') }}">
+          {% for code in ('R', 'U', 'S') %}
+          <button
+            type="button"
+            role="tab"
+            class="dl-outcome-tab dl-tab-{{ code }}"
+            data-dl-call-btn="{{ code }}"
+            aria-selected="{{ 'true' if code == 'U' else 'false' }}"
+            aria-controls="dl-readout-{{ code }}"
+            id="dl-tab-{{ code }}"
+          >
+            {{ call_icon(code, 15) }}
+            <span>{{ t('call.' ~ code) }}</span>
+          </button>
+          {% endfor %}
+        </div>
+
+        <div class="dl-plate-readout">
+          {% for code in ('R', 'U', 'S') %}
+          <p id="dl-readout-{{ code }}" role="tabpanel" aria-labelledby="dl-tab-{{ code }}" data-dl-readout="{{ code }}"{% if code != 'U' %} hidden{% endif %}>
+            <strong>{{ t('call.' ~ code) }}</strong> — {{ t('landing.call.' ~ code) }}
+          </p>
+          {% endfor %}
+        </div>
+      </figure>
+    </div>
   </section>
 
-  <section aria-labelledby="landing-calls">
-    <h2 id="landing-calls">{{ t('landing.calls_title') }}</h2>
-    <ul class="landing-calls">
-      {% for code in ('R', 'U', 'S') %}
-      <li>
-        {{ call_badge(code, t) }}
-        <p>{{ t('landing.call.' ~ code) }}</p>
-      </li>
-      {% endfor %}
-    </ul>
+  <!-- Chapter 2: Lichen Mist — Ink-fill statement + separated architectural principles -->
+  <section id="what-discern-does" class="dl-band dl-band-surface" aria-labelledby="what-heading" data-chapter="surface">
+    <div class="dl-wrap dl-mechanism-grid">
+      <div class="dl-mechanism-sticky">
+        <h2 id="what-heading" class="dl-head" data-dl-split-lines>{{ t('landing.what_title') }}</h2>
+        <div class="dl-plane-stack" aria-hidden="true" data-dl-planes>
+          <div class="dl-plane dl-plane-back" data-dl-plane-back>
+            <span>{{ t('landing.tier_rank') }}</span>
+          </div>
+          <div class="dl-plane dl-plane-front" data-dl-plane-front>
+            <span>{{ t('landing.tier_rules') }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dl-mechanism-body">
+        <p class="dl-ink-statement" data-dl-inkfill>{{ t('landing.what_body') }}</p>
+        <div class="dl-principles" data-dl-stagger>
+          <article class="dl-principle">
+            <h3>{{ t('landing.pillar.rules_title') }}</h3>
+            <p>{{ t('landing.pillar.rules_body') }}</p>
+          </article>
+          <article class="dl-principle">
+            <h3>{{ t('landing.pillar.abstain_title') }}</h3>
+            <p>{{ t('landing.pillar.abstain_body') }}</p>
+          </article>
+          <article class="dl-principle">
+            <h3>{{ t('landing.pillar.offline_title') }}</h3>
+            <p>{{ t('landing.pillar.offline_body') }}</p>
+          </article>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <section class="panel" aria-labelledby="landing-roles">
-    <h2 id="landing-roles">{{ t('landing.roles_title') }}</h2>
-    <dl class="landing-roles">
-      {% for role in ('technician', 'reviewer', 'admin') %}
-      <div><dt>{{ t('role.' ~ role) }}</dt><dd>{{ t('landing.role.' ~ role) }}</dd></div>
-      {% endfor %}
-    </dl>
+  <!-- Chapter 3: Deep Spruce-Obsidian — The three calls architectural specimen band -->
+  <section class="dl-band dl-band-deep" aria-labelledby="landing-calls" data-chapter="deep">
+    <div class="dl-wrap">
+      <div class="dl-calls-head">
+        <h2 id="landing-calls" class="dl-head dl-head-light" data-dl-split-lines>{{ t('landing.calls_title') }}</h2>
+        <p class="dl-calls-lead">{{ t('landing.calls_lead') }}</p>
+      </div>
+
+      <ul class="dl-calls-grid" data-dl-calls>
+        {% for code in ('R', 'U', 'S') %}
+        <li class="dl-call-col dl-call-{{ code }}" data-dl-call-card>
+          <span class="dl-call-bar" aria-hidden="true"></span>
+          <div class="dl-call-glyph" aria-hidden="true">
+            {% if code == 'R' %}
+            <svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+              <path class="dl-draw-icon" d="M2 30h14l8-22 10 26 8-14 6 10h14"/>
+            </svg>
+            {% elif code == 'U' %}
+            <svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+              <path class="dl-draw-icon" d="M4 20h18M42 20h18"/>
+              <circle class="dl-draw-icon" cx="32" cy="20" r="10"/>
+              <path class="dl-draw-icon" d="M32 6v6M32 28v6"/>
+            </svg>
+            {% else %}
+            <svg viewBox="0 0 64 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square">
+              <path class="dl-draw-icon" d="M4 24h20l6-10 8 10h22"/>
+            </svg>
+            {% endif %}
+          </div>
+          <div class="dl-call-badge-wrap">{{ call_badge(code, t) }}</div>
+          <p class="dl-call-desc">{{ t('landing.call.' ~ code) }}</p>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
   </section>
 
-  <div class="landing-cta">
-    <a class="button" href="/login">{{ t('landing.cta') }}</a>
-    <p class="fine">{{ t('landing.cta_note') }}</p>
-  </div>
+  <!-- Chapter 4: Washed Eucalyptus-Pewter — Scroll-scrubbed workflow rail -->
+  <section class="dl-band dl-band-mineral" aria-labelledby="workflow-heading" data-chapter="mineral">
+    <div class="dl-wrap dl-flow-grid">
+      <div class="dl-flow-sticky">
+        <h2 id="workflow-heading" class="dl-head" data-dl-split-lines>{{ t('landing.workflow_title') }}</h2>
+        <div class="dl-flow-diagram" aria-hidden="true">
+          <svg viewBox="0 0 280 280" fill="none">
+            <rect x="24" y="24" width="232" height="232" rx="4" fill="#DCE3DF"/>
+            <path d="M140 52v176" stroke="#9BB0A7" stroke-width="2"/>
+            <path class="dl-flow-beam" data-dl-flow-beam d="M140 52v176" stroke="#0B5D51" stroke-width="3.2"/>
+            <g class="dl-flow-node" data-dl-flow-node>
+              <circle cx="140" cy="68" r="12" fill="#F1F4F2" stroke="#0B5D51" stroke-width="2.2"/>
+              <rect x="136" y="64" width="8" height="8" fill="#0B5D51"/>
+            </g>
+            <g class="dl-flow-node" data-dl-flow-node>
+              <circle cx="140" cy="140" r="12" fill="#F1F4F2" stroke="#6B4509" stroke-width="2.2"/>
+              <circle cx="140" cy="140" r="4" fill="#6B4509"/>
+            </g>
+            <g class="dl-flow-node" data-dl-flow-node>
+              <circle cx="140" cy="212" r="12" fill="#F1F4F2" stroke="#0E533B" stroke-width="2.2"/>
+              <path d="M135 212l3.5 3.5 6.5-7" stroke="#0E533B" stroke-width="2"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <ol class="dl-flow-steps" data-dl-flow-steps>
+        <li class="dl-flow-step" data-dl-step>
+          <h3>{{ t('landing.step.upload_title') }}</h3>
+          <p>{{ t('landing.step.upload_body') }}</p>
+        </li>
+        <li class="dl-flow-step" data-dl-step>
+          <h3>{{ t('landing.step.evidence_title') }}</h3>
+          <p>{{ t('landing.step.evidence_body') }}</p>
+        </li>
+        <li class="dl-flow-step" data-dl-step>
+          <h3>{{ t('landing.step.confirm_title') }}</h3>
+          <p>{{ t('landing.step.confirm_body') }}</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- Chapter 5: Mineral Linen — Who can do what interactive ledger -->
+  <section class="dl-band dl-band-base" aria-labelledby="landing-roles" data-chapter="light">
+    <div class="dl-wrap dl-roles-grid">
+      <div class="dl-roles-aside">
+        <h2 id="landing-roles" class="dl-head" data-dl-split-lines>{{ t('landing.roles_title') }}</h2>
+        <p class="dl-roles-lead">{{ t('landing.roles_lead') }}</p>
+      </div>
+
+      <dl class="dl-roles-list" data-dl-roles>
+        {% for role in ('technician', 'reviewer', 'admin') %}
+        <div class="dl-role-row" data-dl-role-row tabindex="0">
+          <div class="dl-role-head">
+            <dt>{{ t('role.' ~ role) }}</dt>
+            <span class="dl-role-scope">{{ t('landing.role_scope.' ~ role) }}</span>
+          </div>
+          <dd>{{ t('landing.role.' ~ role) }}</dd>
+        </div>
+        {% endfor %}
+      </dl>
+    </div>
+  </section>
+
+  <!-- Closing Scene: Monumental baseline-rising wordmark -->
+  <footer class="dl-close" data-chapter="deep">
+    <div class="dl-wrap dl-close-top">
+      <div>
+        <h2 class="dl-close-title" data-dl-split-lines>{{ t('landing.close_title') }}</h2>
+        <p class="dl-close-body">{{ t('landing.close_body') }}</p>
+      </div>
+      <div class="dl-close-action">
+        <a class="dl-btn dl-btn-light" href="/login">
+          <span>{{ t('landing.cta') }}</span>
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5"/></svg>
+        </a>
+        <p class="dl-close-note">{{ t('landing.footer_offline') }}</p>
+      </div>
+    </div>
+    <div class="dl-close-mark" aria-hidden="true">
+      <span class="dl-monument" data-dl-monument>Discern</span>
+    </div>
+  </footer>
 </div>
 {% endblock %}

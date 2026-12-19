@@ -6,6 +6,8 @@
 {% endmacro %}
 {# D037: each role is offered only what it may use. `can` comes from the role (see lab/auth.py capabilities). #}
 <aside class="workspace-nav">
+  <details class="workspace-menu" open>
+    <summary><span>{{ t('nav.main') }}</span></summary>
   <nav aria-label="{{ t('nav.main') }}">
     <div class="nav-group">
       <p class="nav-heading">{{ t('nav.group_work') }}</p>
@@ -44,4 +46,5 @@
     </div>
     {% endif %}
   </nav>
+  </details>
 </aside>

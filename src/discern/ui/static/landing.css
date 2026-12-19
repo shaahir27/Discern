@@ -1,0 +1,1124 @@
+/* ==========================================================================
+   Discern Landing Page — Mineral Linen & Botanical Viridian Editorial System
+   Full-bleed tonal chapters, zero gradients, zero drop-shadow soup, CSP-safe.
+   ========================================================================== */
+
+body.is-landing {
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+.shell-landing {
+  display: block;
+  min-height: 100dvh;
+  max-width: none;
+  background: var(--bg);
+}
+
+/* Integrated seamless topbar on the landing page */
+.shell-landing .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--bg);
+  border-bottom: 1px solid rgba(18, 28, 25, 0.1);
+  transition: background-color 260ms var(--ease-out), border-color 260ms var(--ease-out);
+}
+
+.shell-landing .topbar.is-scrolled {
+  background: var(--surface);
+  border-bottom-color: var(--rule);
+}
+
+.shell-landing .bar-inner {
+  max-width: 1560px;
+  min-height: 66px;
+  padding-inline: clamp(18px, 4vw, 56px);
+  margin-inline: auto;
+  gap: clamp(14px, 2.5vw, 32px);
+}
+
+.shell-landing .topbar .brand {
+  color: var(--ink);
+  font-weight: 620;
+  letter-spacing: -0.03em;
+  font-size: 1.24rem;
+}
+
+.shell-landing .topbar .workspace-name {
+  color: var(--muted);
+  border-inline-start-color: var(--rule);
+  font-weight: 480;
+}
+
+.shell-landing .topbar .local-state {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.shell-landing .topbar .local-state::before {
+  background: var(--accent);
+}
+
+.shell-landing .topbar .lang-switch {
+  background: var(--surface);
+  border-color: var(--rule);
+  border-radius: 4px;
+}
+
+.shell-landing .topbar .lang-switch a {
+  border-radius: 3px;
+  color: var(--muted);
+  min-height: 36px;
+  padding-inline: 11px;
+}
+
+.shell-landing .topbar .lang-switch a[aria-current] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.shell-landing .topbar .lang-switch a:not([aria-current]):hover {
+  background: var(--surface-sunk);
+  color: var(--ink);
+}
+
+.shell-landing .topbar .tool-login {
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: var(--accent-ink);
+  border-radius: 4px;
+  min-height: 40px;
+  padding-inline: 18px;
+  font-weight: 600;
+}
+
+.shell-landing .topbar .tool-login:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--accent-ink);
+}
+
+/* Full-bleed sheet override for signed-out landing */
+.shell-landing .sheet {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg);
+  max-width: none;
+  overflow: visible;
+}
+
+.shell-landing .sheet > .notice-bar {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 10px clamp(18px, 4vw, 56px);
+  min-height: 42px;
+  border: 0;
+  border-bottom: 1px solid var(--notice-border);
+  border-radius: 0;
+  background: var(--notice);
+  color: var(--notice-ink);
+  justify-content: flex-start;
+}
+
+.shell-landing .sheet > .notice-bar .research-notice {
+  max-width: 1560px;
+  font-size: 0.85rem;
+  font-weight: 560;
+  line-height: 1.4;
+}
+
+.shell-landing .sheet > .page.welcome-page {
+  max-width: none;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* ---- Core Landing Geometry & Tokens ---- */
+.dl-page {
+  --dl-radius: 4px;
+  --dl-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dl-max: 1480px;
+  --dl-pad-x: clamp(18px, 4vw, 56px);
+  position: relative;
+  width: 100%;
+}
+
+.dl-wrap {
+  width: 100%;
+  max-width: var(--dl-max);
+  margin-inline: auto;
+  padding-inline: var(--dl-pad-x);
+}
+
+/* Top scroll progress rail (GPU transform only) */
+.dl-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 60;
+  pointer-events: none;
+  background: transparent;
+}
+
+.dl-progress-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+/* ---- Section 1: Hero ---- */
+.dl-hero {
+  background: var(--bg);
+  color: var(--ink);
+  padding-block: clamp(44px, 6.5vh, 92px) clamp(56px, 8vh, 108px);
+  min-height: calc(100svh - 110px);
+  display: flex;
+  align-items: center;
+}
+
+.dl-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 84px);
+  align-items: center;
+}
+
+.dl-hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.dl-display {
+  margin: 0 0 0 -0.04em;
+  font-family: var(--font-display);
+  font-size: clamp(4.2rem, 9.6vw, 8.8rem);
+  font-weight: 520;
+  line-height: 0.88;
+  letter-spacing: -0.042em;
+  color: var(--ink);
+  overflow-wrap: normal;
+  padding-bottom: 0.06em;
+}
+
+:lang(te) .dl-display,
+:lang(hi) .dl-display {
+  line-height: 1.12;
+  padding-bottom: 0.1em;
+}
+
+.dl-hero-lead {
+  margin-top: clamp(22px, 3vh, 36px);
+  max-width: 34ch;
+  font-size: clamp(1.22rem, 1.9vw, 1.66rem);
+  font-weight: 430;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.dl-hero-cta {
+  margin-top: clamp(28px, 4vh, 46px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.dl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 0 24px;
+  border-radius: var(--dl-radius);
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: transform 140ms var(--dl-ease), background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.dl-btn:active {
+  transform: scale(0.975);
+}
+
+.dl-btn svg {
+  transition: transform 220ms var(--dl-ease);
+}
+
+.dl-btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+.dl-btn-light {
+  background: var(--field-deep-accent);
+  color: var(--field-deep);
+  border-color: var(--field-deep-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dl-btn-primary:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
+    color: var(--accent-ink);
+  }
+  .dl-btn-light:hover {
+    background: var(--bg);
+    border-color: var(--bg);
+    color: var(--field-deep);
+  }
+  .dl-btn:hover svg {
+    transform: translateX(4px);
+  }
+}
+
+.dl-cta-note {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.dl-scroll-cue {
+  margin-top: clamp(34px, 6vh, 72px);
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--muted);
+  text-decoration: none;
+  min-height: 44px;
+  transition: color 180ms ease;
+}
+
+.dl-scroll-line {
+  display: block;
+  width: 34px;
+  height: 1.5px;
+  background: var(--accent);
+  transform-origin: left center;
+  transition: transform 320ms var(--dl-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dl-scroll-cue:hover {
+    color: var(--ink);
+  }
+  .dl-scroll-cue:hover .dl-scroll-line {
+    transform: scaleX(1.35);
+  }
+}
+
+/* ---- Interactive Optical Calibration Specimen Plate ---- */
+.dl-plate {
+  margin: 0;
+  background: var(--surface);
+  border-radius: var(--dl-radius);
+  padding: clamp(18px, 2.4vw, 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  border: 1px solid var(--rule);
+}
+
+.dl-plate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dl-plate-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.dl-plate-status {
+  font-size: 0.84rem;
+  font-weight: 650;
+  padding: 4px 10px;
+  border-radius: var(--dl-radius);
+  background: var(--status-u-bg);
+  color: var(--status-u-text);
+  transition: background-color 220ms ease, color 220ms ease;
+}
+
+.dl-plate[data-active-call="R"] .dl-plate-status {
+  background: var(--status-r-bg);
+  color: var(--status-r-text);
+}
+
+.dl-plate[data-active-call="S"] .dl-plate-status {
+  background: var(--status-s-bg);
+  color: var(--status-s-text);
+}
+
+.dl-plate-canvas {
+  background: var(--surface-raised);
+  border-radius: 3px;
+  padding: clamp(8px, 1.4vw, 16px);
+  border: 1px solid var(--rule);
+  overflow: hidden;
+}
+
+.dl-aperture-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--ink);
+}
+
+.dl-rail-branch {
+  transition: opacity 280ms ease;
+}
+
+.dl-plate[data-active-call="R"] .dl-branch-U,
+.dl-plate[data-active-call="R"] .dl-branch-S,
+.dl-plate[data-active-call="U"] .dl-branch-R,
+.dl-plate[data-active-call="U"] .dl-branch-S,
+.dl-plate[data-active-call="S"] .dl-branch-R,
+.dl-plate[data-active-call="S"] .dl-branch-U {
+  opacity: 0.24;
+}
+
+.dl-plate[data-active-call="R"] .dl-branch-R,
+.dl-plate[data-active-call="U"] .dl-branch-U,
+.dl-plate[data-active-call="S"] .dl-branch-S {
+  opacity: 1;
+  stroke-width: 2.8;
+}
+
+.dl-plate[data-active-call="R"] .dl-rail-rank,
+.dl-plate[data-active-call="S"] .dl-rail-rank {
+  opacity: 0.25;
+}
+
+.dl-plate[data-active-call="U"] .dl-rail-rank {
+  opacity: 0.9;
+}
+
+.dl-rail-rank {
+  transition: opacity 280ms ease;
+}
+
+.dl-term {
+  cursor: pointer;
+}
+
+.dl-outcome-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dl-outcome-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: stretch;
+  width: 100%;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: var(--dl-radius);
+  background: var(--surface-raised);
+  border: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 560;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 140ms var(--dl-ease);
+}
+
+.dl-outcome-tab:active {
+  transform: scale(0.97);
+}
+
+.dl-outcome-tab[aria-selected="true"].dl-tab-R {
+  background: var(--status-r-bg);
+  border-color: var(--status-r-border);
+  color: var(--status-r-text);
+  font-weight: 660;
+}
+
+.dl-outcome-tab[aria-selected="true"].dl-tab-U {
+  background: var(--status-u-bg);
+  border-color: var(--status-u-border);
+  color: var(--status-u-text);
+  font-weight: 660;
+}
+
+.dl-outcome-tab[aria-selected="true"].dl-tab-S {
+  background: var(--status-s-bg);
+  border-color: var(--status-s-border);
+  color: var(--status-s-text);
+  font-weight: 660;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dl-outcome-tab:not([aria-selected="true"]):hover {
+    background: var(--surface-sunk);
+    color: var(--ink);
+  }
+}
+
+.dl-plate-readout {
+  min-height: 3.1em;
+  display: flex;
+  align-items: center;
+}
+
+.dl-plate-readout p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.48;
+  color: var(--muted);
+  max-width: none;
+}
+
+.dl-plate-readout strong {
+  color: var(--ink);
+  font-weight: 660;
+}
+
+/* ---- Shared Chapter Rhythm ---- */
+.dl-band {
+  padding-block: clamp(82px, 11vw, 168px);
+}
+
+.dl-band-surface {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.dl-band-deep {
+  background: var(--field-deep);
+  color: var(--field-deep-ink);
+}
+
+.dl-band-mineral {
+  background: var(--field-mineral);
+  color: var(--ink);
+}
+
+.dl-band-base {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.dl-head {
+  margin: 0;
+  font-size: clamp(2.15rem, 4.1vw, 3.7rem);
+  font-weight: 510;
+  line-height: 1.02;
+  letter-spacing: -0.032em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+:lang(te) .dl-head,
+:lang(hi) .dl-head {
+  line-height: 1.24;
+}
+
+.dl-head-light {
+  color: var(--field-deep-ink);
+}
+
+/* ---- Chapter 2: Mechanism & Ink Fill ---- */
+.dl-mechanism-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(36px, 6vw, 96px);
+  align-items: start;
+}
+
+.dl-mechanism-sticky {
+  position: sticky;
+  top: 108px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* Subtle architectural plane diagram showing Catalogue rules vs Priority queue */
+.dl-plane-stack {
+  position: relative;
+  height: 158px;
+  width: 100%;
+  max-width: 340px;
+}
+
+.dl-plane {
+  position: absolute;
+  height: 76px;
+  border-radius: var(--dl-radius);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 20px;
+  font-size: 0.94rem;
+  font-weight: 600;
+}
+
+.dl-plane::after {
+  content: "";
+  width: 34px;
+  height: 2px;
+  flex: none;
+}
+
+.dl-plane-back {
+  top: 66px;
+  left: 22px;
+  right: 0;
+  background: var(--surface-sunk);
+  color: var(--ink);
+  border: 1px solid var(--control);
+}
+
+.dl-plane-back::after {
+  background: var(--subtle);
+}
+
+.dl-plane-front {
+  top: 10px;
+  left: 0;
+  right: 22px;
+  background: var(--field-deep);
+  color: var(--field-deep-ink);
+  border: 1px solid var(--field-deep);
+}
+
+.dl-plane-front::after {
+  background: var(--field-deep-accent);
+}
+
+.dl-mechanism-body {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(44px, 6vw, 76px);
+}
+
+.dl-ink-statement {
+  margin: 0;
+  max-width: 28ch;
+  font-size: clamp(1.5rem, 2.55vw, 2.2rem);
+  font-weight: 450;
+  line-height: 1.32;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.dl-ink-word {
+  display: inline-block;
+  will-change: opacity;
+}
+
+.dl-principles {
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.dl-principle {
+  padding-block: clamp(22px, 3vw, 32px);
+  border-bottom: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  gap: 12px 32px;
+  align-items: baseline;
+}
+
+.dl-principle h3 {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 610;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.dl-principle p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.56;
+  color: var(--muted);
+  max-width: 48ch;
+}
+
+/* ---- Chapter 3: Deep Spruce-Obsidian — Three Calls ---- */
+.dl-calls-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 20px clamp(28px, 5vw, 80px);
+  align-items: end;
+  margin-bottom: clamp(44px, 6vw, 82px);
+}
+
+.dl-calls-lead {
+  margin: 0;
+  font-size: clamp(1.06rem, 1.35vw, 1.22rem);
+  line-height: 1.52;
+  color: var(--field-deep-muted);
+  max-width: 44ch;
+}
+
+.dl-calls-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 3.6vw, 52px);
+}
+
+.dl-call-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+  padding-top: 0;
+  transition: opacity 260ms ease;
+}
+
+.dl-call-bar {
+  display: block;
+  width: 100%;
+  height: 4px;
+  transform-origin: left center;
+}
+
+.dl-call-R .dl-call-bar { background: #D76F75; }
+.dl-call-U .dl-call-bar { background: #DFBF71; }
+.dl-call-S .dl-call-bar { background: #6CC4A2; }
+
+.dl-call-glyph {
+  width: 68px;
+  height: 42px;
+}
+
+.dl-call-R .dl-call-glyph { color: #E2878C; }
+.dl-call-U .dl-call-glyph { color: #E5C982; }
+.dl-call-S .dl-call-glyph { color: #82CEB1; }
+
+.dl-call-glyph svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dl-call-badge-wrap .status {
+  font-size: 0.96rem;
+  font-weight: 640;
+  padding: 6px 12px;
+  border-radius: var(--dl-radius);
+  border-width: 1px;
+}
+
+.dl-band-deep .status-R {
+  background: rgba(215, 111, 117, 0.18);
+  border-color: rgba(215, 111, 117, 0.54);
+  color: #FAD2D5;
+}
+
+.dl-band-deep .status-U {
+  background: rgba(223, 191, 113, 0.18);
+  border-color: rgba(223, 191, 113, 0.54);
+  color: #F7E5B5;
+}
+
+.dl-band-deep .status-S {
+  background: rgba(108, 196, 162, 0.22);
+  border-color: rgba(130, 212, 180, 0.62);
+  color: #DAF7EB;
+}
+
+.dl-call-desc {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.56;
+  color: var(--field-deep-ink);
+  max-width: 34ch;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dl-calls-grid:has(.dl-call-col:hover) .dl-call-col:not(:hover) {
+    opacity: 0.5;
+  }
+}
+
+/* ---- Chapter 4: Washed Eucalyptus-Pewter — Workflow Beam ---- */
+.dl-flow-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(36px, 6vw, 96px);
+  align-items: start;
+}
+
+.dl-flow-sticky {
+  position: sticky;
+  top: 108px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.dl-flow-diagram {
+  width: min(100%, 280px);
+}
+
+.dl-flow-diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dl-flow-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.dl-flow-step {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  padding-block: clamp(28px, 4vw, 48px);
+  border-top: 1px solid rgba(18, 28, 25, 0.16);
+  transition: opacity 280ms ease;
+}
+
+.dl-flow-step:last-child {
+  border-bottom: 1px solid rgba(18, 28, 25, 0.16);
+}
+
+.dl-flow-step h3 {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.6vw, 2.2rem);
+  font-weight: 520;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
+  color: var(--ink);
+}
+
+.dl-flow-step p {
+  margin: 0;
+  font-size: 1.06rem;
+  line-height: 1.56;
+  color: var(--muted);
+  max-width: 44ch;
+}
+
+.dl-flow-step.is-dim {
+  opacity: 0.7;
+}
+
+/* ---- Chapter 5: Role Access Ledger ---- */
+.dl-roles-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(32px, 5vw, 88px);
+  align-items: start;
+}
+
+.dl-roles-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.dl-roles-lead {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.56;
+  color: var(--muted);
+  max-width: 36ch;
+}
+
+.dl-roles-list {
+  margin: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.dl-role-row {
+  position: relative;
+  padding: clamp(22px, 3vw, 34px) clamp(14px, 2vw, 24px);
+  border-bottom: 1px solid var(--rule);
+  display: grid;
+  gap: 10px;
+  background: transparent;
+  transition: background-color 220ms ease;
+}
+
+.dl-role-row::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform 240ms var(--dl-ease);
+}
+
+.dl-role-row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.dl-role-row:focus-visible,
+.dl-role-row.is-active {
+  background: var(--surface);
+}
+
+.dl-role-row:focus-visible::before,
+.dl-role-row.is-active::before {
+  transform: scaleY(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dl-role-row:hover {
+    background: var(--surface);
+  }
+  .dl-role-row:hover::before {
+    transform: scaleY(1);
+  }
+}
+
+.dl-role-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 18px;
+}
+
+.dl-role-head dt {
+  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+  font-weight: 560;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-transform: capitalize;
+}
+
+.dl-role-scope {
+  font-size: 0.9rem;
+  font-weight: 520;
+  color: var(--accent);
+}
+
+.dl-role-row dd {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.56;
+  color: var(--muted);
+  max-width: 52ch;
+}
+
+/* ---- Closing Scene ---- */
+.dl-close {
+  background: var(--field-deep);
+  color: var(--field-deep-ink);
+  padding-top: clamp(72px, 10vw, 132px);
+  overflow: clip;
+}
+
+.dl-close-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px 48px;
+  padding-bottom: clamp(44px, 7vw, 84px);
+}
+
+.dl-close-title {
+  margin: 0;
+  font-size: clamp(2.1rem, 4.4vw, 3.8rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+  color: var(--field-deep-ink);
+}
+
+.dl-close-body {
+  margin: 14px 0 0;
+  font-size: 1.08rem;
+  color: var(--field-deep-muted);
+  max-width: 42ch;
+}
+
+.dl-close-action {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.dl-close-note {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--field-deep-muted);
+}
+
+.dl-close-mark {
+  width: 100%;
+  padding-inline: var(--dl-pad-x);
+  overflow: clip;
+  border-top: 1px solid rgba(231, 236, 233, 0.14);
+  padding-top: clamp(18px, 3vw, 32px);
+}
+
+.dl-monument {
+  display: block;
+  font-size: clamp(4.8rem, 21vw, 18.5rem);
+  font-weight: 520;
+  line-height: 0.82;
+  letter-spacing: -0.048em;
+  color: var(--field-deep-ink);
+  opacity: 0.94;
+  margin-left: -0.04em;
+  padding-bottom: 0.08em;
+  user-select: none;
+  text-align: center;
+}
+
+/* SplitText mask helper */
+.dl-split-mask {
+  overflow: clip;
+  display: inline-block;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+/* ---- Responsive Phone & Tablet Compositions ---- */
+@media (max-width: 1024px) {
+  .dl-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
+  .dl-hero {
+    min-height: auto;
+    padding-block: 44px 68px;
+  }
+  .dl-mechanism-grid,
+  .dl-flow-grid,
+  .dl-roles-grid {
+    grid-template-columns: 1fr;
+  }
+  .dl-mechanism-sticky,
+  .dl-flow-sticky {
+    position: static;
+  }
+  .dl-calls-head {
+    grid-template-columns: 1fr;
+  }
+  .dl-calls-grid {
+    grid-template-columns: 1fr;
+    gap: 38px;
+  }
+  .dl-principle {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 710px) {
+  .shell-landing .bar-inner {
+    padding-inline: 18px;
+    padding-block: 8px;
+  }
+  .shell-landing .topbar .local-state,
+  .shell-landing .topbar .workspace-name {
+    display: none;
+  }
+  .shell-landing .topbar .bar-tools {
+    width: 100%;
+    justify-content: space-between;
+    margin-inline-start: 0;
+  }
+  .dl-flow-diagram {
+    margin-inline: auto;
+  }
+  .dl-hero {
+    padding-block: 30px 48px;
+  }
+  .dl-hero-lead {
+    margin-top: 16px;
+  }
+  .dl-hero-cta {
+    margin-top: 22px;
+  }
+  .dl-scroll-cue {
+    margin-top: 18px;
+  }
+  .dl-display {
+    font-size: clamp(3.6rem, 18vw, 5.2rem);
+  }
+  .dl-outcome-switch {
+    grid-template-columns: 1fr;
+  }
+  .dl-outcome-tab {
+    width: 100%;
+    justify-content: flex-start;
+    padding-inline: 14px;
+  }
+  .dl-role-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .dl-plane-stack {
+    max-width: 100%;
+    height: 144px;
+  }
+  .dl-flow-step {
+    min-height: auto;
+  }
+  .dl-monument {
+    font-size: clamp(3.6rem, 21.5vw, 7.2rem);
+  }
+}
+
+/* Reduced motion: clean immediate full visibility */
+@media (prefers-reduced-motion: reduce) {
+  .dl-progress {
+    display: none;
+  }
+  .dl-rail-branch,
+  .dl-rail-rank,
+  .dl-call-col,
+  .dl-flow-step,
+  .dl-role-row,
+  .dl-role-row::before {
+    transition: none;
+  }
+}
