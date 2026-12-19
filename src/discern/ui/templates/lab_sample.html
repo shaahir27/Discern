@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-heading">
+  <h1>Sample {{ s.sample_id }}</h1>
+  <p>Saved {{ s.updated_at }} by {{ s.created_by }}. Probability at {{ "%.1f"|format(s.prevalence * 100) }}% prevalence (a placeholder): {{ "%.1f"|format(s.probability * 100) }}%.</p>
+</header>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+<section class="panel" aria-labelledby="call-title">
+  <h2 id="call-title">Call</h2>
+  <p>System call (catalogue): <span class="status status-{{ s.call }}">{{ s.call_label }}</span></p>
+  <p>Final call: <span class="status status-{{ s.decision.final_call }}">{{ s.decision.final_label }}</span>
+    {% if s.decision.status == "pending" %}— not yet reviewed{% else %}— {{ s.decision.status }} by {{ s.decision.decided_by }}: {{ s.decision.reason }}{% endif %}</p>
+  {% if s.rule_variants %}<p class="alert alert-secondary"><strong>Resistant by rule</strong>: {{ s.rule_variants|join(", ") }} (a frameshift or stop, not isolates with this exact variant).</p>{% endif %}
+  <p><a href="/api/lab/samples/{{ s.sample_id|urlencode }}/report.pdf">Download lab report (PDF)</a></p>
+</section>
+
+<section class="panel" aria-labelledby="variants-title">
+  <h2 id="variants-title">What the call is based on</h2>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Contributing variants">
+    <table>
+      <thead><tr><th scope="col">Variant</th><th scope="col" class="num">Read fraction</th><th scope="col">Variant call</th><th scope="col">Role</th><th scope="col" class="num">Carriers</th><th scope="col" class="num">Resistant</th></tr></thead>
+      <tbody>
+      {% for v in s.variants %}
+        {% set card = (s.evidence|selectattr("variant", "equalto", v.variant)|list|first) or {} %}
+        <tr>
+          <td>{{ v.variant }}</td><td class="num">{{ "%.0f"|format(v.frs * 100) }}%</td>
+          <td><span class="status status-{{ v.call }}">{{ v.call }}</span></td><td>{{ v.role|replace("_", " ") or "not scored" }}</td>
+          <td class="num">{{ card.n_carriers if card.n_carriers else "none (novel)" }}</td>
+          <td class="num">{% if card.n_carriers %}{{ card.n_resistant }} ({{ "%.1f"|format((card.pct_resistant or 0) * 100) }}%){% else %}n/a{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="6">No variant reported in the five genes.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% if s.warnings %}
+<section class="panel" aria-labelledby="warn-title">
+  <h2 id="warn-title">Warnings</h2>
+  <ul>{% for w in s.warnings %}<li>{{ warning_text.get(w, w|replace("_", " ")|capitalize) }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+<section class="panel" aria-labelledby="history-title">
+  <h2 id="history-title">Review history</h2>
+  {% if s.reviews %}
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Review history">
+    <table>
+      <thead><tr><th scope="col">When</th><th scope="col">Reviewer</th><th scope="col">Decision</th><th scope="col">Final call</th><th scope="col">Reason</th></tr></thead>
+      <tbody>{% for r in s.reviews %}<tr><td>{{ r.ts }}</td><td>{{ r.reviewer }} ({{ r.role }})</td><td>{{ r.decision }}</td><td>{{ r.final_call }}</td><td>{{ r.reason }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  {% else %}<p>No review yet.</p>{% endif %}
+</section>
+
+{% if can_review %}
+<section class="panel" aria-labelledby="review-title">
+  <h2 id="review-title">Review this call</h2>
+  <form method="post" action="/lab/samples/{{ s.sample_id|urlencode }}/review" class="form-stack">
+    <div class="field">
+      <label for="decision">Decision</label>
+      <select id="decision" name="decision">
+        <option value="accept">Accept the system call ({{ s.call_label }})</option>
+        <option value="override">Override with a different call</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="final_call">Final call (only for an override)</label>
+      <select id="final_call" name="final_call">
+        <option value="">Not needed for accept</option>
+        {% for code, label in (("R", "Resistant"), ("S", "Susceptible"), ("U", "Send for lab test")) %}{% if code != s.call %}<option value="{{ code }}">{{ label }}</option>{% endif %}{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="reason">Reason (5 to 500 characters, required)</label>
+      <textarea id="reason" name="reason" rows="3" maxlength="500" required></textarea>
+    </div>
+    <button type="submit">Save review</button>
+  </form>
+  <p class="fine">Every review is kept and recorded in the audit log. An earlier review is never edited.</p>
+</section>
+{% else %}
+<p class="fine">Your role can view this sample but not review it.</p>
+{% endif %}
+{% endblock %}

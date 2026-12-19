@@ -483,3 +483,28 @@ Built as an option and left off. It does not meet D013 (S1 AUC 0.9021 against a 
 440 passed
 14/14 acceptance tests passed.
 ```
+
+### R3 and R4: lab workspace, login, roles, encrypted storage, audit (D034)
+
+Built as pre-registered in D034, with seven recorded deviations (D034 outcome). Evidence is tests plus a live click-through, not a model metric.
+
+| Requirement check | Result |
+|---|---|
+| R3.1 accept or override with a reason, changes audited | Met: append-only reviews, reason 5 to 500 characters, review and audit row in one transaction |
+| R3.2 priority queue for phenotypic testing | Met: unresolved samples ranked by model probability; an override removes a sample from the list |
+| R3.3 lab report PDF per sample | Met: offline ReportLab PDF; every download audited |
+| R3.4 data encrypted on the laptop | Met: a test reads the raw database file and finds no sample ID, variant, call or reason |
+| R4.1 roles, 403 for a wrong role | Met: every endpoint tested for every role (401, 403, allowed) |
+| R4.2 validation, 429, no crashes | Met: 18 bad sample uploads and 9 bad reviews refused without echoing the input, plus the admin, form and oversize cases; login limit of 5 per minute gives 429 with `Retry-After` and recovers |
+| R4.3 hashed passwords, secrets only in the environment, nothing sensitive in responses or logs | Met: bcrypt; app refuses to start without keys; response and log checks |
+| R4.4 audit log viewable by admin | Met: contents, filters, admin only, edit, delete and forged-row detection |
+
+Live run (three roles on a real server): anonymous `/predict` 401; browser `/lab` redirects to the login form; technician upload 200 and review 403; reviewer override 200 and PDF 200; admin reads 16 audit rows and the chain verifies; seven wrong passwords in a row give 401, 401, then 429 with `Retry-After`; the server log holds no password, sample ID or variant.
+
+```text
+606 passed
+14/14 acceptance tests passed.
+```
+
+Not done here: R5 (language, voice cue, 360 px, onboarding), whole-backend coverage, building the Docker image.
+

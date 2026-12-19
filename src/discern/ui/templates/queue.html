@@ -5,6 +5,10 @@
   <p>{% if batch_id %}Uploaded batch. Unresolved samples appear first by model score.{% else %}Recorded isolates with their saved calls and out-of-fold model scores.{% endif %}</p>
 </header>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if upload_quality and upload_quality.lab_saved %}
+{% set saved = upload_quality.lab_saved %}
+<p class="alert alert-info" role="status">Saved to the lab workspace: {{ saved|selectattr("outcome", "equalto", "created")|list|length }} new, {{ saved|selectattr("outcome", "equalto", "rescored")|list|length }} re-scored, {{ saved|selectattr("outcome", "equalto", "locked_reviewed")|list|length }} kept unchanged because they were already reviewed. <a href="/lab">Open the lab workspace</a></p>
+{% endif %}
 
   <div class="queue-actions">
     {% if not batch_id %}

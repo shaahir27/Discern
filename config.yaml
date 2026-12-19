@@ -40,3 +40,14 @@ enhanced:
   pillar1_context: false
   lof_expert_rule: true
   source_adjusted_model: false   # D033: opt-in; off because it does not meet the D013 gate (E41)
+security:                      # D034 (R3/R4). Secrets are never here: they live in the environment or a git-ignored .env
+  require_login: true          # DISCERN_REQUIRE_LOGIN=0 switches login off (development and the older tests only)
+  rate_limit_enabled: true     # DISCERN_RATE_LIMIT=0 switches rate limits off
+  session_hours: 8
+  bcrypt_rounds: 12            # DISCERN_BCRYPT_ROUNDS (4 to 16)
+  db_path: data/lab/discern_lab.db
+  default_prevalence: 0.05     # a placeholder the laboratory must replace
+  rate_limits:                 # requests per client per minute
+    login: 5
+    heavy: 30
+    api: 120

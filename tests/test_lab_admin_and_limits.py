@@ -1,0 +1,179 @@
+"""Remaining R3/R4 behaviour: first-admin bootstrap, the admin forms, the rate limiter on its own, and page chrome."""
+from __future__ import annotations
+
+import sqlite3
+
+import pytest
+from lab_support import DATA_KEY, PROBE_SAMPLES, SECRET, USERS, FakeClock
+
+from discern.lab.auth import enforce, require_role
+from discern.lab.context import SecurityContext
+from discern.lab.passwords import verify_password
+from discern.lab.ratelimit import RateLimiter, classify
+from discern.lab.settings import SecurityConfig
+from discern.research import BANNER
+
+HTML = {"accept": "text/html"}
+
+
+def fresh_config(tmp_path):
+    return SecurityConfig(require_login=True, rate_limit_enabled=False, bcrypt_rounds=4, db_path=tmp_path / "boot.db",
+                          secret_key=SECRET, data_key=DATA_KEY)
+
+
+# =========================================================================== first admin (Docker start-up)
+def test_the_first_admin_can_come_from_the_environment_once(tmp_path):
+    env = {"DISCERN_ADMIN_USER": "first_admin", "DISCERN_ADMIN_PASSWORD": "First-Admin-Pass-1"}
+    ctx = SecurityContext(fresh_config(tmp_path), environ=env)
+    row = ctx.store.get_user("first_admin")
+    assert row["role"] == "admin" and row["active"] and verify_password("First-Admin-Pass-1", row["password_hash"])
+    assert "First-Admin-Pass-1" not in repr(ctx.store.list_audit(50)) and ctx.store.list_audit(50)[0][0]["action"] == "user_create"
+    again = SecurityContext(fresh_config(tmp_path), environ={**env, "DISCERN_ADMIN_USER": "second_admin"})
+    assert again.store.count_users() == 1 and again.store.get_user("second_admin") is None   # only when the database is empty
+
+
+def test_a_weak_bootstrap_password_stops_start_up_and_no_variables_means_no_account(tmp_path):
+    with pytest.raises(ValueError):
+        SecurityContext(fresh_config(tmp_path), environ={"DISCERN_ADMIN_USER": "first_admin", "DISCERN_ADMIN_PASSWORD": "short"})
+    assert SecurityContext(fresh_config(tmp_path / "other"), environ={}).store.count_users() == 0
+
+
+# =========================================================================== admin forms
+def test_the_admin_can_change_a_role_disable_and_reset_a_password_from_the_page(lab):
+    admin = lab.login("admin")
+    tech_name, tech_password = USERS["technician"]
+    page = admin.post(f"/admin/users/{tech_name}", data={"role": "reviewer", "active": "", "password": ""}, headers=HTML)
+    assert page.status_code == 200 and f"User {tech_name} updated." in page.text
+    assert lab.ctx.store.get_user(tech_name)["role"] == "reviewer"
+    admin.post(f"/admin/users/{tech_name}", data={"role": "", "active": "", "password": "Brand-New-Pass-2026"}, headers=HTML)
+    assert lab.client().post("/api/auth/login", json={"username": tech_name, "password": tech_password}).status_code == 401
+    assert lab.client().post("/api/auth/login", json={"username": tech_name, "password": "Brand-New-Pass-2026"}).status_code == 200
+    admin.post(f"/admin/users/{tech_name}", data={"role": "", "active": "0", "password": ""}, headers=HTML)
+    assert lab.client().post("/api/auth/login", json={"username": tech_name, "password": "Brand-New-Pass-2026"}).status_code == 401
+    changes = [r["detail"] for r in lab.ctx.store.list_audit(50, action="user_update")[0]]
+    assert {frozenset(c["changed"]) for c in changes} == {frozenset({"role"}), frozenset({"password"}), frozenset({"active"})}
+    assert "Brand-New-Pass" not in repr(changes)
+
+
+def test_the_admin_forms_refuse_bad_changes_with_a_message_and_not_a_crash(lab):
+    admin = lab.login("admin")
+    me = USERS["admin"][0]
+    cases = [
+        (f"/admin/users/{me}", {"role": "reviewer", "active": "", "password": ""}, 422, "cannot disable or demote"),
+        (f"/admin/users/{me}", {"role": "", "active": "0", "password": ""}, 422, "cannot disable or demote"),
+        (f"/admin/users/{USERS['reviewer'][0]}", {"role": "", "active": "", "password": ""}, 422, "at least one"),
+        (f"/admin/users/{USERS['reviewer'][0]}", {"role": "root", "active": "", "password": ""}, 422, ""),
+        (f"/admin/users/{USERS['reviewer'][0]}", {"role": "", "active": "", "password": "short"}, 422, "10 to 128"),
+    ]
+    for path, data, status, text in cases:
+        response = admin.post(path, data=data, headers=HTML)
+        assert response.status_code == status and text in response.text and BANNER in response.text, (path, data)
+    assert admin.post("/admin/users/ghost_user", data={"role": "reviewer", "active": "", "password": ""}, headers=HTML).status_code == 404
+    assert admin.post(f"/admin/users/{me}", data={"role": "", "active": "", "password": "", "x": "1"}, headers=HTML).status_code == 422
+    bad_new = [{"username": "a b", "password": "Newbie-Pass-2026!", "role": "technician"},
+               {"username": "newbie_x", "password": "short", "role": "technician"},
+               {"username": "newbie_x", "password": "Newbie-Pass-2026!", "role": "root"},
+               {"username": "newbie_x", "password": "newbie_x-newbie_x", "role": "technician"}]
+    for data in bad_new:
+        assert admin.post("/admin/users", data=data, headers=HTML).status_code == 422, data
+    assert lab.ctx.store.get_user("newbie_x") is None
+
+
+def test_the_audit_page_filters_pages_and_refuses_odd_filters(lab):
+    admin = lab.login("admin")
+    for _ in range(3):
+        lab.login("technician")
+    page = admin.get("/admin/audit?action=login", headers=HTML)
+    assert page.status_code == 200 and "login" in page.text and "review_override" not in page.text.split("<tbody>")[1]
+    assert admin.get("/admin/audit?page=2", headers=HTML).status_code == 200
+    assert admin.get("/admin/audit?action=x%3By", headers=HTML).status_code == 422
+    assert admin.get("/admin/audit?page=0", headers=HTML).status_code == 422
+
+
+def test_unknown_samples_have_pages_that_say_so_and_bad_review_forms_are_refused(lab):
+    reviewer = lab.login("reviewer")
+    assert reviewer.get("/lab/samples/NOPE-1", headers=HTML).status_code == 404
+    assert reviewer.post("/lab/samples/NOPE-1/review", data={"decision": "accept", "reason": "checked fully"}, headers=HTML).status_code == 404
+    assert reviewer.post("/lab/samples/NOPE-1/review", json={"decision": "accept"}, headers=HTML).status_code == 415
+    assert reviewer.post("/lab/samples/NOPE-1/review", data={"decision": "accept", "reason": "ok", "x": "1"}, headers=HTML).status_code == 422
+    assert reviewer.post("/lab/samples/NOPE-1/review", content=b"\xff\xfe=1",
+                         headers={**HTML, "content-type": "application/x-www-form-urlencoded"}).status_code == 422
+    assert lab.client().post("/auth/login", data={"username": "", "password": ""}).status_code == 401      # empty form fields
+
+
+def test_the_queue_page_in_an_empty_workspace_and_the_json_form_of_the_sample_view(lab):
+    tech = lab.login("technician")
+    assert "No samples saved yet" in tech.get("/lab", headers=HTML).text
+    tech.post("/api/lab/samples", json=PROBE_SAMPLES)
+    assert tech.get("/lab?prevalence=0.2", headers=HTML).status_code == 200
+    assert tech.get("/lab?prevalence=2", headers=HTML).status_code == 422
+    assert tech.get("/api/lab/samples/LAB-R1?prevalence=0.1").json()["prevalence"] == 0.1
+
+
+# =========================================================================== page chrome and dependencies
+def test_navigation_shows_only_what_the_role_may_use(lab):
+    pages = {role: lab.login(role).get("/about", headers=HTML).text for role in USERS}
+    for role, html in pages.items():
+        assert "Lab workspace" in html and "Log out" in html and f"Signed in as <strong>{USERS[role][0]}</strong>" in html
+    assert "Audit log" not in pages["technician"] and "Audit log" not in pages["reviewer"]
+    assert "Audit log" in pages["admin"] and 'href="/admin/users"' in pages["admin"]
+
+
+def test_an_unknown_role_name_is_a_programming_error_not_a_silent_pass():
+    with pytest.raises(ValueError):
+        require_role("root")
+    with pytest.raises(ValueError):
+        enforce(None, "root")
+
+
+def test_page_chrome_survives_an_unreadable_user_table(lab, monkeypatch):
+    client = lab.login("technician")
+    assert "Log out" in client.get("/about", headers=HTML).text
+
+    def locked(*_args):
+        raise sqlite3.OperationalError("database is locked")
+
+    monkeypatch.setattr(lab.ctx.store, "get_user", locked)
+    page = client.get("/about", headers=HTML)                      # a public page still opens, as if signed out
+    assert page.status_code == 200 and "Log in" in page.text and BANNER in page.text
+    assert client.get("/api/lab/queue").status_code == 500          # a protected one fails closed with a generic message
+
+
+# =========================================================================== the rate limiter on its own
+def test_sliding_window_counts_and_forgets():
+    clock = FakeClock()
+    limiter = RateLimiter({"login": 2, "api": 3}, window=60, clock=clock)
+    assert [limiter.hit("a", "login")[0] for _ in range(3)] == [True, True, False]
+    assert limiter.hit("a", "login")[1] == 60
+    assert limiter.hit("b", "login")[0] is True                        # another client has its own count
+    assert limiter.hit("a", "api")[0] is True                          # and another bucket its own
+    clock.advance(30)
+    assert limiter.hit("a", "login") == (False, 30)
+    clock.advance(31)
+    assert limiter.hit("a", "login")[0] is True                        # the old hits have slid out
+    limiter.reset()
+    assert limiter.hit("a", "login")[0] is True
+
+
+def test_the_limiter_logs_a_refusal_once_per_window_and_cleans_up_after_itself():
+    clock = FakeClock()
+    limiter = RateLimiter({"api": 1}, window=60, clock=clock)
+    assert limiter.first_refusal_this_window("a", "api") is True
+    assert limiter.first_refusal_this_window("a", "api") is False
+    clock.advance(61)
+    assert limiter.first_refusal_this_window("a", "api") is True
+    for i in range(1000):                                              # the 1000th call triggers the clean-up
+        limiter.hit(f"client-{i}", "api")
+    clock.advance(61)
+    for i in range(1000):
+        limiter.hit(f"again-{i}", "api")
+    assert len(limiter._hits) <= 1001 and ("client-0", "api") not in limiter._hits
+
+
+def test_disabled_or_unlisted_buckets_never_block_and_paths_are_classified():
+    assert RateLimiter({"api": 1}, enabled=False).hit("a", "api") == (True, 0)
+    assert RateLimiter({"api": 1}).hit("a", "unknown-bucket") == (True, 0)
+    assert classify("POST", "/api/auth/login") == classify("POST", "/auth/login") == "login"
+    assert classify("POST", "/predict") == classify("POST", "/api/lab/samples") == classify("POST", "/queue") == "heavy"
+    assert classify("GET", "/lab") == classify("GET", "/api/admin/audit") == "api"
+    assert classify("GET", "/health") is None and classify("GET", "/static/app.css") is None

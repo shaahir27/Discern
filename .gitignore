@@ -17,3 +17,6 @@ scratch/
 build_discern_demo.py
 .archify/
 *.pdf
+data/lab/
+.env.*
+!.env.example

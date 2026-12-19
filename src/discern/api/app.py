@@ -1,15 +1,16 @@
 """Serve the fixed research archive and the local Jinja interface."""
 
+import logging
 from collections import OrderedDict
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from secrets import token_urlsafe
-from urllib.parse import parse_qs, urlencode
+from urllib.parse import parse_qs, quote, urlencode
 
 import numpy as np
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
@@ -22,6 +23,10 @@ from ..documentation import model_card
 from ..domains import attach_domain_tracks
 from ..grammar import valid_mutation
 from ..importers import detect_and_parse_upload
+from ..lab import service as lab_service
+from ..lab.auth import User, enforce, login_state, require_role
+from ..lab.context import build_context, security_context
+from ..lab.routes import register as register_lab
 from ..label_shift import deduplicate_patient_probabilities, estimate_prevalence_mlls
 from ..longitudinal import analyze_patient_timelines
 from ..panels import PANELS, audit_sample_panel
@@ -55,6 +60,9 @@ def asset_url(name: str) -> str:
 templates = Jinja2Templates(directory=UI / "templates")
 templates.env.globals.update(banner=BANNER, mode=MODE, max_csv_bytes=MAX_CSV_BYTES, asset_url=asset_url)
 UPLOAD_COOKIE = "discern_upload"
+log = logging.getLogger("discern.app")
+TECH = Depends(require_role("technician"))
+NO_STORE_PREFIXES = ("/result", "/patient/", "/api/patient/", "/lab", "/admin", "/api/lab", "/api/admin", "/api/auth", "/login", "/auth")
 DEFAULT_PREVALENCE = 0.05
 
 
@@ -74,9 +82,12 @@ class UploadedBatch:
 @asynccontextmanager
 async def lifespan(api: FastAPI) -> AsyncIterator[None]:
     root = workspace()
+    # Sample IDs travel in URLs, so the server's access log stays off even if it is started without --no-access-log.
+    logging.getLogger("uvicorn.access").disabled = True
     api.state.archive = Archive(root)
     api.state.predictor = Predictor(root / "models/lr_model", root / "results", config_path=root / "config.yaml")
     api.state.uploads = OrderedDict()
+    api.state.security = build_context(root)   # refuses to start if login is on and a key is missing (D034)
     yield
     api.state.uploads.clear()
 
@@ -91,7 +102,7 @@ async def research_header(request: Request, call_next: Callable[[Request], Await
     response.headers["X-Research-Use"] = BANNER
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Content-Security-Policy"] = "default-src 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"
-    if request.method == "POST" or "batch" in request.query_params or request.url.path.startswith(("/result", "/patient/", "/api/patient/")):
+    if request.method == "POST" or "batch" in request.query_params or request.url.path.startswith(NO_STORE_PREFIXES):
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -99,6 +110,9 @@ async def research_header(request: Request, call_next: Callable[[Request], Await
 @app.exception_handler(StarletteHTTPException)
 async def http_error(request: Request, error: StarletteHTTPException) -> Response:
     accept = request.headers.get("accept", "")
+    if error.status_code == 401 and "text/html" in accept:
+        target = request.url.path + (f"?{request.url.query}" if request.url.query else "")
+        return RedirectResponse("/login?next=" + quote(target) if request.method == "GET" else "/login", status_code=303)
     if "text/html" in accept:
         title = "Page not found" if error.status_code == 404 else f"Error {error.status_code}"
         response = render(
@@ -153,6 +167,9 @@ def get_uploads(request: Request) -> OrderedDict:
 
 
 def render(request: Request, name: str, *, status: int = 200, **context: object) -> Response:
+    user, login_enabled = login_state(request)
+    context.setdefault("user", user)
+    context.setdefault("login_enabled", login_enabled)
     return templates.TemplateResponse(request=request, name=f"{name}.html", context=context, status_code=status)
 
 
@@ -221,7 +238,7 @@ def evidence(request: Request, gene: str, mutation: str) -> dict:
 
 
 @app.post("/predict")
-async def predict_api(request: Request, payload: PredictRequest) -> dict:
+async def predict_api(request: Request, payload: PredictRequest, _user: User | None = TECH) -> dict:
     predictor: Predictor = get_predictor(request)
     variants = [{"gene": v.gene, "mutation": v.mutation, "frs": v.frs} for v in payload.variants]
     result = predictor.predict(
@@ -235,7 +252,7 @@ async def predict_api(request: Request, payload: PredictRequest) -> dict:
 
 
 @app.post("/batch")
-async def batch(request: Request) -> Response:
+async def batch(request: Request, _user: User | None = TECH) -> Response:
     media_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
     if media_type not in {
         "text/csv", "text/plain", "text/tab-separated-values",
@@ -295,17 +312,17 @@ async def form_csv(request: Request) -> tuple[bytes, str, str]:
 
 
 @app.post("/review", response_class=HTMLResponse)
-async def review(request: Request) -> Response:
+async def review(request: Request, _user: User | None = TECH) -> Response:
     return await review_upload(request, single_redirect=True)
 
 
 @app.post("/queue", response_class=HTMLResponse)
-async def queue_import(request: Request) -> Response:
+async def queue_import(request: Request, _user: User | None = TECH) -> Response:
     return await review_upload(request, single_redirect=False)
 
 
 @app.post("/longitudinal-example")
-async def open_longitudinal_example(request: Request) -> Response:
+async def open_longitudinal_example(request: Request, _user: User | None = TECH) -> Response:
     return await review_upload(request, single_redirect=False, illustrative=True)
 
 
@@ -332,6 +349,7 @@ async def review_upload(request: Request, *, single_redirect: bool, illustrative
             score_upload, rows, predictor,
         )
         quality["novel_review"] = novel_variants(records)
+        lab_saved = await save_to_lab(request, records, rows, predictor)
     except UploadError as error:
         if single_redirect:
             return sample_home(request, error)
@@ -345,6 +363,8 @@ async def review_upload(request: Request, *, single_redirect: bool, illustrative
     uploads[batch_id] = UploadedBatch(
         batch_id, owner, quality, records, timelines, prevalence, queue_rows, alerts, illustrative,
     )
+    if lab_saved is not None:
+        quality["lab_saved"] = lab_saved
     # shortcut: per-process cache for the local, single-worker explorer, use shared storage for multi-worker hosting.
     if len(uploads) > 16:
         uploads.popitem(last=False)
@@ -360,6 +380,24 @@ async def review_upload(request: Request, *, single_redirect: bool, illustrative
     response.set_cookie(UPLOAD_COOKIE, owner, httponly=True, samesite="strict",
                         secure=request.url.scheme == "https")
     return response
+
+
+async def save_to_lab(request: Request, records: dict[str, dict], samples: dict[str, dict], predictor: Predictor) -> list[dict] | None:
+    """Keep the scored samples in the encrypted lab workspace. None when login (and so storage) is off.
+    A storage fault is logged without sample data and does not stop the page."""
+    user = getattr(request.state, "user", None)
+    if user is None:
+        return None
+    ctx = security_context(request)
+    if ctx.store is None:
+        return None
+    try:
+        return await run_in_threadpool(
+            lab_service.ingest, ctx, user, records, {sid: sample["assay"] for sid, sample in samples.items()}, predictor,
+        )
+    except Exception:
+        log.exception("could not save the upload to the lab workspace")
+        return None
 
 
 def parse_upload(payload: bytes, assay: str, data: Archive, *, filename: str = "") -> tuple[dict[str, dict], dict, bool]:
@@ -547,6 +585,7 @@ def result(
     manual_prevalence = prevalence
     prevalence = DEFAULT_PREVALENCE if prevalence is None else prevalence
     if batch is not None:
+        enforce(request, "technician")
         upload = uploaded_batch(request, batch)
         if upload is None or sample_id not in upload.records:
             return render(request, "error", status=404, title="Upload unavailable", active="home",
@@ -581,6 +620,7 @@ def result(
 @app.get("/queue", response_class=HTMLResponse)
 def queue(request: Request, scope: str = "all", download: bool = False, batch: str | None = None) -> Response:
     if batch is not None:
+        enforce(request, "technician")
         upload = uploaded_batch(request, batch)
         if upload is None:
             return render(request, "error", status=404, title="Upload unavailable", active="queue",
@@ -603,7 +643,7 @@ def render_uploaded_queue(request: Request, upload: UploadedBatch, batch_id: str
 
 
 @app.get("/patient/{patient_id}", response_class=HTMLResponse)
-def patient_timeline_view(request: Request, patient_id: str, batch: str | None = None) -> Response:
+def patient_timeline_view(request: Request, patient_id: str, batch: str | None = None, _user: User | None = TECH) -> Response:
     upload = uploaded_batch(request, batch)
     if upload is None or patient_id not in upload.timelines:
         return render(request, "error", status=404, title="Patient timeline unavailable", active="queue",
@@ -614,7 +654,7 @@ def patient_timeline_view(request: Request, patient_id: str, batch: str | None =
 
 
 @app.get("/api/patient/{patient_id}")
-def api_patient_timeline(request: Request, patient_id: str, batch: str | None = None) -> dict:
+def api_patient_timeline(request: Request, patient_id: str, batch: str | None = None, _user: User | None = TECH) -> dict:
     upload = uploaded_batch(request, batch)
     if upload is None or patient_id not in upload.timelines:
         raise HTTPException(404, "Patient timeline unavailable.")
@@ -689,3 +729,6 @@ def panels_page(request: Request) -> Response:
 @app.get("/about", response_class=HTMLResponse)
 def about(request: Request) -> Response:
     return render(request, "about", title="About Discern", active="about")
+
+
+register_lab(app, render=render, get_predictor=get_predictor, score_upload=score_upload)

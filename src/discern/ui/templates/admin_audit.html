@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-heading">
+  <h1>Audit log</h1>
+  <p>Who did what and when. Sample IDs appear here; variants, reasons and passwords never do.</p>
+</header>
+<section class="panel" aria-labelledby="chain-title">
+  <h2 id="chain-title">Tamper check</h2>
+  {% if verdict.ok %}
+    <p class="alert alert-info" role="status">The chain is intact: {{ verdict.checked }} entries checked.</p>
+  {% else %}
+    <p class="alert alert-warning" role="alert">The chain is broken at entry {{ verdict.first_bad_id }}. An entry was changed or removed.</p>
+  {% endif %}
+  <p class="fine">Latest chain value: {{ verdict.latest_hash[:16] }}. Write it down elsewhere to also detect removal of the newest entries.</p>
+</section>
+<section class="panel" aria-labelledby="entries-title">
+  <div class="section-heading"><h2 id="entries-title">Entries ({{ total }})</h2></div>
+  <form method="get" action="/admin/audit" class="form-stack">
+    <div class="field"><label for="action">Filter by action (for example login, review_override)</label><input class="lab-input" id="action" name="action" value="{{ action }}" maxlength="40" pattern="[a-z_]{1,40}"></div>
+    <button type="submit" class="secondary">Filter</button>
+  </form>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Audit entries">
+    <table>
+      <thead><tr><th scope="col">When (UTC)</th><th scope="col">User</th><th scope="col">Role</th><th scope="col">Action</th><th scope="col">Outcome</th><th scope="col">Details</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr><td>{{ r.ts }}</td><td>{{ r.username }}</td><td>{{ r.role }}</td><td>{{ r.action }}</td><td>{{ r.outcome }}</td>
+            <td>{% for k, v in r.detail.items() %}{{ k }}: {{ v if v is not iterable or v is string else v|join(", ") }}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>
+      {% else %}
+        <tr><td colspan="6">No entries.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <nav class="tabs" aria-label="Pages">
+    {% if page > 1 %}<a href="/admin/audit?page={{ page - 1 }}{% if action %}&amp;action={{ action|urlencode }}{% endif %}">Newer</a>{% endif %}
+    {% if page * per_page < total %}<a href="/admin/audit?page={{ page + 1 }}{% if action %}&amp;action={{ action|urlencode }}{% endif %}">Older</a>{% endif %}
+  </nav>
+</section>
+{% endblock %}

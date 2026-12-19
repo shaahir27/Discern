@@ -249,13 +249,23 @@ Discern needs Python 3.12 (the `discern` conda environment) and the pinned depen
 pip install -e .
 ```
 
+**First run: login and encrypted storage** (once; see [docs/SECURITY.md](docs/SECURITY.md)):
+
+```bash
+python scripts/init_security.py    # writes a git-ignored .env with random keys, creates 3 accounts, prints passwords ONCE
+```
+
 **Web app** (dashboard at `http://127.0.0.1:8000`):
 
 ```bash
 make app
 # or directly:
-uvicorn discern.api.app:app --port 8000
+python -m uvicorn discern.api.app:app --app-dir src --port 8000 --no-access-log
+# Windows: .\serve.ps1  (runs the one-time setup if there is no .env)
 ```
+
+With login on (the default) the app refuses to start if `DISCERN_SECRET_KEY` or `DISCERN_DATA_KEY` is missing. Set
+`DISCERN_REQUIRE_LOGIN=0` only for development.
 
 **Command line:**
 
@@ -266,13 +276,41 @@ discern eval --all                           # run the evaluation pipeline
 discern verify                               # run the acceptance checks
 ```
 
-**REST API** (offline, no auth, no request logging):
+**REST API** (offline, no request logging). Archive endpoints are public; anything that takes or returns uploaded
+data needs a login (cookie from `/login`, or `Authorization: Bearer <token>` from `POST /api/auth/login`):
 
-- `POST /predict` — one isolate; JSON body with `sample_id`, `prevalence`, and `variants[]`.
-- `POST /batch` — a long-format CSV; returns per-isolate calls and a ranked queue for the unresolved ones.
+- `POST /predict` — one isolate; JSON body with `sample_id`, `prevalence`, and `variants[]`. *(technician and above)*
+- `POST /batch` — a long-format CSV; returns per-isolate calls and a ranked queue for the unresolved ones. *(technician and above)*
 - `GET /evidence/{gene}/{mutation}` — the evidence card for one variant.
 - `GET /replay/{sample_id}` — a held-out out-of-fold record.
 - `GET /health` — status plus the frozen model and data-manifest hashes.
+- `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`
+- `POST /api/lab/samples`, `GET /api/lab/queue`, `GET /api/lab/samples/{id}`, `GET /api/lab/samples/{id}/report.pdf` *(technician)*;
+  `POST /api/lab/samples/{id}/review` *(reviewer)*
+- `GET`/`POST /api/admin/users`, `PATCH /api/admin/users/{name}`, `GET /api/admin/audit`, `GET /api/admin/audit/verify` *(admin)*
+
+A wrong role gets 403, no login gets 401, and too many requests get 429 with `Retry-After`.
+
+**Lab workspace** (`/lab`, after login): uploads made while signed in are kept in an encrypted local database.
+The page ranks samples still marked "Send for lab test" by model probability, a reviewer accepts or overrides a call
+with a reason (every change is kept and audited), and each sample has a PDF lab report. Admins manage users at
+`/admin/users` and read the tamper-checked audit log at `/admin/audit`.
+
+| Role | Can do |
+|---|---|
+| technician | upload and score, view the queue and samples, download reports |
+| reviewer | everything above, plus accept or override a call |
+| admin | everything above, plus users and the audit log |
+
+| Environment variable | Meaning |
+|---|---|
+| `DISCERN_SECRET_KEY` | signs sessions (32 or more characters); `.env` or environment only |
+| `DISCERN_DATA_KEY` | encrypts stored data (base64 of 32 random bytes); `.env` or environment only |
+| `DISCERN_ENV_FILE` | path of the key file, to keep it out of a synced folder |
+| `DISCERN_REQUIRE_LOGIN`, `DISCERN_RATE_LIMIT` | `0` switches login or rate limits off (development) |
+| `DISCERN_ADMIN_USER`, `DISCERN_ADMIN_PASSWORD` | optional first admin on first start (Docker) |
+
+Docker: `docker run --env-file .env -v discern-lab:/app/data/lab -p 8000:8000 <image>`.
 
 The web UI adds `/result`, `/queue`, `/priority`, `/performance`, `/model-card`, and `/about`, plus
 batch views for patient timelines and surveillance.
@@ -306,6 +344,7 @@ Stated plainly, because a triage tool that hides its limits is not trustworthy:
 ```bash
 make verify    # 14 pre-registered acceptance checks (recomputed from results/*.json)
 make test      # run the pytest suite
+python -m pytest tests/test_lab_security.py tests/test_lab_storage.py tests/test_lab_workflow.py -q   # login, roles, storage, workflow
 ```
 
 Or directly: `python eval/verify.py` and `pytest tests/ -q`. The verifier recomputes every tolerance
@@ -319,6 +358,7 @@ tolerance, the rule is to stop and report it, not to tune the model until it pas
 - [Model card](docs/MODEL_CARD.md) — intended use, safety boundaries, evaluation, and limitations.
 - [Results compendium](docs/RESULTS.md) — the tables behind every number above.
 - [Glossary](docs/GLOSSARY.md) — the clinical-genomics terms used here.
+- [Security and the lab workspace](docs/SECURITY.md) — roles, encryption, rate limits, the audit log and what is not claimed.
 - [Decisions and pre-registration](docs/DECISIONS.md) — what was locked before each experiment, and the
   no-tuning commitment.
 

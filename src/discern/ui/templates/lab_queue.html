@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="page-heading">
+  <h1>Lab workspace</h1>
+  <p>Saved samples ranked for laboratory testing. Samples still marked "Send for lab test" come first, highest model probability first.</p>
+</header>
+<section class="panel" aria-labelledby="lab-queue-title">
+  <div class="section-heading">
+    <h2 id="lab-queue-title">Priority queue</h2>
+    <a href="/">Add samples</a>
+  </div>
+  <p class="fine" role="status">{{ rows|length }} saved samples, {{ ranked }} waiting for a laboratory test, {{ pending }} not yet reviewed.
+    Probability is shown at a laboratory prevalence of {{ "%.1f"|format(prevalence * 100) }}% (a placeholder: use your own).</p>
+  <form method="get" action="/lab" class="form-stack">
+    <div class="field">
+      <label for="prevalence">Laboratory prevalence (0.001 to 0.5)</label>
+      <input class="lab-input" id="prevalence" name="prevalence" type="number" min="0.001" max="0.5" step="0.001" value="{{ prevalence }}">
+    </div>
+    <button type="submit" class="secondary">Update probabilities</button>
+  </form>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Priority queue">
+    <table class="queue-table">
+      <thead>
+        <tr>
+          <th scope="col" class="num">Rank</th>
+          <th scope="col">Sample ID</th>
+          <th scope="col">System call</th>
+          <th scope="col">Final call</th>
+          <th scope="col">Review</th>
+          <th scope="col" class="num">Probability</th>
+          <th scope="col">Warnings</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for row in rows %}
+        <tr>
+          <td class="num">{% if row.rank %}<span class="rank-pill">#{{ row.rank }}</span>{% else %}—{% endif %}</td>
+          <td><a href="/lab/samples/{{ row.sample_id|urlencode }}">{{ row.sample_id }}</a></td>
+          <td><span class="status status-{{ row.system_call }}">{{ row.system_label }}</span></td>
+          <td><span class="status status-{{ row.final_call }}">{{ row.final_label }}</span></td>
+          <td>{{ {"pending": "Not yet reviewed", "accepted": "Accepted", "overridden": "Overridden"}[row.status] }}{% if row.decided_by %} <span class="fine">by {{ row.decided_by }}</span>{% endif %}</td>
+          <td class="num">{{ "%.1f"|format(row.probability * 100) }}%</td>
+          <td>{{ row.warnings|length }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7">No samples saved yet. Upload a file on the home page while you are logged in, and its samples appear here.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
