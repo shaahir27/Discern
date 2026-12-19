@@ -506,14 +506,27 @@ if (fileInput) {
     fileInput.setAttribute("aria-describedby", zone ? "upload-help file-status" : "file-status");
     if (submit) submit.disabled = false;
     inspectUpload("");
-    if (!/\.(csv|tsv|json|vcf)$/i.test(file.name) || !file.size || file.size > maxBytes) {
-      setStatus("Choose a non-empty CSV, TSV, JSON, or VCF file of up to " + maxBytes / 1048576 + " MiB.", true);
+    if (!/\.(csv|tsv|json|vcf|vcf\.gz)$/i.test(file.name) || !file.size || file.size > maxBytes) {
+      setStatus("Choose a non-empty CSV, TSV, JSON, VCF, or VCF.GZ file of up to " + maxBytes / 1048576 + " MiB.", true);
       return;
     }
     if (submit) submit.disabled = true;
     setStatus("Reading file…");
     try {
-      const text = await file.text();
+      let text;
+      if (file.name.toLowerCase().endsWith(".gz")) {
+        if (typeof DecompressionStream === "undefined") {
+          setStatus("This browser cannot decompress .vcf.gz directly. Upload an uncompressed .vcf or use POST /batch.", true);
+          return;
+        }
+        text = await new Response(file.stream().pipeThrough(new DecompressionStream("gzip"))).text();
+        if (new Blob([text]).size > maxBytes) {
+          setStatus("Decompressed VCF exceeds the " + maxBytes / 1048576 + " MiB limit.", true);
+          return;
+        }
+      } else {
+        text = await file.text();
+      }
       if (current !== selection) return;
       if (!text.trim()) {
         setStatus("This CSV is empty. Choose a file that contains a recorded sample.", true);
@@ -521,7 +534,7 @@ if (fileInput) {
         return;
       }
       contents.value = text;
-      filename.value = file.name;
+      filename.value = file.name.toLowerCase().endsWith(".gz") ? file.name.slice(0, -3) : file.name;
       setStatus(file.name + " is ready to check.");
       inspectUpload(text);
     } catch {

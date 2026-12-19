@@ -236,16 +236,19 @@ async def predict_api(request: Request, payload: PredictRequest) -> dict:
 
 @app.post("/batch")
 async def batch(request: Request) -> Response:
-    if request.headers.get("content-type", "").split(";", 1)[0].strip().lower() != "text/csv":
+    media_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    if media_type not in {
+        "text/csv", "text/plain", "text/tab-separated-values",
+        "application/octet-stream", "application/gzip", "application/x-gzip",
+    }:
         raise UploadError("unsupported_media_type", "Send a text/csv body containing recorded sample IDs or variant profiles.", status=415)
     data = archive(request)
     payload = await small_body(request)
     parsed = await run_in_threadpool(parse_upload, payload, "wgs", data)
-    samples, _quality, archived = parsed
+    samples, quality, archived = parsed
     if archived:
         return queue_csv(data.queue(data.imported_ids(payload)))
-    headers, _ = read_batch(payload)
-    if headers == ["sample_id"]:
+    if quality.get("format") == "roster":
         return queue_csv(data.queue(data.imported_ids(payload)))
     predictor: Predictor = get_predictor(request)
     _records, queue_rows, _timelines, _prevalence, _alerts = await run_in_threadpool(

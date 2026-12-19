@@ -156,3 +156,29 @@ def test_b6_content_negotiated_errors():
         r_default = client.get("/nonexistent-endpoint")
         assert r_default.status_code == 404
         assert "application/json" in r_default.headers["content-type"]
+
+
+def test_batch_endpoint_accepts_vcf_gzip_vcf_and_deeplex_csv():
+    import gzip
+
+    vcf_path = Path("demo/synthetic_100_samples.vcf")
+    vcf_bytes = vcf_path.read_bytes()
+    deeplex_csv = b"Sample ID,Gene name,AA change,Freq (%)\nDPX-1,Rv0678,141_ins_c,95\n"
+
+    with TestClient(app) as client:
+        for ctype, payload in (
+            ("text/csv", vcf_bytes),
+            ("text/plain", vcf_bytes),
+            ("application/gzip", gzip.compress(vcf_bytes)),
+        ):
+            r_vcf = client.post("/batch", content=payload, headers={"Content-Type": ctype})
+            assert r_vcf.status_code == 200, (ctype, r_vcf.text)
+            rows = list(csv.DictReader(io.StringIO(r_vcf.text)))
+            assert len(rows) == 100
+            assert all(float(row["probability"]) >= 0.0 for row in rows)
+            assert BANNER in r_vcf.text
+
+        r_dpx = client.post("/batch", content=deeplex_csv, headers={"Content-Type": "text/csv"})
+        assert r_dpx.status_code == 200
+        dpx_rows = list(csv.DictReader(io.StringIO(r_dpx.text)))
+        assert len(dpx_rows) == 1 and dpx_rows[0]["call"] == "R"

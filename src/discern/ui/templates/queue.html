@@ -15,8 +15,8 @@
 <details class="import-panel panel"{% if error %} open{% endif %}>
   <summary class="button">Upload a batch</summary>
   <form action="/queue" method="post" class="form-stack">
-    <label for="csv-file">Open a CSV, TSV, JSON, or VCF file</label>
-    <input id="csv-file" type="file" accept=".csv,.tsv,.json,.vcf,text/csv,text/tab-separated-values,application/json" data-max-bytes="{{ max_csv_bytes }}" aria-describedby="file-status">
+    <label for="csv-file">Open a CSV, TSV, JSON, VCF, or VCF.GZ file</label>
+    <input id="csv-file" type="file" accept=".csv,.tsv,.json,.vcf,.vcf.gz,.gz,text/csv,text/tab-separated-values,application/json" data-max-bytes="{{ max_csv_bytes }}" aria-describedby="file-status">
     <p id="file-status" class="fine" role="status"></p>
     <p class="fine" data-format-status hidden></p>
     <details class="paste-input">

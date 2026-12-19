@@ -78,8 +78,10 @@ def left_align(cds: str, name: str) -> str:
         return f"{p}_ins_{b.lower()}"
     m = _DEL.match(name)
     if m:
+        if not del_matches_reference(cds, name):
+            return name
         p, n = int(m.group(1)), len(m.group(2))
-        while p > 1 and cds[p - 2] == cds[p - 2 + n]:
+        while p > 1 and p - 2 + n < len(cds) and cds[p - 2] == cds[p - 2 + n]:
             p -= 1
         return f"{p}_del_{cds[p - 1: p - 1 + n].lower()}"
     return name
