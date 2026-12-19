@@ -506,6 +506,30 @@ Descriptive · [Source JSON](../results/models/svm_tuned/e21_tuned_cv/results.js
 
 [metrics.csv](../results/models/svm_tuned/e21_tuned_cv/metrics.csv) · [best_params_per_fold.csv](../results/models/svm_tuned/e21_tuned_cv/best_params_per_fold.csv)
 
+## calibration/e34_calibration
+
+Descriptive · [Source JSON](../results/approaches/calibration/e34_calibration/results.json)
+
+| Metric | Observed | Expected | Tolerance |
+|---|---|---|---|
+| `n_isolates` | 11868 | — | — |
+| `bins` | 10 | — | — |
+| `pooled_ece` | 0.007513965690329177 | — | — |
+| `pooled_brier` | 0.03376671951684148 | — | — |
+| `pooled_mean_predicted` | 0.07281619268694879 | — | — |
+| `pooled_observed_rate` | 0.07296932928884395 | — | — |
+| `cryptic_ece` | 0.0295481941761548 | — | — |
+| `cryptic_brier` | 0.014857681920097987 | — | — |
+| `cryptic_mean_predicted` | 0.03730230478900981 | — | — |
+| `cryptic_observed_rate` | 0.007754110612855008 | — | — |
+| `nicd_ece` | 0.2732829000454061 | — | — |
+| `nicd_brier` | 0.20765188999411144 | — | — |
+| `nicd_mean_predicted` | 0.3993975123257279 | — | — |
+| `nicd_observed_rate` | 0.6726804123711341 | — | — |
+| `pooled_ece_below_0.03` | True | — | — |
+
+[reliability.csv](../results/approaches/calibration/e34_calibration/reliability.csv)
+
 ## catalogue/e03_s1_catalogue_cv
 
 Passed · [Source JSON](../results/approaches/catalogue/e03_s1_catalogue_cv/results.json)
@@ -1162,6 +1186,34 @@ The comparison uses unequal numbers of sample labels at the same K. Unrevealed s
 | `info_gain_minus_count_K50` | 0.010590015128593033 | — | — |
 
 [resolution_curves.csv](../results/approaches/voi_queue/e15_label_reveal_sim/resolution_curves.csv) · [info_gain_ranking.csv](../results/approaches/voi_queue/e15_label_reveal_sim/info_gain_ranking.csv)
+
+## who_agreement/e33_who_agreement
+
+Descriptive · [Source JSON](../results/approaches/who_agreement/e33_who_agreement/results.json)
+
+| Metric | Observed | Expected | Tolerance |
+|---|---|---|---|
+| `who_cut_primary` | 0.75 | — | — |
+| `pass_mark` | 0.9 | — | — |
+| `s1_A_sens_vs_who` | 0.830122591943958 | — | — |
+| `s1_A_spec_vs_who` | 0.9627186956123477 | — | — |
+| `s1_A_both_at_least_0.90` | False | — | — |
+| `km_A_sens_vs_who` | 0.7857142857142857 | — | — |
+| `km_A_spec_vs_who` | 0.7850467289719626 | — | — |
+| `s1_B_sens_vs_who` | 0.9982486865148862 | — | — |
+| `s1_B_spec_vs_who` | 0.9665659063845379 | — | — |
+| `s1_B_both_at_least_0.90` | True | — | — |
+| `km_B_sens_vs_who` | 1.0 | — | — |
+| `km_B_spec_vs_who` | 0.787716955941255 | — | — |
+| `s1_n_who_R` | 571 | — | — |
+| `s1_n_who_S` | 10917 | — | — |
+| `s1_n_who_U_excluded` | 380 | — | — |
+| `s1_A_sens_vs_who_cut0.1` | 0.8339670468948035 | — | — |
+| `s1_A_spec_vs_who_cut0.1` | 0.9902949213229059 | — | — |
+| `s1_B_sens_vs_who_cut0.1` | 0.9936628643852978 | — | — |
+| `s1_B_spec_vs_who_cut0.1` | 0.9905775935173844 | — | — |
+
+[agreement.csv](../results/approaches/who_agreement/e33_who_agreement/agreement.csv)
 
 ## who_baseline/e02_who_as_is_frs0.1
 

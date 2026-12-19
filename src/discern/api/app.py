@@ -41,6 +41,7 @@ from ..research import (
     workspace,
 )
 from ..surveillance import batch_recurrence_audit
+from ..validation import build as build_validation
 from .schemas import PredictRequest
 
 UI = Path(__file__).resolve().parents[1] / "ui"
@@ -327,6 +328,7 @@ async def review_upload(request: Request, *, single_redirect: bool, illustrative
         records, queue_rows, timelines, prevalence, alerts = await run_in_threadpool(
             score_upload, rows, predictor,
         )
+        quality["novel_review"] = novel_variants(records)
     except UploadError as error:
         if single_redirect:
             return sample_home(request, error)
@@ -415,6 +417,17 @@ def parse_upload(payload: bytes, assay: str, data: Archive, *, filename: str = "
                 "gene": row["gene"], "mutation": row["mutation"], "frs": float(row["frs"]),
             })
     return samples, quality, False
+
+
+def novel_variants(records: dict[str, dict]) -> list[dict]:
+    """Variants with no carriers in the study data: listed for a person to review, never guessed at."""
+    found = []
+    for sid, record in records.items():
+        for card in record["evidence"]:
+            if card["n_carriers"] == 0:
+                found.append({"sample_id": sid, "variant": card["variant"], "frs": card["frs"],
+                              "reason": "Not seen in the study data, so there is no evidence to base a call on."})
+    return found[:200]
 
 
 def score_upload(samples: dict[str, dict], predictor: Predictor) -> tuple[dict, list, dict, dict, list]:
@@ -629,6 +642,16 @@ def performance(
     return render(request, "performance", title="Performance archive", active="performance",
                   approaches=reports.approaches, report=report, record=record, table=table,
                   names=names, columns=columns, rows=rows, more=more, page=page)
+
+
+@app.get("/validation", response_class=HTMLResponse)
+def validation_page(request: Request) -> Response:
+    try:
+        view = build_validation(archive(request).reports)
+    except (KeyError, FileNotFoundError):
+        return render(request, "error", status=404, title="Validation unavailable", active="validation",
+                      detail="Run eval/e33_who_agreement.py and eval/e34_calibration.py first.")
+    return render(request, "validation", title="Validation metrics", active="validation", v=view)
 
 
 @app.get("/model-card", response_class=HTMLResponse)

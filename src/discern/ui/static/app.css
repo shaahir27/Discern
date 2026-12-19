@@ -1595,3 +1595,10 @@ th[data-sortable] {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
+
+/* Validation page */
+.calibration-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 16px; margin: 14px 0; }
+.calibration-figures figure { margin: 0; }
+.reliability-chart { width: 100%; height: auto; max-width: 28rem; display: block; }
+.calibration-key { list-style: none; padding: 0; display: grid; gap: 4px; }
+.calibration-key .swatch { display: inline-block; width: 12px; height: 12px; margin-inline-end: 6px; vertical-align: -1px; }

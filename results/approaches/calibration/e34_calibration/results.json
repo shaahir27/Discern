@@ -1,0 +1,47 @@
+{
+  "model": "calibration",
+  "test": "e34_calibration",
+  "timestamp": "2026-12-19T04:01:41.835629+00:00",
+  "git_commit": "1a9e144",
+  "data_manifest_sha256": "40a4ac904529c836e1f37fda4a03ea6a310dcbed0680f7d865c61b6a8a26bb86",
+  "versions": {
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "catomatic": "0.2.3",
+    "piezo": "0.9.2",
+    "pyarrow": "26.0.1"
+  },
+  "observed": {
+    "n_isolates": 11868,
+    "bins": 10,
+    "pooled_ece": 0.007513965690329177,
+    "pooled_brier": 0.03376671951684148,
+    "pooled_mean_predicted": 0.07281619268694879,
+    "pooled_observed_rate": 0.07296932928884395,
+    "cryptic_ece": 0.0295481941761548,
+    "cryptic_brier": 0.014857681920097987,
+    "cryptic_mean_predicted": 0.03730230478900981,
+    "cryptic_observed_rate": 0.007754110612855008,
+    "nicd_ece": 0.2732829000454061,
+    "nicd_brier": 0.20765188999411144,
+    "nicd_mean_predicted": 0.3993975123257279,
+    "nicd_observed_rate": 0.6726804123711341,
+    "pooled_ece_below_0.03": true
+  },
+  "expected": {},
+  "tolerance": {},
+  "diff": {},
+  "within_tol": {},
+  "pass_all": null,
+  "method": "Patient-grouped 5-fold out-of-fold calibrated probabilities (results/oof_predictions.parquet), 10 quantile bins, observed resistance rate with Wilson 95% intervals; ECE as in E10.",
+  "interpretation": "Pooled calibration at the training prevalence (7.3%). Per-source rows show that calibration does not transfer between a low-prevalence and a resistance-enriched source.",
+  "caveats": "Valid only at the training prevalence; at another prevalence the probability must be corrected (see E10). NICD is enriched for resistance, so read per-source rows.",
+  "reproduce": "python eval/e34_calibration.py",
+  "supports": "Hackathon R2 check 4 (calibration plot of predicted vs observed resistance).",
+  "csv_files": [
+    "reliability.csv"
+  ],
+  "extra": {}
+}

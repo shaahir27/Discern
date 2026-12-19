@@ -1,0 +1,51 @@
+{
+  "model": "who_agreement",
+  "test": "e33_who_agreement",
+  "timestamp": "2026-12-19T04:00:44.678155+00:00",
+  "git_commit": "1a9e144",
+  "data_manifest_sha256": "40a4ac904529c836e1f37fda4a03ea6a310dcbed0680f7d865c61b6a8a26bb86",
+  "versions": {
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "catomatic": "0.2.3",
+    "piezo": "0.9.2",
+    "pyarrow": "26.0.1"
+  },
+  "observed": {
+    "who_cut_primary": 0.75,
+    "pass_mark": 0.9,
+    "s1_A_sens_vs_who": 0.830122591943958,
+    "s1_A_spec_vs_who": 0.9627186956123477,
+    "s1_A_both_at_least_0.90": false,
+    "km_A_sens_vs_who": 0.7857142857142857,
+    "km_A_spec_vs_who": 0.7850467289719626,
+    "s1_B_sens_vs_who": 0.9982486865148862,
+    "s1_B_spec_vs_who": 0.9665659063845379,
+    "s1_B_both_at_least_0.90": true,
+    "km_B_sens_vs_who": 1.0,
+    "km_B_spec_vs_who": 0.787716955941255,
+    "s1_n_who_R": 571,
+    "s1_n_who_S": 10917,
+    "s1_n_who_U_excluded": 380,
+    "s1_A_sens_vs_who_cut0.1": 0.8339670468948035,
+    "s1_A_spec_vs_who_cut0.1": 0.9902949213229059,
+    "s1_B_sens_vs_who_cut0.1": 0.9936628643852978,
+    "s1_B_spec_vs_who_cut0.1": 0.9905775935173844
+  },
+  "expected": {},
+  "tolerance": {},
+  "diff": {},
+  "within_tol": {},
+  "pass_all": null,
+  "method": "Reference = WHO v2 catalogue call per isolate (E02 rule, cut 0.75 primary, 0.1 secondary; WHO U excluded). Output A = Discern final catalogue call (S1: out-of-fold calls; KM: production catalogue; a U counts as a disagreement). Output B = calibrated model p >= t_bin (S1: per-fold t_bin; KM: production t_bin). Wilson 95% intervals. Locked in docs/DECISIONS.md D028 before this run.",
+  "interpretation": "Concordance with the WHO catalogue, NOT accuracy against the laboratory test. Accuracy against lab phenotype is E03/E04/E_km and stays below 90% sensitivity.",
+  "caveats": "WHO v2 may have been built partly from these CRyPTIC isolates, so agreement is not independent. Discern's catalogue uses the same method family on the same kind of data. No thresholds were tuned.",
+  "reproduce": "python eval/e33_who_agreement.py",
+  "supports": "Hackathon R2 check 1 (agreement with the WHO catalogue on held-out data).",
+  "csv_files": [
+    "agreement.csv"
+  ],
+  "extra": {}
+}

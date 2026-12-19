@@ -542,3 +542,25 @@ Decision. The documented E22 enhanced figures are treated as **not reproducible*
 **E22 now writes a registered result.** The old before-values are kept beside each record as `before_offset_fix.json`. The documented E22 figures (0.90578 and 0.68166) are not reproducible and are replaced.
 
 **Still open.** The recognition-helix range (62, 68) has no verified source (D027). It feeds `rec_helix` in E08 and E22 and the alpha4 label in the interface. Replacing it needs a pre-registered decision about which range is correct. E08's subset (312 samples, 143 sets) still differs from the roughly 328 and 170 in AGENTS.md section 11.1.
+
+
+## D028 — R2 pre-registration: agreement with the WHO v2 catalogue, and calibration (locked 2026-12-19T03:58:36Z, before any WHO-agreement number was computed)
+
+**Question.** Hackathon requirement R2 asks for "sensitivity ≥ 90% and specificity ≥ 90% vs the WHO mutation catalogue on held-out data", a calibration plot, contributing variants per prediction, and flags for unknown variants.
+
+**Reading chosen (decided with the user): the reference is the WHO v2 catalogue's own call.** This is *concordance with WHO*, not accuracy against the lab. Accuracy against lab phenotype is reported next to it, separately labelled, and is not replaced by it (E03, E04, E_km).
+
+**Definitions (fixed now).**
+1. WHO call per isolate: the E02 rule (`who_as_is`): non-synonymous, non-null variants with allele fraction ≥ cut; R if any variant R, else U if any U, else S; an exception counts as S.
+2. Primary cut: **0.75**. It is the stricter major-allele reading and the first listed in E02. Secondary cut: **0.1**. Both are reported; the primary is not changed after seeing results.
+3. Reference classes: WHO R and WHO S. Isolates with WHO U have no reference label and are excluded from the primary figures (their number is reported).
+4. Discern outputs compared:
+   - **A. Final call** (the catalogue call that Discern issues): S1 out-of-fold calls from `results/oof_predictions.parquet`; external cohort: production catalogue. Sensitivity = P(call R | WHO R). Specificity = P(call S | WHO S). **A Discern U counts as a disagreement** (primary, conservative). Secondary: firm calls only (U excluded).
+   - **B. Risk model, two-class**: p ≥ t_bin. S1: the t_bin of each fold (`thresholds_per_fold.csv`, chosen on that fold's training data). External cohort: the production t_bin. Sensitivity = P(model R | WHO R); specificity = P(model S | WHO S).
+5. Held-out data: S1 patient-grouped out-of-fold (11,868 isolates; also split by source) and the external KM cohort (792 isolates, zero training overlap).
+6. Pass mark: sensitivity ≥ 0.90 **and** specificity ≥ 0.90, judged on the primary (cut 0.75, U counted as disagreement), for output A and for output B separately, on S1. The external cohort is reported as a check. Wilson 95% intervals.
+7. **No threshold, model, catalogue or feature change is allowed to reach a pass mark.** If a figure is below 0.90 it is reported as below 0.90.
+
+**Caveats written in advance.** (a) WHO v2 may have been built from data that includes CRyPTIC isolates in these samples, so agreement is not an independent accuracy test. (b) Discern's catalogue is built with the same method family on the same kind of data, so high concordance is expected and says little about clinical correctness. (c) The lab-phenotype sensitivity is below 90% (E03, E04) and stays so.
+
+**Calibration (fixed now).** 10 quantile bins of the S1 out-of-fold calibrated probability (the ECE convention of E10), observed resistance rate per bin, pooled and per source, plus ECE and Brier. Probabilities hold at the training prevalence only (section 10 of AGENTS.md); the plot says so. Pooled binned reliability error must be below 0.03 (AGENTS.md test 6); if it is not, report it.
