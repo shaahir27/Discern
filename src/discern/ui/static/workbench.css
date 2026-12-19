@@ -543,6 +543,12 @@
   margin-top: 6px;
 }
 
+/* The Discern mark on the light sheet (sign-in and error pages): the traced logo, filled, no outline animation */
+.page-mark { display: block; width: 56px; height: auto; margin: 0 0 18px; }
+.page-mark .mk-green, .page-mark .mk-green-rung { fill: #4A8D6E; }
+.page-mark .mk-grey, .page-mark .mk-grey-rung { fill: #7B8792; }
+.page-mark .mk-dark, .page-mark .mk-dark-cap { fill: #2C333D; }
+
 /* Queue Sorting & Controls */
 .queue-table th[data-sortable] { padding-block: 0; cursor: auto; }
 .queue-table .sort-button {

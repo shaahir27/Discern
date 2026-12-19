@@ -1,6 +1,8 @@
 {% extends "base.html" %}
+{% from "brandmark.html" import brand_mark %}
 {% block content %}
 <section class="error-state" aria-labelledby="error-title">
+  {{ brand_mark('page-mark') }}
   <h1 id="error-title">{{ title }}</h1>
   <p>{{ t.x(detail) }}</p>
   {% set recovery = {'queue': ('/queue', 'err.back_queue'), 'performance': ('/performance', 'err.back_performance'), 'panels': ('/about', 'err.back_about')} %}
