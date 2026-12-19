@@ -114,7 +114,7 @@ If you trace a clinical upload or research click from top to bottom in the diagr
 
 2. **Second Layer — Privacy & Validation Gatekeeper (`PERIMETER`):**
    - Nothing enters the biological engines until it crosses the FastAPI gatekeeper ([app.py](src/discern/api/app.py), [schemas.py](src/discern/api/schemas.py)).
-   - Raw CSV uploads face a strict `16,384`-byte decoded limit (`MAX_CSV_BYTES`), PHI header blocking in `quality.py` (rejecting columns like `patient_name`, `mrn`, `dob`), and HGVS syntax normalization (`p.Arg50Gln -> R50Q`). (Note: standalone DNA sequence canonicalization [`IndelIndex`](src/discern/indel_canon.py) exists in the repo as an unwired utility module and is not yet invoked by `importers.py` at runtime.)
+   - Raw CSV uploads face a strict `4 MiB` decoded limit (`MAX_CSV_BYTES`), PHI header blocking in `quality.py` (rejecting columns like `patient_name`, `mrn`, `dob`), and HGVS syntax normalization (`p.Arg50Gln -> R50Q`). Rv0678 indels are canonicalized in the live predictor through [`IndelIndex`](src/discern/indel_canon.py).
    - If any row fails parsing or grammar validation, `UploadError` stops processing immediately and returns line/column coordinates with **zero echoed sample text** and **zero server access logging**.
 
 3. **Third Layer — Split Decision Authority (`CORE`):**
@@ -348,9 +348,9 @@ sequenceDiagram
     participant Store as Archive or Batch LRU
 
     Client->>Gate: POST /review or /queue with CSV, TSV, or JSON
-    Note over Gate: Verify content-type and 48 KiB form ceiling
+    Note over Gate: Verify content-type and 3*4MiB + 3*255 + 64 byte form ceiling
     Gate->>Importer: detect_and_parse_upload(raw, assay_override)
-    alt Invalid format, PHI header, over 16 KiB, or bad FRS
+    alt Invalid format, PHI header, over 4 MiB, or bad FRS
         Importer-->>Gate: Raise UploadError (line and col only, no echo)
         Gate-->>Client: 413 or 422 response with Cache-Control no-store
     else Matches bundled demo/held_out_samples.csv IDs
@@ -379,7 +379,7 @@ sequenceDiagram
 
 Read the sequence diagram vertically from `Step 1` at the top to `Step 13` at the bottom — each `alt` block is a strict mutually exclusive fork in how Discern protects patient privacy and prevents training-data leakage:
 
-1. **Ingress Shield (`Steps 1–3`):** Whether the user submits a paste box or file upload on `/review` or `/queue`, `form_csv()` verifies `Content-Type == application/x-www-form-urlencoded`, streams at most `3 * 16 KiB + 3 * 255 + 64` bytes (allowing worst-case percent-encoding of a `16,384`-byte CSV without ever buffering huge uploads into RAM), checks UTF-8 encoding strictly, validates filename hygiene (`<= 255` bytes, no `/`, `\`, or NUL), and delegates to `detect_and_parse_upload()`.
+1. **Ingress Shield (`Steps 1–3`):** Whether the user submits a paste box or file upload on `/review` or `/queue`, `form_csv()` verifies `Content-Type == application/x-www-form-urlencoded`, streams at most `3 * 4 MiB + 3 * 255 + 64` bytes (allowing worst-case percent-encoding of a `4 MiB` CSV), checks UTF-8 encoding strictly, validates filename hygiene (`<= 255` bytes, no `/`, `\`, or NUL), and delegates to `detect_and_parse_upload()`.
 2. **Fork 1 — Fail-Closed Input Rejection (`Steps 4–5`):** If headers look like Protected Health Information (`patient_name`, `mrn`, `dob`, etc.), columns fail schema checks, or an allele fraction falls outside `[0, 1]`, `UploadError` aborts immediately. Crucially, error messages report only sanitized hints (`line` + `column`) — **never echoing back raw cell strings** so accidental PHI cannot bounce into browser history or HTTP logs, and `Cache-Control: no-store` forbids browser disk caching.
 3. **Fork 2 — Held-Out Archive Replay Route (`Steps 6–8`):** If every `sample_id` in an uploaded standard CSV matches the bundled replay roster (`demo/held_out_samples.csv`), Discern **bypasses the live `Predictor` completely** and reads frozen cross-validated records from `Archive` (`oof_predictions.parquet`). Why? Because the production model was trained on all `11,868` samples; scoring a bundled sample with the production model would display optimistic in-sample fit rather than honest out-of-fold generalization!
 4. **Fork 3 — Ephemeral Live Scoring & Owner Cookie Isolation (`Steps 9–13`):**
@@ -469,7 +469,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    UP["Raw Upload Bytes (at most 16 KiB CSV / TSV / JSON)"] --> DEC{"importers.detect_and_parse_upload"}
+    UP["Raw Upload Bytes (at most 4 MiB CSV / TSV / JSON)"] --> DEC{"importers.detect_and_parse_upload"}
     DEC -->|"JSON w/ dr_variants or other_variants"| TBP["Parse TB-Profiler JSON (protein/DNA + VCF freq / total_depth)"]
     DEC -->|"Deeplex headers (Gene, Mutation/AA, %)"| DPX["Parse Deeplex CSV (scale % /100 cleanly even below 1.0%)"]
     DEC -->|"AmPORE headers / wf-tb-amr TSV"| AMP["Parse AmPORE TSV/CSV (infer filename sample_id if missing)"]
@@ -490,7 +490,7 @@ flowchart TD
    - **CSV tables** with commercial headers (`Gene`, `Mutation`/`AA change`, `%`) route to the **Deeplex Myc-TB parser**. Notice `_fraction(..., table=True)` handles a notoriously tricky real-world quirk: `0.95` stays `0.95` (`95%`), while `45` divides by `100 -> 0.45`, and explicit `"%"` divides cleanly!
    - **TSV/CSV files** from Oxford Nanopore (`wf-tb-amr` / `AmPORE-TB`) strip headers cleanly and infer a valid `sample_id` from the sanitized filename if a column is omitted.
    - **Discern native CSVs** accept either 4 required columns (`sample_id,gene,mutation,frs`) or 6 longitudinal columns (`+ patient_id, collection_date`).
-2. **Syntax Translation (`hgvs_to_garc`) & Standalone Indel Utility (`IndelIndex`):** First `hgvs_to_garc()` converts HGVS notation (`p.Arg50Gln -> R50Q`, `p.Glu13* -> Q13!`, `c.-11C>A -> c-11a`, `c.192dupG -> 192_ins_g`) and passes parsed mutations to `grammar.valid_mutation`. Separately, [`IndelIndex`](src/discern/indel_canon.py) is preserved in the repo as a standalone, unwired utility module that hashes edited `498`-nt `RV0678_CDS` sequences for future homopolymer left-alignment reconciliation.
+2. **Syntax Translation (`hgvs_to_garc`) & Indel Canonicalization (`IndelIndex`):** First `hgvs_to_garc()` converts HGVS notation (`p.Arg50Gln -> R50Q`, `p.Glu13* -> E13!`, `c.-11C>A -> c-11a`, `c.192dupG -> 192_ins_g`) and passes parsed mutations to `grammar.valid_mutation`. The live predictor then uses [`IndelIndex`](src/discern/indel_canon.py) to reconcile equivalent Rv0678 indel spellings against the edited `RV0678_CDS` sequence.
 3. **Grammar Parsing & Independent Hygiene Score (`grammar.py` + `quality.py`):** `classify()` attaches `IS_SYN`, `IS_NULL`, domain flags, and amino-acid positions, while `check_csv_quality()` inspects raw bytes separately to catch PHI column headers (`patient_name`, `mrn`, `dob`), duplicate rows, invalid `FRS`, or unparseable dates without silently altering clinical predictions.
 
 ### 5.5 Pipeline 5 — Decision Call & Epistatic Veto State Machine (`stateDiagram-v2`, `decision.py` + `mechanism.py`)

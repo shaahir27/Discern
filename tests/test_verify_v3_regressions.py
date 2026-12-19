@@ -30,7 +30,7 @@ def veto_driver(predictor: Predictor) -> str:
     return name.split("@", 1)[1]
 
 
-@pytest.mark.parametrize("suffix", ["1_ins_1", "12_del_1"])
+@pytest.mark.parametrize("suffix", ["1_ins_1", "141_ins_1", "12_del_1", "25_del_2"])
 def test_numeric_length_indel_is_not_synonymous(suffix):
     assert valid_mutation(suffix)
     flags = classify(suffix)
@@ -41,8 +41,22 @@ def test_numeric_length_indel_is_not_synonymous(suffix):
 def test_no_change_notation_stays_synonymous():
     assert valid_mutation("M15=")
     assert classify("M15=")["IS_SYN"]
-    assert classify("a-11a")["IS_SYN"]
+    for suffix in ("a-11a", "c-11c"):
+        assert valid_mutation(suffix)
+        flags = classify(suffix)
+        assert not flags["IS_SYN"]
+        assert flags["is_prom"]
     assert classify("M15Z")["IS_NULL"]
+
+
+def test_promoter_import_keeps_row_and_accounts_for_out_of_scope_row():
+    payload = b"gene,change,freq\nRv0678,c-11c,0.5\nunrelated,p.Ala2Val,0.5\n"
+    parsed = detect_and_parse_upload(payload)
+
+    assert [row["mutation"] for row in parsed["rows"]] == ["c-11c"]
+    accounting = parsed["row_accounting"]
+    assert accounting["input"] == accounting["retained"] + accounting["outside_target_genes"]
+    assert accounting == {"input": 2, "retained": 1, "outside_target_genes": 1}
 
 
 def test_hgvs_deletion_preserves_range_without_stated_bases():
