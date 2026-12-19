@@ -63,7 +63,7 @@ def mutation_position(suffix: str) -> int | None:
 def classify(suffix: str) -> dict:
     """Return parsing flags for a mutation suffix (the part after GENE@)."""
     is_indel = bool(_INDEL.search(suffix))
-    is_syn = bool(suffix) and not is_indel and (suffix[0] == suffix[-1] or suffix.endswith("="))
+    is_syn = bool(_MIS.match(suffix) and suffix[0] == suffix[-1]) or suffix.endswith("=")
     is_null = suffix.endswith("Z")
     ok = not is_syn and not is_null
     is_stop = ok and suffix.endswith("!")
