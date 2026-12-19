@@ -124,11 +124,18 @@ def _fraction(value: object, line: int, *, percent: bool = False, table: bool = 
 
 def detect_and_parse_upload(payload: bytes, filename: str = "") -> dict:
     """Identify supported lab exports and normalize their reported variant rows."""
+    from .vcf import looks_like_vcf, parse_vcf
+
+    stem = re.sub(r"[^A-Za-z0-9_-]", "_", Path(filename).stem.split(".")[0])[:40] or "sample"
+    if payload[:2] == b"\x1f\x8b":
+        return parse_vcf(payload, default_sample=stem)
     try:
         text = payload.decode("utf-8-sig").strip()
     except UnicodeError:
         raise UploadError("invalid_encoding", "Save the export as UTF-8 and try again.") from None
     default_id = re.sub(r"[^A-Za-z0-9_.-]", "_", Path(filename).stem.split(".")[0])[:64] or "sample"
+    if looks_like_vcf(text):
+        return parse_vcf(text, default_sample=stem)
     if not text:
         return {"format": "empty", "inferred_assay": "wgs", "rows": [], "sample_ids": []}
     if text.startswith("{"):

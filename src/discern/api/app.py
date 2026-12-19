@@ -385,6 +385,8 @@ def parse_upload(payload: bytes, assay: str, data: Archive, *, filename: str = "
                                   line=issue["line"], column=issue["field"])
         quality["format"] = parsed["format"]
         quality["row_accounting"] = parsed.get("row_accounting")
+        if parsed.get("vcf_report"):
+            quality["vcf"] = {**parsed["vcf_report"], "needs_review": parsed["needs_review"][:200]}
     metadata = parsed.get("metadata", {})
     samples: dict[str, dict] = {}
     for sample_id in sample_ids:

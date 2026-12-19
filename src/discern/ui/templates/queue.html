@@ -15,8 +15,8 @@
 <details class="import-panel panel"{% if error %} open{% endif %}>
   <summary class="button">Upload a batch</summary>
   <form action="/queue" method="post" class="form-stack">
-    <label for="csv-file">Open a CSV, TSV, or JSON file</label>
-    <input id="csv-file" type="file" accept=".csv,.tsv,.json,text/csv,text/tab-separated-values,application/json" data-max-bytes="{{ max_csv_bytes }}" aria-describedby="file-status">
+    <label for="csv-file">Open a CSV, TSV, JSON, or VCF file</label>
+    <input id="csv-file" type="file" accept=".csv,.tsv,.json,.vcf,text/csv,text/tab-separated-values,application/json" data-max-bytes="{{ max_csv_bytes }}" aria-describedby="file-status">
     <p id="file-status" class="fine" role="status"></p>
     <p class="fine" data-format-status hidden></p>
     <details class="paste-input">
@@ -137,6 +137,36 @@
     </details>
   {% else %}
     <p class="quality-clean-note">✓ 100% complete. All required fields present and valid across the batch.</p>
+  {% endif %}
+  {% if upload_quality.vcf %}
+  {% set v = upload_quality.vcf %}
+  <h3>VCF reading summary</h3>
+  <dl class="facts quality-facts">
+    <div><dt>Samples</dt><dd>{{ v.samples }}</dd></div>
+    <div><dt>Records read</dt><dd>{{ v.records }}</dd></div>
+    <div><dt>In the 5 genes</dt><dd>{{ v.in_target_genes }}</dd></div>
+    <div><dt>Outside the 5 genes</dt><dd>{{ v.outside_target_genes }}</dd></div>
+    <div><dt>Named variants</dt><dd>{{ v.named_variants }}</dd></div>
+    <div><dt>Synonymous (ignored)</dt><dd>{{ v.synonymous }}</dd></div>
+    <div><dt>Failed a caller filter</dt><dd>{{ v.filtered }}</dd></div>
+  </dl>
+  {% if v.needs_review %}
+  <details class="quality-issues-details" open>
+    <summary>{{ v.needs_review|length }} variant(s) flagged for review (not named, not scored)</summary>
+    <p class="fine">These changes are inside the target genes but could not be named safely, so Discern does not guess. Check them by hand.</p>
+    <div class="table-scroll">
+      <table class="quality-issues-table">
+        <thead><tr><th scope="col">Sample</th><th scope="col">Gene</th><th scope="col">Position</th><th scope="col">Change</th><th scope="col">Fraction</th><th scope="col">Why</th></tr></thead>
+        <tbody>
+          {% for item in v.needs_review %}
+          <tr><td>{{ item.sample_id }}</td><td>{{ item.gene }}</td><td>{{ item.position }}</td>
+              <td><code>{{ item.ref[:20] }} &rarr; {{ item.alt[:20] }}</code></td><td>{{ item.frs }}</td><td>{{ item.reason }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+  {% endif %}
   {% endif %}
 </section>
 {% endif %}

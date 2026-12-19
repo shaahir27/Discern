@@ -39,7 +39,7 @@ REPORTS = {
     "p1_sweep": "pillar1_posterior/e31_floor_aggregation_sweep",
     "p1_candidates": "pillar1_posterior/e32_epistasis_hill_split",
 }
-MAX_CSV_BYTES = 16_384
+MAX_CSV_BYTES = 4 * 1024 * 1024  # 4 MiB: room for a multi-sample VCF; 100 profiles are about 3 KiB per sample
 PRIVATE_HEADERS = {"uniqueid", "sample_id", "subjid", "accession", "run_accession"}
 PROFILE_COLUMNS = ["sample_id", "gene", "mutation", "frs"]
 OPTIONAL_PROFILE_COLUMNS = {"patient_id", "collection_date", "assay"}

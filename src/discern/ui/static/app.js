@@ -462,7 +462,9 @@ if (fileInput) {
        columns.length === 1 || columns[1] === "banner");
     let label = text.trim() ? "Discern CSV" : "";
     let inferred = assay?.options[0]?.value ?? "wgs";
-    if (header.startsWith("{")) {
+    if (header.startsWith("##fileformat=VCF") || header.startsWith("#CHROM")) {
+      label = "VCF (coordinate-based, H37Rv)";
+    } else if (header.startsWith("{")) {
       label = "TB-Profiler JSON";
     } else if (!isDiscern && (/freq.*%|variant frequency|gene name/i.test(header))) {
       label = "Deeplex CSV";
@@ -504,8 +506,8 @@ if (fileInput) {
     fileInput.setAttribute("aria-describedby", zone ? "upload-help file-status" : "file-status");
     if (submit) submit.disabled = false;
     inspectUpload("");
-    if (!/\.(csv|tsv|json)$/i.test(file.name) || !file.size || file.size > maxBytes) {
-      setStatus("Choose a non-empty CSV, TSV, or JSON file of up to " + maxBytes / 1024 + " KiB.", true);
+    if (!/\.(csv|tsv|json|vcf)$/i.test(file.name) || !file.size || file.size > maxBytes) {
+      setStatus("Choose a non-empty CSV, TSV, JSON, or VCF file of up to " + maxBytes / 1048576 + " MiB.", true);
       return;
     }
     if (submit) submit.disabled = true;
