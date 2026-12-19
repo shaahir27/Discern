@@ -186,6 +186,40 @@ def test_single_sample_unnameable_vcf_variant_reaches_result_page():
     assert "start codon change" in response.text
 
 
+def test_single_sample_vcf_opens_its_result_page():
+    g = G["Rv0678"]
+    ref = RV0678_CDS[140]
+    payload = vcf([
+        f"NC_000962.3\t{g.lo + 140}\t.\t{ref}\t{ref}C\t60\tPASS\t.\tGT:AF\t1:1.0",
+    ], ("TEST7",))
+    with TestClient(app) as client:
+        response = client.post("/review", data={"csv": payload, "filename": "test7.vcf", "assay": "wgs"})
+
+    assert response.status_code == 200
+    assert response.history and response.history[0].status_code == 303
+    assert response.url.path == "/result"
+    assert response.url.params["sample_id"] == "TEST7"
+    assert "Bedaquiline result" in response.text
+    assert "TEST7" in response.text
+
+
+def test_symbolic_deletion_is_flagged_on_final_result_not_scored():
+    from fastapi.testclient import TestClient
+
+    payload = vcf([
+        "NC_000962.3\t779000\t.\tG\t<DEL>\t60\tPASS\t.\tGT:AF\t1:1.0",
+    ])
+    with TestClient(app) as client:
+        response = client.post("/review", data={"csv": payload, "filename": "test6.vcf", "assay": "wgs"})
+
+    assert response.status_code == 200
+    assert "Send for lab test" in response.text
+    assert "VCF variants requiring review" in response.text
+    assert "symbolic or missing allele" in response.text
+    assert "They were not scored" in response.text
+    assert "Rv0678@779000" not in response.text
+
+
 def test_multisample_vcf_review_state_is_scoped_to_affected_sample():
     from fastapi.testclient import TestClient
 
