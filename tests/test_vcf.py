@@ -228,3 +228,38 @@ def test_100_sample_vcf_end_to_end_under_a_minute():
     assert elapsed < 60
     counts = Counter(r["mutation"] for r in parse_vcf(payload)["rows"])
     assert counts["141_ins_c"] > 0 and counts["c-11a"] > 0
+
+
+def test_pepq_and_rv0678_indels_align_between_vcf_and_catalogue():
+    from discern.decision import Predictor
+
+    pepq = G["pepQ"]
+    # Coding base 150 insertion of 'c' sits in a C-homopolymer (archive stores pepQ@150_ins_c as R;
+    # VCF left-aligns it to pepQ@149_ins_c). Verify VCF and CSV produce identical prediction and evidence.
+    anchor_pos = pos_of(pepq, 151)
+    anchor = pepq.genomic[anchor_pos - pepq.g_lo]
+    rec = f"NC_000962.3\t{anchor_pos}\t.\t{anchor}\t{anchor}G\t60\tPASS\t.\tGT:AF\t1:1.0"
+    parsed = parse_vcf(vcf([rec], samples=("PEPQ_VCF",)))
+    assert parsed["rows"] == [{"sample_id": "PEPQ_VCF", "gene": "pepQ", "mutation": "149_ins_c", "frs": 1.0}]
+
+    predictor = Predictor()
+    from_vcf = predictor.predict([{"gene": "pepQ", "mutation": parsed["rows"][0]["mutation"], "frs": 1.0}])
+    from_cat = predictor.predict([{"gene": "pepQ", "mutation": "150_ins_c", "frs": 1.0}])
+    assert from_vcf["call"] == from_cat["call"] == "R"
+    assert from_vcf["tier_a"]["variant_calls"][0]["variant"] == "pepQ@150_ins_c"
+    assert from_vcf["evidence"] == from_cat["evidence"]
+    assert from_vcf["model"] == from_cat["model"]
+
+    # Equivalent archived Rv0678 aliases (1 carrier 137_ins_g vs 15 carriers 136_ins_g) also unify cleanly.
+    rv_alias = predictor.predict([{"gene": "Rv0678", "mutation": "137_ins_g", "frs": 1.0}])
+    rv_canon = predictor.predict([{"gene": "Rv0678", "mutation": "136_ins_g", "frs": 1.0}])
+    assert rv_alias["tier_a"]["variant_calls"][0]["variant"] == "Rv0678@136_ins_g"
+    assert rv_alias["evidence"] == rv_canon["evidence"]
+    assert rv_alias["model"] == rv_canon["model"]
+
+
+def test_ui_file_inputs_accept_compressed_vcf():
+    with TestClient(app) as client:
+        for route in ("/", "/queue"):
+            html = client.get(route).text
+            assert ".vcf.gz" in html

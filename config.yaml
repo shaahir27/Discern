@@ -37,4 +37,4 @@ enhanced:
   epistatic_veto: true
   shrinkage: false
   conformal: false
-  pillar1_context: true
+  pillar1_context: false

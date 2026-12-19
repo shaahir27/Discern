@@ -12,10 +12,10 @@
         <span class="file-icon" aria-hidden="true"></span>
         <div class="dropzone-content">
           <label for="csv-file" class="pick-file"><strong>Choose file</strong><span>or drop it here</span></label>
-          <input id="csv-file" type="file" accept=".csv,.tsv,.json,.vcf,text/csv,text/tab-separated-values,application/json" data-max-bytes="{{ max_csv_bytes }}" aria-describedby="upload-help file-status{% if error %} upload-error{% endif %}"{% if error %} aria-invalid="true"{% endif %}>
+          <input id="csv-file" type="file" accept=".csv,.tsv,.json,.vcf,.vcf.gz,.gz,text/csv,text/tab-separated-values,application/json" data-max-bytes="{{ max_csv_bytes }}" aria-describedby="upload-help file-status{% if error %} upload-error{% endif %}"{% if error %} aria-invalid="true"{% endif %}>
         </div>
       </div>
-      <p id="upload-help" class="fine">CSV, TSV, TB-Profiler JSON, or VCF (H37Rv, NC_000962.3). Up to {{ max_csv_bytes // 1048576 }} MiB.</p>
+      <p id="upload-help" class="fine">CSV, TSV, TB-Profiler JSON, or VCF / VCF.GZ (H37Rv, NC_000962.3). Up to {{ max_csv_bytes // 1048576 }} MiB.</p>
       <p id="file-status" class="fine" role="status"></p>
       <p class="fine" data-format-status hidden></p>
 

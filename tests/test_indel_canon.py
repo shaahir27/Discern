@@ -100,3 +100,10 @@ def test_hgvs_known_spellings_to_training_variants():
 
     assert hgvs_indel_to_garc(CDS, "c.209del") == "209_del_a"
     assert left_align(CDS, "198_ins_g") == "192_ins_g"
+
+
+def test_left_align_guards_boundary_and_invalid_deletions():
+    tail = CDS[-4:].lower()
+    assert left_align(CDS, f"{len(CDS) - 3}_del_{tail}")
+    # Oversized / mismatched deletion must return unchanged without raising IndexError.
+    assert left_align(CDS, f"{len(CDS) - 1}_del_aaaaa") == f"{len(CDS) - 1}_del_aaaaa"

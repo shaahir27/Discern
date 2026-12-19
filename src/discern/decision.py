@@ -23,6 +23,7 @@ from .model import score
 from .panels import PANELS, audit_sample_panel
 from .pillar1_context import Pillar1Context
 from .prevalence import adjust, archived_predictive_values
+from .vcf import genes as vcf_genes
 
 GENES = {"Rv0678", "atpE", "pepQ", "mmpL5", "mmpS5"}
 CORE = {"Rv0678", "atpE", "pepQ"}
@@ -44,22 +45,29 @@ class Predictor:
         self.art = joblib.load(models_dir / "bdq_lr.joblib")
         self.rc = piezo.ResistanceCatalogue(str(models_dir / "catalogue_bdq.csv"))
         self.ev = EvidenceStore(models_dir / "evidence_store.csv")
-        evidence_counts = {
-            mutation.split("@", 1)[1]: int(n)
-            for mutation, n in self.ev.df["n_carriers"].items()
-            if mutation.startswith("Rv0678@")
-        }
         catalogue = pd.read_csv(models_dir / "catalogue_bdq.csv", usecols=["MUTATION", "PREDICTION"])
-        named_grades: dict[str, set[str]] = {}
-        for name, grade in catalogue.itertuples(index=False, name=None):
-            if name.startswith("Rv0678@"):
-                suffix = name.split("@", 1)[1]
-                sequence = apply_garc(RV0678_CDS, suffix)
-                if sequence is not None:
-                    named_grades.setdefault(sequence, set()).add(grade)
-                    evidence_counts.setdefault(suffix, 0)
-        self.indels = IndelIndex(RV0678_CDS, evidence_counts, evidence_counts)
-        self.ambiguous_indels = {sequence for sequence, grades in named_grades.items() if len(grades) > 1}
+        gene_cds = {g.name: g.cds for g in vcf_genes()}
+        self.indels_by_gene: dict[str, IndelIndex] = {}
+        self.ambiguous_by_gene: dict[str, set[str]] = {}
+        for gene_name, cds in gene_cds.items():
+            counts = {
+                mutation.split("@", 1)[1]: int(n)
+                for mutation, n in self.ev.df["n_carriers"].items()
+                if mutation.startswith(f"{gene_name}@")
+            }
+            named_grades: dict[str, set[str]] = {}
+            prefix = f"{gene_name}@"
+            for name, grade in catalogue.itertuples(index=False, name=None):
+                if name.startswith(prefix):
+                    suffix = name.split("@", 1)[1]
+                    sequence = apply_garc(cds, suffix)
+                    if sequence is not None:
+                        named_grades.setdefault(sequence, set()).add(grade)
+                        counts.setdefault(suffix, 0)
+            self.indels_by_gene[gene_name] = IndelIndex(cds, counts, counts)
+            self.ambiguous_by_gene[gene_name] = {seq for seq, grades in named_grades.items() if len(grades) > 1}
+        self.indels = self.indels_by_gene["Rv0678"]
+        self.ambiguous_indels = self.ambiguous_by_gene["Rv0678"]
         self.meta = json.loads((models_dir / "metadata.json").read_text(encoding="utf-8"))
         self.catver = json.loads((models_dir / "catalogue_version.json").read_text(encoding="utf-8"))
         self.pi_tr = float(self.art["pi_tr"])
@@ -115,19 +123,24 @@ class Predictor:
         self.u_p = replay.loc[replay.cat_call == "U", "p"].values
 
     def canonical_mutation(self, gene: str, mutation: str) -> tuple[str, bool]:
-        """Return the archive's name for an equivalent Rv0678 coding indel, and whether the spelling is ambiguous.
+        """Return the archive's name for an equivalent coding indel, and whether the spelling is ambiguous.
 
-        One identity serves the catalogue, the features, the evidence lookup, and the reason codes. A name the
-        archive already holds is kept. A name whose sequence matches curated names that disagree on the grade
-        keeps the submitted spelling and is reported as ambiguous.
+        One identity serves the catalogue, the features, the evidence lookup, and the reason codes. Any
+        equivalent coding indel across all five BDQ genes resolves by edited CDS sequence to the
+        highest-evidence archived spelling; sequences matching curated names with conflicting grades
+        keep the submitted spelling and are flagged ambiguous.
         """
         suffix = mutation.split("@")[-1]
-        if gene != "Rv0678" or self.ev.has(f"{gene}@{suffix}"):
+        index = self.indels_by_gene.get(gene)
+        if index is None:
             return suffix, False
-        sequence = apply_garc(RV0678_CDS, suffix)
-        if sequence in self.ambiguous_indels:
+        sequence = apply_garc(index.cds, suffix)
+        if sequence is None:
+            return suffix, False
+        ambiguous = self.ambiguous_indels if gene == "Rv0678" else self.ambiguous_by_gene.get(gene, set())
+        if sequence in ambiguous:
             return suffix, True
-        return self.indels.by_seq.get(sequence, suffix), False
+        return index.by_seq.get(sequence, suffix), False
 
     def _mutation_rows(self, variants, sample_id):
         rows = {}
