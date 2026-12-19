@@ -733,3 +733,149 @@ Everything under "Acceptance" above is met by automated tests (`tests/test_lab_s
 **Known limits, stated in `docs/SECURITY.md`:** no TLS, no multi-factor login, no lockout beyond the login rate limit (counted per address, so a shared address shares the budget), no key rotation, single-process rate limiter, a body sent without a `Content-Length` header is not stopped by the size check on the JSON endpoints, the admin is not separated from review duty, and the audit chain cannot show that the newest rows were removed unless the latest chain value was written down elsewhere. The Docker image changes were written but the image was not built here.
 
 **Not run:** a coverage figure for the whole backend (only the new package was measured), and the Lighthouse, language and 360 px checks, which belong to R5.
+
+## D035 - R5 (Telugu and Hindi, alerts that work without reading, 360 px layout, onboarding) (locked 2026-12-19T10:30:29Z, before the code was written)
+
+**Source of the pass rules.** The four "Done when" checks for R5 in the Phase-2 requirements PDF. These are software requirements, not model results, so the evidence is automated tests, a headless-browser measurement and a Lighthouse run, not a metric.
+
+**Languages and switch.** English (default), Telugu (te) and Hindi (hi). The choice is kept in a plain cookie (`discern_lang`, a preference only) and set by a link in the top bar on every page (`/language/{code}?next=`, `next` limited to a local path). The page `<html lang>` follows the choice, so screen readers and browsers pick the right voice and font. Texts live in three catalogues (`src/discern/i18n/en.json`, `te.json`, `hi.json`), keyed identically; a missing key falls back to English and a test fails if any key is missing, empty, has different `{placeholders}` between languages, or if a Telugu or Hindi text contains no Telugu or Devanagari letters (apart from a short allow-list of names that stay in Latin).
+
+**What "all screens" means here (stated now so it cannot be bent later).** *Fully translated* (the main flow and every screen a lab user or admin works in): top bar, navigation, banner, check-a-sample, result, review queue, lab workspace, sample page, login, users, audit log, error page, onboarding, and the messages the scripts write. *Chrome only* (title, navigation, banner, and a note that the body is English): the study pages `validation`, `performance`, `model-card`, `about`, `priority`, `panels` and the patient-timeline body. These hold long statistical prose that I will not translate without a reviewer who can check the statistics wording. Gene names, variant names, sample IDs, file formats, data-source names (CRyPTIC, NICD, WHO) and units stay in Latin script. The API stays English (it is for programs); the HTML shows the call by code (R, S, U) mapped to translated labels.
+
+**Pass mark for check 1.** For each fully-translated page, rendered in Telugu and in Hindi with realistic data, the visible text contains no Latin-letter word outside the allow-list above (a test extracts the text and fails on any leftover English word). English remains complete.
+
+**Translation provenance, stated openly.** The Telugu and Hindi texts are drafted by the assistant. They have **not** been reviewed by a native speaker or a medical translator. The call labels (Resistant, Susceptible, Send for lab test) and the voice messages are safety-relevant and must be reviewed before any lab relies on them. `scripts/export_translations.py` writes a three-column CSV for that review; the model card and README say the translations are unreviewed.
+
+**Alerts without reading (check 2).** Every call and every warning gets an icon, a colour and a word (never colour alone); the call is also shown as a large banner on the result page. Sound: a buzzer pattern made with the browser's Web Audio (distinct for R, U, S) and a spoken sentence through the Web Speech API in en-IN, hi-IN or te-IN. Browsers allow sound only after a user action, so the result page has a "Play sound" button and, if the user switches it on, tries once on load and shows the button if blocked. A "Sound alerts" switch is kept in local storage. The spoken text never contains a sample ID or a probability, only the call and the action. **Voice is limited by what is installed on the laptop:** this laptop has offline en-IN and hi-IN voices and **no Telugu voice**. The page detects this and says so; the buzzer always works. If a free offline Telugu voice can be found and its licence allows it, short fixed clips may be shipped as a fallback; if not, Telugu speech needs a Telugu voice installed in the operating system (or an online browser voice), and this is stated as a limit, not hidden.
+
+**360 px and Lighthouse (check 3).** Page width measured in headless Edge at a 360 px viewport on these pages, in each of the three languages: `/`, `/result` (a recorded isolate), `/queue`, `/login`, `/lab`, a lab sample page, `/admin/users`, `/admin/audit`, `/performance`, `/validation`. **Pass: the document is not wider than the viewport** (wide tables scroll inside their own box). Lighthouse (accessibility category, mobile settings) on the same list in English: **pass is a score of 90 or more on every page**. The page list is fixed here; a failing page is fixed, or the failure is reported, not removed from the list. Telugu and Hindi are audited on the home page and the result page.
+
+**Onboarding (check 4).** Five steps at most (upload, read the call, probability and warnings, lab workspace, language and sound). It opens by itself the first time (local storage flag), can be skipped, works by keyboard, and is replayed from a "Tour" control in the top bar on every page. Translated like everything else. A test checks the step count, the replay control on each page, and the step logic (Node's test runner on a small script with no page dependencies).
+
+**Not claimed.** Reviewed translations; clinical-grade speech; testing with real screen readers beyond the Lighthouse and axe checks; an Android app (the requirement says "desktop app on a 360 px wide phone screen": this is a responsive web app); full Telugu and Hindi for the study pages.
+
+### D035 outcome (R5 built; 29 new Python tests, 8 Node tests; recorded 2026-12-19)
+
+The four R5 checks are met by automated tests and by browser measurements kept in `docs/evidence/r5/` (method and results in `docs/I18N.md`). Full suite: 635 passed (606 before R5 plus 29); 14 of 14 acceptance checks pass; the Node tests pass (8). No model, threshold, catalogue or result file was touched.
+
+| Check | Result |
+|---|---|
+| 1. Three languages, switch, no hard-coded English on the main screens | Met for the screens listed as fully translated. 572 texts per language; te and hi pages checked for leftover English on the main and lab pages. The seven study pages are chrome-only, as planned. |
+| 2. Alerts without reading | Met: icon, colour and word for every call, a distinct buzzer per call, a spoken sentence. Spoken Telugu is **not** available on this laptop (no Telugu voice); the page says so and the buzzer still plays. |
+| 3. 360 px and Lighthouse | Met: 54 page checks (18 pages, three languages), 0 wider than 360 px; 25 Lighthouse accessibility audits plus 3 with the guide open, lowest score 100 (pass mark was 90). |
+| 4. Onboarding of at most 5 steps, replayable | Met: five steps, opens once, replay button on every page (tested). |
+
+**Where the build differs from the plan above (each found while building or testing):**
+
+1. **The control is named "Guide", not "Tour".** Same behaviour (five steps, opens once, replay from the top bar on every page).
+2. **The accent colour was changed.** The first Lighthouse run failed the colour-contrast audit on every page: `#0284c7` is 4.10 to 1 on white (rule: 4.5 to 1). It is now `#0369a1` (5.93 to 1), hover `#075985` (7.56 to 1). A small visual change on every page.
+3. **Two layout regressions that I introduced were caught only by looking at screenshots, not by the width check**, which would still have passed: a rule that let queue status labels wrap broke Hindi labels into one letter per line, and a rule that let any word break at 400 px wide crushed table columns. Both were fixed (status labels in tables never wrap; ordinary word breaking only) and the 54 width checks were re-run afterwards. A width measurement alone cannot show crushed or wrapped text.
+4. **The page lists were extended, not shortened.** The plan fixed 10 pages for width and Telugu and Hindi Lighthouse on home and result only. The final runs cover 18 pages for width, and Lighthouse in Telugu and Hindi on seven pages each (home, recorded result, queue, login, uploaded result, lab workspace, lab sample), plus the home page with the guide open. One early Lighthouse run scored 0 on three pages because my script used a wrong sample ID and measured the "not found" page; this was a mistake in my script, not in the app, and the script was corrected and re-run rather than the page being dropped.
+5. **The leftover-English test excludes areas marked `lang="en"`** (and a short allow-list of Latin-script names). The plan's pass mark said no Latin-letter word outside the allow-list. The exempt areas are server-written messages with no fixed translation (quality-issue details, queue item reasons, recurrence-alert messages, batch prevalence notes, panel assay labels, the domain-track diagram, provenance fields, raw audit details). They are marked as English in the page so assistive software reads them in the right voice, and they are listed in `docs/I18N.md`. Fixed server messages (for example upload errors) are translated.
+6. **Sound is on by default** and the page tries the cue once shortly after a result loads. Browsers usually block that until the first click, so the **Play sound** button and a status line are always present. The plan said it would try on load "if the user switches it on"; default-on was chosen so the alert works without anyone having to find a switch. The switch is remembered per browser.
+7. **No Telugu voice clips were shipped.** The plan allowed recorded clips as a fallback only if a free offline Telugu voice with a suitable licence could be found; this was not built, and the gap is stated as a limit rather than hidden.
+8. **`lab/routes.py` now passes notices as keys** (not English sentences) so they can be translated, and the fixed warning text moved into the catalogues. The API output is unchanged.
+9. **The measurement scripts are in the repository** (`scripts/browser_checks/`), parameterised by environment variables, with no password in them. They need `puppeteer-core` and `lighthouse`, which are not repository dependencies.
+
+**Known limits:** Telugu and Hindi text is a draft with no native-speaker or medical-translation review (`docs/translations_for_review.csv` is the review list); no real screen-reader testing; Lighthouse covers only its automatic rules; the phone-width screen is the web app in a narrow browser window, not a native app; study pages are English in the body; the Docker image changes (language files are inside `src`) were not built here.
+
+## D036 - Landing page first, then login; everything else behind the login (locked 2026-12-19, before the code was written)
+
+**Why.** The owner's design rule: the first thing anyone sees is a landing page, then they log in, and only then do the working tabs appear, each role seeing what it may use. D034 had kept the archive pages public so the demo needed no login; that made the sidebar (and a Log in link in it) show working tabs to people who were not signed in, and the upload form on the home page led to a login bounce. This decision replaces that part of D034.
+
+**Rule (when login is on, which is the default).**
+- Open to everyone: the landing page at `/`, `/login`, `/auth/login`, `/api/auth/login`, `/health`, `/language/{code}`, and the static files.
+- Every other page and endpoint needs a signed-in user (technician or above). A browser page request is sent to `/login?next=<page>`; a program gets 401 with the banner, as before. This now also covers the recorded-example pages (`/result`, `/queue`, `/performance`, `/validation`, `/priority`, `/panels`, `/model-card`, `/about`) and the archive JSON and CSV endpoints (`/replay/...`, `/evidence/...`, `/example.csv`, `/replay-samples.csv`).
+- When login is off (`DISCERN_REQUIRE_LOGIN=0`, used by the older tests and for a local read-only look) nothing changes: `/` is the check-a-sample page and nothing is gated.
+- One check covers all pages (a global dependency using the existing `enforce` function), so a new page cannot be left open by mistake.
+
+**Landing page (signed-out visitors, login on).** What Discern is in two sentences; the three calls with icon, colour and word; what each of the three roles can do; a Log in button; the language switch and the research banner. **No numbers**, no uploaded data, no sample names. No sidebar on the landing and login pages (the top bar has a Log in link); after login the sidebar appears and shows tabs by role exactly as before (Lab workspace for everyone signed in; Users and Audit log for admin only). Fully translated (te, hi) like the main screens, with the same "unreviewed draft" disclosure. After a successful login the default destination is `/` (check a sample, where the guide opens once); an explicit `next` still wins.
+
+**Pass marks.**
+1. Signed out, login on: `/` returns the landing page (200, banner, a link to `/login`, no sidebar links); every other page and endpoint in the old public list returns a redirect to the login form for a browser and 401 for a program; the open list above returns 200.
+2. Signed in as each role: `/` is the check-a-sample page; the pages that were public open; the sidebar shows what the role may use (unchanged rules).
+3. Login off: the old behaviour (the whole older test suite is the check).
+4. Landing and login pages in en, te and hi: no leftover English (the existing text test), no page wider than 360 px, Lighthouse accessibility 90 or more.
+5. Full suite and the 14 acceptance checks pass. Roles, rate limits, audit log, model, thresholds, catalogue and results are not touched.
+
+**Not claimed.** That the landing text is reviewed in Telugu or Hindi (it is a draft, added to the review list).
+
+### D036 outcome (built and checked; recorded 2026-12-19)
+
+Every pass mark above is met. Full suite 639 passed (635 before D036 plus 4 new); 14 of 14 acceptance checks pass; `ruff` is clean on the touched files. No role, rate limit, audit rule, model, threshold, catalogue or result file was touched.
+
+| Pass mark | Result |
+|---|---|
+| 1. Signed out: landing at `/`, login redirect or 401 elsewhere | Met. A test lists 13 pages and files that used to be open: each gives 401 (with the banner) to a program and, for pages, a redirect to `/login?next=...` for a browser. `/`, `/login`, `/health`, the language switch and the static files stay open. The landing page has the banner and a Log in link, no sidebar, no upload form and no digits. |
+| 2. Signed in as each role | Met for technician, reviewer and admin: `/` is the check-a-sample page with the sidebar and guide, and the former archive pages open. The role rules for the sidebar are unchanged. |
+| 3. Login off | Met: the older tests, which run with login off, pass unchanged. |
+| 4. Landing and login in en, te, hi | Met: no English left (extended text test), 57 width checks at 360 px with none too wide, Lighthouse 100 on landing and login in all three languages. |
+| 5. Suite and acceptance | Met (see above). |
+
+**Where the build differs from the plan above:**
+
+1. **The guide dialog, the Guide button and the Sound switch are also hidden for signed-out visitors**, not only the sidebar. They belong to the working app (the guide explains upload, result and lab workspace), and the landing page has nothing to play a sound for. They return after login.
+2. **The old sidebar Log in link was removed** (the sidebar is no longer drawn for a signed-out visitor, so it could never show). The top bar carries the Log in link instead and hides it on the login form itself.
+3. **Older tests were changed on purpose to the new rule**: the "archive stays public" test was rewritten, the default post-login page is now `/` (seven expectations of `/lab` changed, plus two in the workflow test), the "nav offers login" test now reads the landing page, and the "page chrome survives an unreadable user table" test now uses the landing page (and checks that a gated page fails closed with 500). 4 new tests were added (landing content and no sidebar; one working-app check per role).
+4. **The numbers in the D035 outcome, the R5 progress entry and the first R5 changelog entry were measured before this decision and are superseded**: width checks are now 57 (19 pages, three languages), Lighthouse is now 28 pages plus 3 with the guide open (all 100), and the suite is 639 tests. `docs/I18N.md` and `docs/evidence/r5/` hold the current figures. The browser scripts were restructured (landing and login signed out; everything else signed in) and re-run in full, not only for the new pages.
+5. **The landing text is a new unreviewed Telugu and Hindi draft** (14 new texts, in `docs/translations_for_review.csv`, now 586 texts). Role names on the landing page use the existing role labels, so they read in lower case in English.
+
+**Stricter than before, by design:** the recorded-example JSON and CSV endpoints (`/replay/...`, `/evidence/...`, `/example.csv`, `/replay-samples.csv`) now need a login too. `/health` stays open (it returns the versions, mode and banner, as before) so that container and script health checks work.
+
+**Cost to be aware of:** the recorded examples can no longer be shown without signing in. For the demo, sign in first (any of the three accounts).
+
+**Not run:** the Docker image (the change is inside `src`, which the Dockerfile copies, but the image was not built here).
+
+## D037 - Each role sees only what it may use, and a tidier sidebar and sign-in (locked 2026-12-19, before the code was written)
+
+**Why.** The owner's rule: a signed-in user should see only what the role deserves, not even the option. After D036 every signed-in role still saw every tab (a technician saw the study pages, and a technician and a reviewer saw identical sidebars).
+
+**Who may use what (nested roles, as before).**
+
+| Page or action | technician | reviewer | admin |
+|---|---|---|---|
+| Check a sample, review queue, result pages, patient timeline, example and replay files | yes | yes | yes |
+| Lab workspace, sample pages, PDF report | yes | yes | yes |
+| Accept or override a call (form and button) | not shown, 403 | yes | yes |
+| Study pages: Performance, Validation, Model card, Priority list, Panel coverage, About | not shown, 403 | yes | yes |
+| Users, Audit log | not shown, 403 | not shown, 403 | yes |
+
+The study pages are the evidence a reviewer weighs when deciding whether to override a call; the technician's job (upload, read the call, hand the sample on) does not need them. The research-use banner, the warnings and the evidence cards on the result page stay visible to every role.
+
+**How.** The global check from D036 gets a minimum role per path (the six study paths need reviewer, everything else technician), so a page cannot be reached by typing its address: a wrong role gets 403 (an error page for a browser) and the refusal is written to the audit log, as for every 403. The page chrome gets a `can` set (study, lab, admin) computed once from the role; the sidebar, and any link inside a page that points to a study page, are drawn only when allowed. With login off nothing is hidden (development).
+
+**Interface tidy-up (scope fixed now, so it is not open-ended).** Sidebar in three labelled groups (Work; Study, reviewer and admin only; Administration, admin only) instead of one mixed list; an account block with an initial, the user name and the role; the sign-in form as a centred card. No change to colours beyond what the existing styles use, no new libraries, no change to page content or numbers. New labels are translated (te, hi) and added to the review list.
+
+**Pass marks.**
+1. For each role, the sidebar contains exactly the links in the table (a test lists them per role); no page that a role may not open is linked from the sidebar or from the result page.
+2. Every study path returns 403 for a technician (browser and program) and 200 for a reviewer and an admin; users and audit return 403 for technician and reviewer; each refusal is in the audit log.
+3. Login off: the older tests pass unchanged.
+4. Desktop screenshots for each role show no broken or crowded layout; 360 px width check (every page), no page wider than the screen; Lighthouse accessibility 90 or more on the pages whose layout changed, in English, Telugu and Hindi.
+5. Full suite and the 14 acceptance checks pass. Roles' rank order, rate limits, audit rules, model, thresholds, catalogue and results are not touched.
+
+**Accounts on the owner's laptop (not in the repository).** One account per role with a simple password that meets the existing length rule, named after team members seen in the project's commit history (assumption, easy to rename on the Users page by creating a new account). The keys and the database stay outside the OneDrive folder.
+
+**Not claimed.** That a hidden link is a security control: the 403 check is. Hiding is only so a user is not offered what they cannot use.
+
+### D037 outcome (built and checked; recorded 2026-12-19)
+
+Every pass mark above is met. Full suite 673 passed (639 before D037); 14 of 14 acceptance checks pass; `ruff` is clean on the touched files. Rank order of the roles, rate limits, audit rules, model, thresholds, catalogue and results are unchanged.
+
+| Pass mark | Result |
+|---|---|
+| 1. Sidebar per role = exactly the table | Met: a test compares the sidebar links with the expected set for each role (technician: Check a sample, Review queue, Lab workspace; reviewer: those plus the six study pages; admin: all plus Users and Audit log). A second test crawls the pages a technician can open (home, queue, lab, two sample pages, an uploaded result, a recorded result that used to link to Panel coverage) and finds no link to a study page. |
+| 2. Wrong role gets 403, audited | Met: the endpoint matrix now holds the six study pages (reviewer) plus the queue and example file (technician), each tried signed out, as technician, reviewer and admin; a dedicated test checks that a technician is refused every study page with a plain error page, a sidebar that offers nothing extra, and an `access_denied` audit row naming the path and the needed role. |
+| 3. Login off | Met: the older tests pass unchanged. |
+| 4. Screenshots, 360 px, Lighthouse | Met: desktop screenshots of every role reviewed; 69 width checks at 360 px (23 pages in three languages), none too wide; Lighthouse accessibility 34 audits plus 3 with the guide open, all 100. |
+| 5. Suite and acceptance | Met (see above). |
+
+**Where the build differs from the plan above:**
+
+1. **The refusal page now has its own title, "Access not allowed"** (translated), instead of "Error 403". Not in the plan; found while reviewing the screenshot.
+2. **The Users page rows were compacted.** The edit controls stacked vertically and made each account row about 250 px tall; they now sit in one row. A layout fix found in the screenshot review, within the tidy-up the plan allowed.
+3. **Lighthouse refuses to score any page that answers with an error status** (the same reason the 404 page scored 0 earlier). For the refusal page only, its `ignoreStatusCode` setting was used, so that score describes the page's content and layout. The first run without the setting gave 0 for exactly those three pages.
+4. **Two role descriptions were reworded** to stay true: the landing text and the login hint now say that a reviewer also opens the study pages. 3 new texts and 2 changed texts in each language; all are unreviewed drafts (`docs/translations_for_review.csv`, now 589 texts).
+5. **The figures in the D036 outcome (57 width checks, 28 Lighthouse audits, 639 tests) are superseded** by the ones above; `docs/I18N.md` and `docs/evidence/r5/` hold the current ones. The browser scripts were updated for the per-role pages (a technician is checked on the refusal page; the study pages are checked as admin) and re-run in full.
+6. **Accounts:** the earlier two-account test database (only the two accounts and some test login rows, no saved samples) was replaced by a fresh one with three accounts named after the people in the commit history (admin, reviewer, technician). Assumption about who holds which role; rename by creating a new account on the Users page. The earlier test login history was discarded with that database.
+
+**Limits:** a hidden link is not a control; the 403 check is, and it is what the tests exercise. A technician cannot read the model card or the validation page even though the banner and the warnings on every result still carry the main limits; whether a lab wants that stricter reading is a policy choice, and the minimum role per path is one line (`STUDY_PATHS` in `src/discern/api/app.py`).

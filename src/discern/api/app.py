@@ -11,6 +11,7 @@ from urllib.parse import parse_qs, quote, urlencode
 
 import numpy as np
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
+from fastapi import Path as PathParam
 from fastapi.concurrency import run_in_threadpool
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Response
@@ -22,9 +23,11 @@ from ..decision import GENES, Predictor
 from ..documentation import model_card
 from ..domains import attach_domain_tracks
 from ..grammar import valid_mutation
+from ..i18n import COOKIE as LANG_COOKIE
+from ..i18n import LANGS, local_path, pick, script_texts, translator
 from ..importers import detect_and_parse_upload
 from ..lab import service as lab_service
-from ..lab.auth import User, enforce, login_state, require_role
+from ..lab.auth import User, capabilities, enforce, login_state, require_role
 from ..lab.context import build_context, security_context
 from ..lab.routes import register as register_lab
 from ..label_shift import deduplicate_patient_probabilities, estimate_prevalence_mlls
@@ -92,7 +95,23 @@ async def lifespan(api: FastAPI) -> AsyncIterator[None]:
     api.state.uploads.clear()
 
 
-app = FastAPI(title="Discern Research Explorer", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+# D036: with login on, only the landing page, the login form, the health check and the language switch are open to
+# a visitor who is not signed in. Every other page and endpoint needs a signed-in user (technician or above): a
+# browser is sent to the login form and a program gets 401. One global check, so a new page cannot be left open.
+OPEN_PATHS = frozenset({"/", "/login", "/auth/login", "/api/auth/login", "/health"})
+# D037: the study pages are the evidence a reviewer weighs, so a technician is neither shown nor allowed them.
+STUDY_PATHS = frozenset({"/performance", "/validation", "/priority", "/panels", "/model-card", "/about"})
+
+
+def sign_in_gate(request: Request) -> None:
+    path = request.url.path
+    if path in OPEN_PATHS or path.startswith("/language/"):
+        return
+    enforce(request, "reviewer" if path in STUDY_PATHS else "technician")
+
+
+app = FastAPI(title="Discern Research Explorer", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None,
+              dependencies=[Depends(sign_in_gate)])
 app.mount("/static", StaticFiles(directory=UI / "static"), name="static")
 
 
@@ -114,7 +133,8 @@ async def http_error(request: Request, error: StarletteHTTPException) -> Respons
         target = request.url.path + (f"?{request.url.query}" if request.url.query else "")
         return RedirectResponse("/login?next=" + quote(target) if request.method == "GET" else "/login", status_code=303)
     if "text/html" in accept:
-        title = "Page not found" if error.status_code == 404 else f"Error {error.status_code}"
+        titles = {404: "Page not found", 403: "Access not allowed"}
+        title = titles.get(error.status_code, f"Error {error.status_code}")
         response = render(
             request, "error", status=error.status_code,
             title=title, detail=str(error.detail), active="home",
@@ -166,10 +186,36 @@ def get_uploads(request: Request) -> OrderedDict:
     return request.app.state.uploads
 
 
+DYNAMIC_TITLES = (("Sample ", "title.sample"), ("Patient timeline for ", "title.patient"), ("Error ", "title.error"))
+
+
+def page_title(t, title: str) -> str:
+    """Translate a page title: fixed titles by their English text, a few with an ID or code by a pattern."""
+    if t.has("title:" + title):
+        return t("title:" + title)
+    for prefix, key in DYNAMIC_TITLES:
+        if title.startswith(prefix) and len(title) > len(prefix):
+            return t(key, value=title[len(prefix):])
+    return title
+
+
+# Study pages: the top bar, navigation and banner are translated; the body is English (D035, tier 2).
+ENGLISH_BODY = frozenset({"about", "model_card", "panels", "patient_timeline", "performance", "priority", "validation"})
+
+
 def render(request: Request, name: str, *, status: int = 200, **context: object) -> Response:
     user, login_enabled = login_state(request)
+    lang = pick(request.cookies)
+    t = translator(lang)
     context.setdefault("user", user)
     context.setdefault("login_enabled", login_enabled)
+    context.setdefault("can", capabilities(context["user"], login_enabled))
+    context.update(lang=lang, t=t, languages=LANGS, speech_lang=LANGS[lang]["speech"], js_texts=script_texts(lang),
+                   english_body=name in ENGLISH_BODY)
+    context["title"] = page_title(t, str(context.get("title", "")))
+    if "lang_next" not in context:   # where the language links return to (a page opened by POST returns home)
+        query = f"?{request.url.query}" if request.url.query else ""
+        context["lang_next"] = request.url.path + query if request.method == "GET" else "/"
     return templates.TemplateResponse(request=request, name=f"{name}.html", context=context, status_code=status)
 
 
@@ -188,6 +234,15 @@ async def small_body(request: Request, limit: int = MAX_CSV_BYTES) -> bytes:
             raise UploadError("file_too_large", "Choose a smaller CSV of recorded sample IDs.", status=413)
         payload.extend(chunk)
     return bytes(payload)
+
+
+@app.get("/language/{code}")
+def set_language(request: Request, code: str = PathParam(pattern="^(en|te|hi)$"), next: str | None = None) -> Response:
+    """Remember the interface language (a preference cookie, nothing personal) and go back to the page."""
+    response = RedirectResponse(local_path(next), status_code=303)
+    response.set_cookie(LANG_COOKIE, code, max_age=365 * 24 * 3600, httponly=True, samesite="lax",
+                        secure=request.url.scheme == "https", path="/")
+    return response
 
 
 @app.get("/health")
@@ -276,6 +331,9 @@ async def batch(request: Request, _user: User | None = TECH) -> Response:
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request) -> Response:
+    user, login_enabled = login_state(request)
+    if login_enabled and user is None:   # D036: the landing page comes first, the working pages after login
+        return render(request, "landing", title="Welcome", active="landing")
     return sample_home(request)
 
 
@@ -638,6 +696,7 @@ def queue(request: Request, scope: str = "all", download: bool = False, batch: s
 
 def render_uploaded_queue(request: Request, upload: UploadedBatch, batch_id: str) -> Response:
     return render(request, "queue", title="Review queue", active="queue", rows=upload.rows, scope="import",
+                  lang_next="/queue?" + urlencode({"batch": batch_id}),
                   upload_quality=upload.quality, batch_prevalence=upload.prevalence,
                   recurrence_alerts=upload.alerts, batch_id=batch_id, illustrative=upload.illustrative)
 

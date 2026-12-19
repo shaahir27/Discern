@@ -23,8 +23,8 @@
   --selected: #e0f2fe;          /* Sky-100 */
 
   /* Accents */
-  --accent: #0284c7;            /* Sky-600 */
-  --accent-hover: #0369a1;      /* Sky-700 */
+  --accent: #0369a1;            /* Sky-700: 5.9:1 on white (Sky-600 was 4.1:1; D035) */
+  --accent-hover: #075985;      /* Sky-800 */
   --accent-soft: #f0f9ff;       /* Sky-50 */
 
   /* Clinical Status Tokens (WCAG 2.1 AA Compliant >= 7:1) */
@@ -1610,3 +1610,80 @@ th[data-sortable] {
 .account-box button { min-height: 36px; }
 .lab-input { min-height: 44px; width: 100%; min-width: 0; font: inherit; border: 1px solid var(--control); border-radius: 6px; padding: 8px 11px; background: var(--sheet); color: var(--ink); }
 .lab-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* R5: languages, alert cues, first-run guide, narrow screens (D035) */
+:lang(te), :lang(hi) { line-height: 1.65; }
+:lang(te) h1, :lang(hi) h1, :lang(te) h2, :lang(hi) h2, :lang(te) h3, :lang(hi) h3 { line-height: 1.4; }
+.bar-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-inline-start: auto; }
+.local-state + .bar-tools { margin-inline-start: 12px; }
+.lang-switch { display: inline-flex; border: 1px solid var(--control); border-radius: 8px; overflow: hidden; background: var(--sheet); }
+.lang-switch a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; color: var(--ink); text-decoration: none; font-size: .9rem; border-inline-start: 1px solid var(--rule); }
+.lang-switch a:first-child { border-inline-start: 0; }
+.lang-switch a:hover { background: var(--accent-soft); }
+.lang-switch a[aria-current] { background: var(--accent-hover); color: #fff; font-weight: 700; }
+.tool-button { min-height: 40px; padding: 0 12px; background: var(--sheet); color: var(--ink); border: 1px solid var(--control); border-radius: 8px; font-size: .9rem; font-weight: 600; cursor: pointer; }
+.tool-button:is(:hover, :focus-visible) { background: var(--accent-soft); color: var(--ink); }
+.tool-button[aria-pressed="true"] { background: var(--pass-bg); border-color: var(--pass-border); color: var(--pass); }
+.status { display: inline-flex; align-items: center; gap: 5px; white-space: normal; }
+td .status, th .status { white-space: nowrap; }   /* inside a table the box scrolls; never break a label letter by letter */
+.status-icon { flex: none; }
+.call-display { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.call-icon { display: inline-flex; }
+.call-icon svg { width: 1em; height: 1em; }
+.alert-cue { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin-top: 10px; }
+.cue-button { min-height: 40px; }
+.english-note { margin: 0; padding: 7px var(--inset); background: var(--tint); border-bottom: 1px solid var(--rule); color: var(--muted); font-size: .85rem; }
+.raw-data { font-size: .85rem; word-break: break-word; }
+dialog.tour { padding: 0; border: 1px solid var(--control); border-radius: 14px; width: min(34rem, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto; color: var(--ink); background: var(--sheet); }
+dialog.tour::backdrop { background: rgba(15, 23, 42, .55); }
+.tour-card { display: grid; gap: 10px; padding: 20px; }
+.tour-count { margin: 0; }
+.tour-step { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; align-items: start; }
+.tour-step[hidden] { display: none; }
+.tour-step h3 { margin: 0; }
+.tour-step p:not(.tour-icon) { margin: 0; grid-column: 2; }
+.tour-icon { grid-row: 1 / span 2; margin: 0; width: 38px; height: 38px; border-radius: 50%; background: var(--accent-hover); color: #fff; display: grid; place-items: center; font-weight: 700; }
+.tour-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; margin-top: 6px; }
+.tour-actions button { min-height: 44px; }
+@media (max-width: 710px) {
+  .bar-inner { flex-wrap: wrap; row-gap: 6px; padding-block: 6px; }
+  .bar-tools, .local-state + .bar-tools { width: 100%; margin-inline-start: 0; justify-content: space-between; }
+  .lang-switch a { padding: 0 10px; }
+  .tour-card { padding: 16px; }
+  .quality-issues-table { min-width: 30rem; }
+  .quality-issues-table td, .quality-issues-table th { min-width: 4.5rem; }
+}
+@media (max-width: 400px) {
+  .bar-tools { gap: 6px; }
+  .tool-button, .lang-switch a { font-size: .85rem; padding-inline: 9px; }
+  .page { overflow-wrap: break-word; }
+}
+
+/* D036: landing page and the signed-out layout (no sidebar until the visitor logs in) */
+.shell.no-nav { grid-template-columns: minmax(0, 1fr); }
+.shell.no-nav .sheet { margin: 0 8px 8px; }
+a.tool-button { display: inline-flex; align-items: center; text-decoration: none; }
+.landing { display: grid; gap: 20px; max-width: 62rem; }
+.landing h2 { margin-bottom: 8px; }
+.landing .page-heading { margin: 0; }
+.landing-calls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.landing-calls li { display: grid; gap: 8px; align-content: start; justify-items: start; border: 1px solid var(--rule); border-radius: var(--rounded); padding: 14px; background: var(--sheet); }
+.landing-calls p { margin: 0; }
+.landing-roles { display: grid; gap: 10px; margin: 0; }
+.landing-roles dt { font-weight: 650; }
+.landing-roles dd { margin: 2px 0 0; color: var(--muted); }
+.landing-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.landing-cta p { margin: 0; }
+@media (max-width: 710px) { .shell.no-nav .sheet { margin: 0; } }
+
+/* D037: grouped sidebar per role, account block, centred sign-in card */
+.nav-heading { display: none; margin: 14px 10px 4px; font-size: .78rem; font-weight: 700; color: var(--muted); }
+.workspace-nav .nav-group:first-child .nav-heading { margin-top: 4px; }
+@media (min-width: 951px) { .nav-heading { display: block; } }
+.account-box { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 10px; row-gap: 8px; }
+.account-box .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-weight: 700; font-size: .95rem; }
+.account-box button { grid-column: 1 / -1; }
+.auth-card { max-width: 27rem; margin-inline: auto; padding-block: 8vh 4vh; }
+.row-edit { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row-edit select, .row-edit .lab-input { width: auto; flex: 1 1 8.5rem; min-width: 7.5rem; }
+.row-edit button { flex: 0 0 auto; }

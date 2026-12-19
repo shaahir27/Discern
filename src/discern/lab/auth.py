@@ -131,6 +131,16 @@ def login_state(request: Request) -> tuple[User | None, bool]:
     return peek_user(request), ctx.config.require_login
 
 
+def capabilities(user: User | None, login_enabled: bool) -> dict[str, bool]:
+    """What the page chrome may offer this visitor (D037). Hiding an option is a courtesy so that nobody is offered
+    what they cannot use; `enforce` is the control that actually refuses the request."""
+    if not login_enabled:                                   # development mode: nothing is hidden
+        return {"study": True, "lab": False, "review": False, "admin": False}
+    rank = RANK[user.role] if user is not None else 0
+    return {"study": rank >= RANK["reviewer"], "lab": rank >= RANK["technician"],
+            "review": rank >= RANK["reviewer"], "admin": rank >= RANK["admin"]}
+
+
 # ---------------------------------------------------------------------- sign in and out
 def login(ctx: SecurityContext, username: str, password: str) -> tuple[str, datetime, User] | None:
     """Check a password. Failures are audited, return None, and take about as long as a success."""

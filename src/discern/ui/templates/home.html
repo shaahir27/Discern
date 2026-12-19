@@ -1,21 +1,21 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="sample-intake">
+<div class="sample-intake" data-tour-auto>
 <header class="page-heading">
-  <h1>Check a sample</h1>
-  <p>Upload a lab variant file to see the sample’s bedaquiline result and the evidence behind it.</p>
+  <h1>{{ t('nav.home') }}</h1>
+  <p>{{ t('home.intro') }}</p>
 </header>
-  <section class="panel upload-panel" aria-label="Sample file">
+  <section class="panel upload-panel" aria-label="{{ t('home.aria_file') }}">
     <form method="post" action="/review" class="form-stack">
-      {% if error %}<p class="error" id="upload-error" role="alert" tabindex="-1" data-upload-error>{{ error }}</p>{% endif %}
+      {% if error %}<p class="error" id="upload-error" role="alert" tabindex="-1" data-upload-error>{{ t.x(error) }}</p>{% endif %}
       <div class="dropzone" data-dropzone>
         <span class="file-icon" aria-hidden="true"></span>
         <div class="dropzone-content">
-          <label for="csv-file" class="pick-file"><strong>Choose file</strong><span>or drop it here</span></label>
+          <label for="csv-file" class="pick-file"><strong>{{ t('home.choose') }}</strong><span>{{ t('home.drop') }}</span></label>
           <input id="csv-file" type="file" accept=".csv,.tsv,.json,.vcf,.vcf.gz,.gz,text/csv,text/tab-separated-values,application/json" data-max-bytes="{{ max_csv_bytes }}" aria-describedby="upload-help file-status{% if error %} upload-error{% endif %}"{% if error %} aria-invalid="true"{% endif %}>
         </div>
       </div>
-      <p id="upload-help" class="fine">CSV, TSV, TB-Profiler JSON, or VCF / VCF.GZ (H37Rv, NC_000962.3). Up to {{ max_csv_bytes // 1048576 }} MiB.</p>
+      <p id="upload-help" class="fine">{{ t('home.upload_help', mib=max_csv_bytes // 1048576) }}</p>
       <p id="file-status" class="fine" role="status"></p>
       <p class="fine" data-format-status hidden></p>
 
@@ -23,46 +23,46 @@
       <section id="upload-quality-card" class="panel upload-quality-panel" data-upload-quality hidden aria-live="polite">
         <div class="quality-header">
           <div>
-            <h3 id="live-quality-heading">Upload quality</h3>
-            <p class="fine">Checks the file before analysis.</p>
+            <h3 id="live-quality-heading">{{ t('q.title') }}</h3>
+            <p class="fine">{{ t('q.sub') }}</p>
           </div>
           <div id="quality-score-badge" class="quality-score-badge quality-pass">
             <span id="quality-score-val" class="quality-score-number">100.0%</span>
-            <span class="quality-score-label">Completeness</span>
+            <span class="quality-score-label">{{ t('q.completeness') }}</span>
           </div>
         </div>
         <dl class="facts quality-facts">
-          <div><dt>Total rows</dt><dd id="quality-total-rows">0</dd></div>
-          <div><dt>Valid rows</dt><dd id="quality-valid-rows">0</dd></div>
-          <div><dt>Missing values</dt><dd id="quality-missing-count">0</dd></div>
-          <div><dt>Duplicate rows</dt><dd id="quality-duplicate-count">0</dd></div>
-          <div><dt>Formatting errors</dt><dd id="quality-formatting-count">0</dd></div>
+          <div><dt>{{ t('q.total') }}</dt><dd id="quality-total-rows">0</dd></div>
+          <div><dt>{{ t('q.valid') }}</dt><dd id="quality-valid-rows">0</dd></div>
+          <div><dt>{{ t('q.missing') }}</dt><dd id="quality-missing-count">0</dd></div>
+          <div><dt>{{ t('q.dup') }}</dt><dd id="quality-duplicate-count">0</dd></div>
+          <div><dt>{{ t('q.format') }}</dt><dd id="quality-formatting-count">0</dd></div>
         </dl>
         <div id="quality-issues-container" hidden>
           <p class="quality-issues-summary" id="quality-issues-summary"></p>
           <div class="table-scroll">
             <table class="quality-issues-table">
               <thead>
-                <tr><th scope="col">Line</th><th scope="col">Type</th><th scope="col">Field</th><th scope="col">Issue details</th></tr>
+                <tr><th scope="col">{{ t('q.line') }}</th><th scope="col">{{ t('q.type') }}</th><th scope="col">{{ t('q.field') }}</th><th scope="col">{{ t('q.details') }}</th></tr>
               </thead>
               <tbody id="quality-issues-body"></tbody>
             </table>
           </div>
         </div>
-        <p id="quality-clean-msg" class="quality-clean-note">The file passed the format checks.</p>
+        <p id="quality-clean-msg" class="quality-clean-note">{{ t('q.passed') }}</p>
       </section>
 
-      <noscript><p class="fine">Paste the CSV text to submit with JavaScript turned off.</p></noscript>
+      <noscript><p class="fine">{{ t('home.noscript') }}</p></noscript>
       <!-- Quick Manual Variant Entry (F7) -->
       <details class="manual-variant-entry panel" id="manual-entry-panel">
-        <summary>Quick manual entry (single isolate)</summary>
+        <summary>{{ t('home.manual') }}</summary>
         <div class="manual-form-grid">
           <div>
-            <label for="manual-sample-id">Sample ID</label>
-            <input type="text" id="manual-sample-id" placeholder="e.g. PATIENT-001" value="SAMPLE-001">
+            <label for="manual-sample-id">{{ t('col.sample_id') }}</label>
+            <input type="text" id="manual-sample-id" placeholder="{{ t('home.ph_sample') }}" value="SAMPLE-001">
           </div>
           <div>
-            <label for="manual-gene">Gene</label>
+            <label for="manual-gene">{{ t('home.gene') }}</label>
             <select id="manual-gene">
               <option value="Rv0678" selected>Rv0678</option>
               <option value="atpE">atpE</option>
@@ -72,52 +72,52 @@
             </select>
           </div>
           <div>
-            <label for="manual-mutation">Mutation</label>
-            <input type="text" id="manual-mutation" placeholder="e.g. 141_ins_c or R50Q">
+            <label for="manual-mutation">{{ t('home.mutation') }}</label>
+            <input type="text" id="manual-mutation" placeholder="{{ t('home.ph_mutation') }}">
           </div>
           <div>
-            <label for="manual-frs">Allele fraction (FRS)</label>
+            <label for="manual-frs">{{ t('home.frs') }}</label>
             <input type="number" id="manual-frs" min="0" max="1" step="0.05" value="1.0">
           </div>
           <div class="manual-actions">
-            <button type="button" id="btn-add-variant" class="secondary">Add variant</button>
-            <button type="button" id="btn-analyze-manual">Analyze sample</button>
+            <button type="button" id="btn-add-variant" class="secondary">{{ t('home.add_variant') }}</button>
+            <button type="button" id="btn-analyze-manual">{{ t('home.analyze') }}</button>
           </div>
         </div>
         <div id="manual-variant-tags" class="tag-list" aria-live="polite"></div>
       </details>
       <details class="paste-input">
-        <summary>Paste file contents instead</summary>
-        <label for="csv">File contents</label>
-        <p class="fine">Discern CSV columns are <code>sample_id,gene,mutation,frs</code>.</p>
+        <summary>{{ t('home.paste') }}</summary>
+        <label for="csv">{{ t('home.contents') }}</label>
+        <p class="fine">{{ t('home.csv_cols') }} <code>sample_id,gene,mutation,frs</code>.</p>
         <textarea id="csv" name="csv" rows="5" spellcheck="false" placeholder="sample_id,gene,mutation,frs"></textarea>
       </details>
       <div class="intake-submit">
         <details class="intake-options">
-          <summary>Sequencing method <span class="fine">(optional)</span></summary>
-          <p id="assay-help" class="fine">Some lab tests read only selected genes. Choose the method if you know it so Discern can show which genes the test covered.</p>
-          <label for="assay" class="sr-only">Sequencing method used by the lab</label>
+          <summary>{{ t('home.assay') }} <span class="fine">{{ t('home.optional') }}</span></summary>
+          <p id="assay-help" class="fine">{{ t('home.assay_help') }}</p>
+          <label for="assay" class="sr-only">{{ t('home.assay_label') }}</label>
           <select id="assay" name="assay" aria-describedby="assay-help">
-            <option value="" selected>Auto-detect from file</option>
+            <option value="" selected>{{ t('home.auto_detect') }}</option>
             {% include "assay_options.html" %}
           </select>
-          <p class="fine">If the file gives no method, Discern uses the whole-genome profile.</p>
+          <p class="fine">{{ t('home.assay_note') }}</p>
         </details>
-        <button type="submit" id="submit-btn">Check file</button>
+        <button type="submit" id="submit-btn">{{ t('home.check') }}</button>
       </div>
     </form>
   </section>
   <div class="intake-secondary">
-    <a href="/example.csv">Download a sample CSV</a>
+    <a href="/example.csv">{{ t('home.download_example') }}</a>
     <details class="archive-access">
-      <summary>Open a study case</summary>
+      <summary>{{ t('home.study_case') }}</summary>
       <form action="/result" method="get" class="form-stack">
-        <label for="sample">Recorded sample</label>
+        <label for="sample">{{ t('home.recorded') }}</label>
         <select id="sample" name="sample_id" required>
-          <option value="">Choose a sample</option>
-          {% for row in roster %}<option value="{{ row.sample_id }}">{{ row.call_label }} · {{ row.sample_id }}</option>{% endfor %}
+          <option value="">{{ t('home.choose_sample') }}</option>
+          {% for row in roster %}<option value="{{ row.sample_id }}">{{ t('call.' ~ row.call) }} · {{ row.sample_id }}</option>{% endfor %}
         </select>
-        <button type="submit" class="secondary">Open recorded result</button>
+        <button type="submit" class="secondary">{{ t('home.open_recorded') }}</button>
       </form>
     </details>
   </div>

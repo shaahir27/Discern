@@ -1,34 +1,34 @@
 {% extends "base.html" %}
+{% from "macros.html" import call_badge %}
 {% block content %}
 <header class="page-heading">
-  <h1>Lab workspace</h1>
-  <p>Saved samples ranked for laboratory testing. Samples still marked "Send for lab test" come first, highest model probability first.</p>
+  <h1>{{ t('nav.lab') }}</h1>
+  <p>{{ t('labq.intro') }}</p>
 </header>
 <section class="panel" aria-labelledby="lab-queue-title">
   <div class="section-heading">
-    <h2 id="lab-queue-title">Priority queue</h2>
-    <a href="/">Add samples</a>
+    <h2 id="lab-queue-title">{{ t('labq.priority') }}</h2>
+    <a href="/">{{ t('labq.add') }}</a>
   </div>
-  <p class="fine" role="status">{{ rows|length }} saved samples, {{ ranked }} waiting for a laboratory test, {{ pending }} not yet reviewed.
-    Probability is shown at a laboratory prevalence of {{ "%.1f"|format(prevalence * 100) }}% (a placeholder: use your own).</p>
+  <p class="fine" role="status">{{ t('labq.summary', saved=rows|length, ranked=ranked, pending=pending, prevalence="%.1f"|format(prevalence * 100)) }}</p>
   <form method="get" action="/lab" class="form-stack">
     <div class="field">
-      <label for="prevalence">Laboratory prevalence (0.001 to 0.5)</label>
+      <label for="prevalence">{{ t('labq.prevalence') }}</label>
       <input class="lab-input" id="prevalence" name="prevalence" type="number" min="0.001" max="0.5" step="0.001" value="{{ prevalence }}">
     </div>
-    <button type="submit" class="secondary">Update probabilities</button>
+    <button type="submit" class="secondary">{{ t('labq.update') }}</button>
   </form>
-  <div class="table-scroll" tabindex="0" role="region" aria-label="Priority queue">
+  <div class="table-scroll" tabindex="0" role="region" aria-label="{{ t('labq.priority') }}">
     <table class="queue-table">
       <thead>
         <tr>
-          <th scope="col" class="num">Rank</th>
-          <th scope="col">Sample ID</th>
-          <th scope="col">System call</th>
-          <th scope="col">Final call</th>
-          <th scope="col">Review</th>
-          <th scope="col" class="num">Probability</th>
-          <th scope="col">Warnings</th>
+          <th scope="col" class="num">{{ t('col.rank') }}</th>
+          <th scope="col">{{ t('col.sample_id') }}</th>
+          <th scope="col">{{ t('col.system_call') }}</th>
+          <th scope="col">{{ t('col.final_call') }}</th>
+          <th scope="col">{{ t('col.review') }}</th>
+          <th scope="col" class="num">{{ t('col.probability') }}</th>
+          <th scope="col">{{ t('col.warnings') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -36,14 +36,14 @@
         <tr>
           <td class="num">{% if row.rank %}<span class="rank-pill">#{{ row.rank }}</span>{% else %}—{% endif %}</td>
           <td><a href="/lab/samples/{{ row.sample_id|urlencode }}">{{ row.sample_id }}</a></td>
-          <td><span class="status status-{{ row.system_call }}">{{ row.system_label }}</span></td>
-          <td><span class="status status-{{ row.final_call }}">{{ row.final_label }}</span></td>
-          <td>{{ {"pending": "Not yet reviewed", "accepted": "Accepted", "overridden": "Overridden"}[row.status] }}{% if row.decided_by %} <span class="fine">by {{ row.decided_by }}</span>{% endif %}</td>
+          <td>{{ call_badge(row.system_call, t) }}</td>
+          <td>{{ call_badge(row.final_call, t) }}</td>
+          <td>{{ t('status.' ~ row.status) }}{% if row.decided_by %} <span class="fine">{{ t('col.by', name=row.decided_by) }}</span>{% endif %}</td>
           <td class="num">{{ "%.1f"|format(row.probability * 100) }}%</td>
           <td>{{ row.warnings|length }}</td>
         </tr>
       {% else %}
-        <tr><td colspan="7">No samples saved yet. Upload a file on the home page while you are logged in, and its samples appear here.</td></tr>
+        <tr><td colspan="7">{{ t('labq.empty') }}</td></tr>
       {% endfor %}
       </tbody>
     </table>

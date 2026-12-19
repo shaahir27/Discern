@@ -1,0 +1,23 @@
+[
+ {
+  "lang": "en",
+  "name": "home, first run (guide open)",
+  "dialog_open": true,
+  "score": 100,
+  "failed": []
+ },
+ {
+  "lang": "te",
+  "name": "home, first run (guide open)",
+  "dialog_open": true,
+  "score": 100,
+  "failed": []
+ },
+ {
+  "lang": "hi",
+  "name": "home, first run (guide open)",
+  "dialog_open": true,
+  "score": 100,
+  "failed": []
+ }
+]

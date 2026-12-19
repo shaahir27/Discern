@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "macros.html" import call_badge %}
+{% block content %}
+<div class="landing">
+  <header class="page-heading">
+    <h1>Discern</h1>
+    <p>{{ t('landing.lead') }}</p>
+  </header>
+
+  <section class="panel" aria-labelledby="landing-what">
+    <h2 id="landing-what">{{ t('landing.what_title') }}</h2>
+    <p>{{ t('landing.what_body') }}</p>
+  </section>
+
+  <section aria-labelledby="landing-calls">
+    <h2 id="landing-calls">{{ t('landing.calls_title') }}</h2>
+    <ul class="landing-calls">
+      {% for code in ('R', 'U', 'S') %}
+      <li>
+        {{ call_badge(code, t) }}
+        <p>{{ t('landing.call.' ~ code) }}</p>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="panel" aria-labelledby="landing-roles">
+    <h2 id="landing-roles">{{ t('landing.roles_title') }}</h2>
+    <dl class="landing-roles">
+      {% for role in ('technician', 'reviewer', 'admin') %}
+      <div><dt>{{ t('role.' ~ role) }}</dt><dd>{{ t('landing.role.' ~ role) }}</dd></div>
+      {% endfor %}
+    </dl>
+  </section>
+
+  <div class="landing-cta">
+    <a class="button" href="/login">{{ t('landing.cta') }}</a>
+    <p class="fine">{{ t('landing.cta_note') }}</p>
+  </div>
+</div>
+{% endblock %}

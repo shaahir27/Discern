@@ -15,7 +15,7 @@ discern = "discern.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-discern = ["ui/templates/*.html", "ui/static/*.css", "ui/static/*.js", "ui/static/*.svg", "data/*.json"]
+discern = ["ui/templates/*.html", "ui/static/*.css", "ui/static/*.js", "ui/static/*.svg", "data/*.json", "i18n/*.json"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

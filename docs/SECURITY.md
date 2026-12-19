@@ -22,7 +22,9 @@ Roles are nested: each role can do everything the one before it can.
 
 | Action | Not logged in | technician | reviewer | admin |
 |---|---|---|---|---|
-| Archive pages (replay, performance, validation, model card, about, health) | yes | yes | yes | yes |
+| Landing page, login form, health check, language switch | yes | yes | yes | yes |
+| Check a sample, review queue, result pages, example and replay files | 401 (a browser is sent to the login form) | yes | yes | yes |
+| Study pages (performance, validation, model card, about, priority list, panels) | 401 | 403 | yes | yes |
 | Upload, score (`/predict`, `/batch`, upload forms) | 401 | yes | yes | yes |
 | Queue, sample pages, report download | 401 | yes | yes | yes |
 | Accept or override a call | 401 | 403 | yes | yes |

@@ -8,7 +8,7 @@ Research use only. Discern is a research triage aid for TB labs. It is not a dia
 
 ## 0. Before you walk in (checklist)
 
-1. Start the app from the project folder: `python -m uvicorn discern.api.app:app --app-dir src --host 127.0.0.1 --port 8000` (or `make app`, or `serve.ps1`). Open `http://127.0.0.1:8000`. No internet is needed.
+1. Start the app from the project folder: `python -m uvicorn discern.api.app:app --app-dir src --host 127.0.0.1 --port 8000` (or `make app`, or `serve.ps1`). Open `http://127.0.0.1:8000`. No internet is needed. The first page is the **landing page**; press **Log in** and sign in with one of the three accounts (technician, reviewer, admin) before the demo. The working tabs appear only after login.
 2. In a second terminal run `python eval/verify.py`. It must end with **14/14 acceptance tests passed**. Keep that window ready.
 3. Open these tabs: Check a sample, Review queue, Study results, Model card.
 4. Have `demo/jury_demo.csv` ready to select in the file picker (Step 7).

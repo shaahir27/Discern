@@ -1,74 +1,75 @@
 {% extends "base.html" %}
+{% from "macros.html" import call_badge %}
 {% block content %}
 <header class="page-heading">
-  <h1>Review queue</h1>
-  <p>{% if batch_id %}Uploaded batch. Unresolved samples appear first by model score.{% else %}Recorded isolates with their saved calls and out-of-fold model scores.{% endif %}</p>
+  <h1>{{ t('nav.queue') }}</h1>
+  <p>{% if batch_id %}{{ t('queue.sub_batch') }}{% else %}{{ t('queue.sub_replay') }}{% endif %}</p>
 </header>
-{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ t.x(error) }}</p>{% endif %}
 {% if upload_quality and upload_quality.lab_saved %}
 {% set saved = upload_quality.lab_saved %}
-<p class="alert alert-info" role="status">Saved to the lab workspace: {{ saved|selectattr("outcome", "equalto", "created")|list|length }} new, {{ saved|selectattr("outcome", "equalto", "rescored")|list|length }} re-scored, {{ saved|selectattr("outcome", "equalto", "locked_reviewed")|list|length }} kept unchanged because they were already reviewed. <a href="/lab">Open the lab workspace</a></p>
+<p class="alert alert-info" role="status">{{ t('queue.lab_saved', created=saved|selectattr("outcome", "equalto", "created")|list|length, rescored=saved|selectattr("outcome", "equalto", "rescored")|list|length, kept=saved|selectattr("outcome", "equalto", "locked_reviewed")|list|length) }} <a href="/lab">{{ t('queue.open_lab') }}</a></p>
 {% endif %}
 
   <div class="queue-actions">
     {% if not batch_id %}
       <form method="post" action="/longitudinal-example" class="timeline-shortcut">
-        <button type="submit" class="secondary">Open example timeline</button>
+        <button type="submit" class="secondary">{{ t('queue.example_timeline') }}</button>
       </form>
     {% endif %}
 <details class="import-panel panel"{% if error %} open{% endif %}>
-  <summary class="button">Upload a batch</summary>
+  <summary class="button">{{ t('queue.upload_batch') }}</summary>
   <form action="/queue" method="post" class="form-stack">
-    <label for="csv-file">Open a CSV, TSV, JSON, VCF, or VCF.GZ file</label>
+    <label for="csv-file">{{ t('queue.open_file') }}</label>
     <input id="csv-file" type="file" accept=".csv,.tsv,.json,.vcf,.vcf.gz,.gz,text/csv,text/tab-separated-values,application/json" data-max-bytes="{{ max_csv_bytes }}" aria-describedby="file-status">
     <p id="file-status" class="fine" role="status"></p>
     <p class="fine" data-format-status hidden></p>
     <details class="paste-input">
-      <summary>Paste file contents</summary>
-      <label for="csv">File contents</label>
+      <summary>{{ t('queue.paste') }}</summary>
+      <label for="csv">{{ t('home.contents') }}</label>
       <textarea id="csv" name="csv" rows="4" placeholder="sample_id,gene,mutation,frs"></textarea>
     </details>
-    <label for="queue-assay">Sequencing assay</label>
+    <label for="queue-assay">{{ t('queue.assay') }}</label>
     <select id="queue-assay" name="assay" class="select-field">
       {% include "assay_options.html" %}
       </select>
-    <button type="submit">Review batch</button>
+    <button type="submit">{{ t('queue.review_batch') }}</button>
   </form>
-  <div class="intake-links"><a href="/replay-samples.csv">Replay roster CSV</a><a href="/longitudinal-example.csv">Serial-visit example CSV</a></div>
+  <div class="intake-links"><a href="/replay-samples.csv">{{ t('queue.roster_csv') }}</a><a href="/longitudinal-example.csv">{{ t('queue.serial_csv') }}</a></div>
 </details>
   </div>
 <div class="queue-layout">
   <section class="queue-records" aria-labelledby="queue-list-title">
     <div class="section-heading">
-      <h2 id="queue-list-title">{{ "Uploaded samples" if batch_id else "Study isolates" }}</h2>
+      <h2 id="queue-list-title">{{ t('queue.uploaded') if batch_id else t('queue.study') }}</h2>
       {% if batch_id %}
-        <a href="/queue?batch={{ batch_id|urlencode }}&amp;download=true">Export CSV</a>
+        <a href="/queue?batch={{ batch_id|urlencode }}&amp;download=true">{{ t('queue.export') }}</a>
       {% elif scope != "import" %}
-        <a href="/queue?scope={{ scope|urlencode }}&amp;download=true">Export CSV</a>
+        <a href="/queue?scope={{ scope|urlencode }}&amp;download=true">{{ t('queue.export') }}</a>
       {% endif %}
     </div>
     <div class="queue-controls">
       {% if scope != "import" %}
-        <nav class="tabs" aria-label="Queue views">
-          <a href="/queue"{% if scope == "all" %} aria-current="page"{% endif %}>All isolates</a>
-          <a href="/queue?scope=unresolved"{% if scope == "unresolved" %} aria-current="page"{% endif %}>Unresolved</a>
+        <nav class="tabs" aria-label="{{ t('queue.views_label') }}">
+          <a href="/queue"{% if scope == "all" %} aria-current="page"{% endif %}>{{ t('queue.all') }}</a>
+          <a href="/queue?scope=unresolved"{% if scope == "unresolved" %} aria-current="page"{% endif %}>{{ t('queue.unresolved') }}</a>
         </nav>
       {% endif %}
       <div class="queue-search" hidden data-queue-controls>
-        <label for="queue-filter" class="sr-only">Filter by sample ID</label>
-        <input type="search" id="queue-filter" placeholder="Find a sample ID" autocomplete="off">
+        <label for="queue-filter" class="sr-only">{{ t('queue.filter_label') }}</label>
+        <input type="search" id="queue-filter" placeholder="{{ t('queue.find_ph') }}" autocomplete="off">
       </div>
     </div>
-    <p class="fine queue-count" aria-live="polite" data-queue-count>{{ rows|length }} samples</p>
-    <div class="table-scroll" tabindex="0" role="region" aria-label="Queued samples">
+    <p class="fine queue-count" aria-live="polite" data-queue-count>{{ t('queue.n_samples', n=rows|length) }}</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="{{ t('queue.queued_label') }}">
       <table class="queue-table">
         <thead>
           <tr>
-            <th scope="col" class="num">Rank</th>
-            <th scope="col" data-sortable="text" aria-sort="none">Sample ID <span class="sort-indicator" aria-hidden="true">↕</span></th>
-            <th scope="col" data-sortable="text" aria-sort="none">Catalogue call <span class="sort-indicator" aria-hidden="true">↕</span></th>
-            <th scope="col" class="num" data-sortable="number" aria-sort="none">Model score <span class="sort-indicator" aria-hidden="true">↕</span></th>
-            <th scope="col">{{ "Source" if batch_id else "Lab finding" }}</th>
+            <th scope="col" class="num">{{ t('col.rank') }}</th>
+            <th scope="col" data-sortable="text" aria-sort="none">{{ t('col.sample_id') }} <span class="sort-indicator" aria-hidden="true">↕</span></th>
+            <th scope="col" data-sortable="text" aria-sort="none">{{ t('queue.catalogue_call') }} <span class="sort-indicator" aria-hidden="true">↕</span></th>
+            <th scope="col" class="num" data-sortable="number" aria-sort="none">{{ t('queue.model_score') }} <span class="sort-indicator" aria-hidden="true">↕</span></th>
+            <th scope="col">{{ t('queue.source') if batch_id else t('queue.lab_finding') }}</th>
           </tr>
         </thead>
         <tbody>
@@ -78,8 +79,8 @@
           <tr data-sample-id="{{ row.sample_id }}">
             <td class="num row-rank">{% if row.rank %}<span class="rank-pill">#{{ row.rank }}</span>{% else %}—{% endif %}</td>
             <th scope="row"><a class="id" href="/result?sample_id={{ row.sample_id|urlencode }}{% if batch_id %}&amp;batch={{ batch_id|urlencode }}{% elif replay_assay and replay_assay != 'wgs' %}&amp;assay={{ replay_assay|urlencode }}{% endif %}">{{ row.sample_id }}</a>
-              {% if row.patient_id and row.n_visits %}<a href="/patient/{{ row.patient_id|urlencode }}?batch={{ batch_id|urlencode }}" class="visit-link">{{ row.n_visits }} visits{% if row.has_longitudinal_alerts %} with alerts{% endif %}</a>{% endif %}</th>
-            <td><span class="status status-{{ row.call }}">{{ row.call_label }}</span></td>
+              {% if row.patient_id and row.n_visits %}<a href="/patient/{{ row.patient_id|urlencode }}?batch={{ batch_id|urlencode }}" class="visit-link">{{ t('queue.visits_alerts' if row.has_longitudinal_alerts else 'queue.visits', n=row.n_visits) }}</a>{% endif %}</th>
+            <td>{{ call_badge(row.call, t) }}</td>
             <td class="num">
               <div class="score-cell">
                 <svg class="mini-bar" viewBox="0 0 100 6" width="52" height="6" aria-hidden="true">
@@ -89,10 +90,10 @@
                 <span class="score-cell-num">{{ score_pct }}%</span>
               </div>
             </td>
-            <td class="row-phenotype">{{ row.source if batch_id else row.phenotype }}</td>
+            <td class="row-phenotype">{% set cell = row.source if batch_id else row.phenotype %}{{ t.opt('cell.' ~ cell, cell) }}</td>
           </tr>
-        {% else %}<tr><td colspan="5">No samples in this view.</td></tr>{% endfor %}
-          <tr data-queue-empty hidden><td colspan="5">No sample IDs match your filter.</td></tr>
+        {% else %}<tr><td colspan="5">{{ t('queue.none') }}</td></tr>{% endfor %}
+          <tr data-queue-empty hidden><td colspan="5">{{ t('queue.no_match') }}</td></tr>
         </tbody>
       </table>
     </div>
@@ -103,36 +104,36 @@
 <section class="panel upload-quality-panel" aria-labelledby="queue-upload-quality-heading">
   <div class="quality-header">
     <div>
-      <h2 id="queue-upload-quality-heading">Upload quality</h2>
-      <p class="fine">Validation of the uploaded file.</p>
+      <h2 id="queue-upload-quality-heading">{{ t('q.title') }}</h2>
+      <p class="fine">{{ t('queue.q_sub') }}</p>
     </div>
     <div class="quality-score-badge {% if upload_quality.completeness_score == 100 and upload_quality.is_valid %}quality-pass{% else %}quality-warn{% endif %}">
       <span class="quality-score-number">{{ "%.1f"|format(upload_quality.completeness_score) }}%</span>
-      <span class="quality-score-label">Completeness</span>
+      <span class="quality-score-label">{{ t('q.completeness') }}</span>
     </div>
   </div>
   <dl class="facts quality-facts">
-    <div><dt>Total rows</dt><dd>{{ upload_quality.total_rows }}</dd></div>
-    <div><dt>Valid rows</dt><dd>{{ upload_quality.valid_rows }} / {{ upload_quality.total_rows }}</dd></div>
-    <div><dt>Missing values</dt><dd>{{ upload_quality.missing_count }}</dd></div>
-    <div><dt>Duplicate rows</dt><dd>{{ upload_quality.duplicate_count }}</dd></div>
-    <div><dt>Formatting errors</dt><dd>{{ upload_quality.formatting_count }}</dd></div>
+    <div><dt>{{ t('q.total') }}</dt><dd>{{ upload_quality.total_rows }}</dd></div>
+    <div><dt>{{ t('q.valid') }}</dt><dd>{{ upload_quality.valid_rows }} / {{ upload_quality.total_rows }}</dd></div>
+    <div><dt>{{ t('q.missing') }}</dt><dd>{{ upload_quality.missing_count }}</dd></div>
+    <div><dt>{{ t('q.dup') }}</dt><dd>{{ upload_quality.duplicate_count }}</dd></div>
+    <div><dt>{{ t('q.format') }}</dt><dd>{{ upload_quality.formatting_count }}</dd></div>
   </dl>
   {% if upload_quality.issues %}
     <details class="quality-issues-details" open>
-      <summary>View {{ upload_quality.issues|length }} upload issues</summary>
+      <summary>{{ t('queue.view_issues', n=upload_quality.issues|length) }}</summary>
       <div class="table-scroll">
         <table class="quality-issues-table">
           <thead>
-            <tr><th scope="col">Line</th><th scope="col">Type</th><th scope="col">Field</th><th scope="col">Issue details</th></tr>
+            <tr><th scope="col">{{ t('q.line') }}</th><th scope="col">{{ t('q.type') }}</th><th scope="col">{{ t('q.field') }}</th><th scope="col">{{ t('q.details') }}</th></tr>
           </thead>
           <tbody>
             {% for issue in upload_quality.issues %}
             <tr>
-              <td>Line {{ issue.line }}</td>
-              <td><span class="issue-pill issue-{{ issue.type }}">{{ issue.type }}</span></td>
+              <td>{{ t('queue.line_n', n=issue.line) }}</td>
+              <td><span class="issue-pill issue-{{ issue.type }}">{{ t.opt('issue.' ~ issue.type, issue.type) }}</span></td>
               <td><code>{{ issue.field }}</code></td>
-              <td>{{ issue.message }}</td>
+              <td lang="en">{{ issue.message }}</td>
             </tr>
             {% endfor %}
           </tbody>
@@ -140,18 +141,18 @@
       </div>
     </details>
   {% else %}
-    <p class="quality-clean-note">✓ 100% complete. All required fields present and valid across the batch.</p>
+    <p class="quality-clean-note">{{ t('queue.complete') }}</p>
   {% endif %}
   {% if upload_quality.novel_review %}
   <details class="quality-issues-details" open>
-    <summary>{{ upload_quality.novel_review|length }} novel variant(s) flagged for review</summary>
-    <p class="fine">These variants were not seen in the study data. Discern gives no evidence for them, and a person should review them.</p>
+    <summary>{{ t('queue.novel_flag', n=upload_quality.novel_review|length) }}</summary>
+    <p class="fine">{{ t('queue.novel_note') }}</p>
     <div class="table-scroll">
       <table class="quality-issues-table">
-        <thead><tr><th scope="col">Sample</th><th scope="col">Variant</th><th scope="col">Fraction</th><th scope="col">Why</th></tr></thead>
+        <thead><tr><th scope="col">{{ t('col.sample') }}</th><th scope="col">{{ t('col.variant') }}</th><th scope="col">{{ t('col.fraction') }}</th><th scope="col">{{ t('col.why') }}</th></tr></thead>
         <tbody>
           {% for item in upload_quality.novel_review %}
-          <tr><td><a href="/result?sample_id={{ item.sample_id|urlencode }}{% if batch_id %}&amp;batch={{ batch_id|urlencode }}{% endif %}">{{ item.sample_id }}</a></td><td><code>{{ item.variant }}</code></td><td>{{ item.frs }}</td><td>{{ item.reason }}</td></tr>
+          <tr><td><a href="/result?sample_id={{ item.sample_id|urlencode }}{% if batch_id %}&amp;batch={{ batch_id|urlencode }}{% endif %}">{{ item.sample_id }}</a></td><td><code>{{ item.variant }}</code></td><td>{{ item.frs }}</td><td lang="en">{{ item.reason }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -160,27 +161,27 @@
   {% endif %}
   {% if upload_quality.vcf %}
   {% set v = upload_quality.vcf %}
-  <h3>VCF reading summary</h3>
+  <h3>{{ t('vcf.title') }}</h3>
   <dl class="facts quality-facts">
-    <div><dt>Samples</dt><dd>{{ v.samples }}</dd></div>
-    <div><dt>Records read</dt><dd>{{ v.records }}</dd></div>
-    <div><dt>In the 5 genes</dt><dd>{{ v.in_target_genes }}</dd></div>
-    <div><dt>Outside the 5 genes</dt><dd>{{ v.outside_target_genes }}</dd></div>
-    <div><dt>Named variants</dt><dd>{{ v.named_variants }}</dd></div>
-    <div><dt>Synonymous (ignored)</dt><dd>{{ v.synonymous }}</dd></div>
-    <div><dt>Failed a caller filter</dt><dd>{{ v.filtered }}</dd></div>
+    <div><dt>{{ t('vcf.samples') }}</dt><dd>{{ v.samples }}</dd></div>
+    <div><dt>{{ t('vcf.records') }}</dt><dd>{{ v.records }}</dd></div>
+    <div><dt>{{ t('vcf.in_genes') }}</dt><dd>{{ v.in_target_genes }}</dd></div>
+    <div><dt>{{ t('vcf.out_genes') }}</dt><dd>{{ v.outside_target_genes }}</dd></div>
+    <div><dt>{{ t('vcf.named') }}</dt><dd>{{ v.named_variants }}</dd></div>
+    <div><dt>{{ t('vcf.syn') }}</dt><dd>{{ v.synonymous }}</dd></div>
+    <div><dt>{{ t('vcf.filtered') }}</dt><dd>{{ v.filtered }}</dd></div>
   </dl>
   {% if v.needs_review %}
   <details class="quality-issues-details" open>
-    <summary>{{ v.needs_review|length }} variant(s) flagged for review (not named, not scored)</summary>
-    <p class="fine">These changes are inside the target genes but could not be named safely, so Discern does not guess. Check them by hand.</p>
+    <summary>{{ t('vcf.review_flag', n=v.needs_review|length) }}</summary>
+    <p class="fine">{{ t('vcf.review_note') }}</p>
     <div class="table-scroll">
       <table class="quality-issues-table">
-        <thead><tr><th scope="col">Sample</th><th scope="col">Gene</th><th scope="col">Position</th><th scope="col">Change</th><th scope="col">Fraction</th><th scope="col">Why</th></tr></thead>
+        <thead><tr><th scope="col">{{ t('col.sample') }}</th><th scope="col">{{ t('col.gene') }}</th><th scope="col">{{ t('col.position') }}</th><th scope="col">{{ t('col.change') }}</th><th scope="col">{{ t('col.fraction') }}</th><th scope="col">{{ t('col.why') }}</th></tr></thead>
         <tbody>
           {% for item in v.needs_review %}
           <tr><td>{{ item.sample_id }}</td><td>{{ item.gene }}</td><td>{{ item.position }}</td>
-              <td><code>{{ item.ref[:20] }} &rarr; {{ item.alt[:20] }}</code></td><td>{{ item.frs }}</td><td>{{ item.reason }}</td></tr>
+              <td><code>{{ item.ref[:20] }} &rarr; {{ item.alt[:20] }}</code></td><td>{{ item.frs }}</td><td lang="en">{{ item.reason }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -194,20 +195,20 @@
 {% if recurrence_alerts %}
 <details class="panel recurrence-panel" open>
   <summary>
-    ⚠️ Batch Surveillance &amp; QC Alerts ({{ recurrence_alerts|length }} detected)
+    ⚠️ {{ t('queue.alerts_title', n=recurrence_alerts|length) }}
   </summary>
   <div>
     {% for alert in recurrence_alerts %}
       <div class="recurrence-alert {{ 'recurrence-qc' if alert.category == 'QC_CONTAMINATION_OR_ARTIFACT_RISK' else '' }}">
         <div class="panel-heading">
           <strong>
-            {{ alert.category|replace('_', ' ') }} — {{ alert.variant }}
+            {{ t.opt('alertcat.' ~ alert.category, alert.category|replace('_', ' ')) }} — {{ alert.variant }}
           </strong>
-          <span>{{ alert.n_patients }} distinct patients</span>
+          <span>{{ t('queue.n_patients', n=alert.n_patients) }}</span>
         </div>
-        <p>{{ alert.message }}</p>
+        <p lang="en">{{ alert.message }}</p>
         <div>
-          <span class="fine">Affects samples:</span>
+          <span class="fine">{{ t('queue.affects') }}</span>
           {% for sid in alert.sample_ids %}
             <a href="/result?sample_id={{ sid|urlencode }}{% if batch_id %}&amp;batch={{ batch_id|urlencode }}{% endif %}">{{ sid }}</a>
           {% endfor %}
@@ -220,24 +221,24 @@
 
 {% if batch_prevalence %}
 <section class="panel prevalence-panel">
-  <h2>Local Prevalence &amp; Predictive Value Calibration (MLLS)</h2>
+  <h2>{{ t('prev.title') }}</h2>
   {% if batch_prevalence.status == "estimated" %}
     <p>
-      Estimated local BDQ resistance prevalence: <strong>{{ "%.1f"|format(batch_prevalence.pi_hat * 100) }}%</strong>
-      <span>(95% bootstrap CI: {{ "%.1f"|format(batch_prevalence.ci95_low * 100) }}%–{{ "%.1f"|format(batch_prevalence.ci95_high * 100) }}%, N={{ batch_prevalence.n }} distinct patients)</span>
+      {{ t('prev.estimated') }} <strong>{{ "%.1f"|format(batch_prevalence.pi_hat * 100) }}%</strong>
+      <span>{{ t('prev.ci95', low="%.1f"|format(batch_prevalence.ci95_low * 100), high="%.1f"|format(batch_prevalence.ci95_high * 100), n=batch_prevalence.n) }}</span>
     </p>
-    {% if batch_prevalence.note %}<p class="fine">{{ batch_prevalence.note }}</p>{% endif %}
-    {% if not batch_prevalence.converged %}<p class="fine">The estimate did not converge. Enter a local prevalence.</p>{% endif %}
+    {% if batch_prevalence.note %}<p class="fine" lang="en">{{ batch_prevalence.note }}</p>{% endif %}
+    {% if not batch_prevalence.converged %}<p class="fine">{{ t('prev.no_converge') }}</p>{% endif %}
     <div class="predictive-grid">
       <div>
-        <span class="fine">Implied PPV (if Resistant)</span>
+        <span class="fine">{{ t('prev.ppv') }}</span>
         <strong>{{ "%.1f"|format(batch_prevalence.ppv_hat * 100) }}%</strong>
-        <span class="fine">CI: {{ "%.1f"|format(batch_prevalence.ppv_low * 100) }}%–{{ "%.1f"|format(batch_prevalence.ppv_high * 100) }}%</span>
+        <span class="fine">{{ t('prev.ci', low="%.1f"|format(batch_prevalence.ppv_low * 100), high="%.1f"|format(batch_prevalence.ppv_high * 100)) }}</span>
       </div>
       <div>
-        <span class="fine">Implied NPV (if Susceptible)</span>
+        <span class="fine">{{ t('prev.npv') }}</span>
         <strong>{{ "%.1f"|format(batch_prevalence.npv_hat * 100) }}%</strong>
-        <span class="fine">CI: {{ "%.1f"|format(batch_prevalence.npv_low * 100) }}%&ndash;{{ "%.1f"|format(batch_prevalence.npv_high * 100) }}%</span>
+        <span class="fine">{{ t('prev.ci', low="%.1f"|format(batch_prevalence.npv_low * 100), high="%.1f"|format(batch_prevalence.npv_high * 100)) }}</span>
       </div>
     </div>
     {% if batch_prevalence.curve_points %}
@@ -254,8 +255,8 @@
       {% set ci_high_x = left_pad + ((batch_prevalence.ci95_high - 0.005) / 0.245) * usable_x %}
 
       <div class="chart-frame">
-        <span class="fine">Positive Predictive Value (PPV) vs Resistance Prevalence Curve</span>
-        <svg viewBox="0 0 540 160" width="100%" role="img" aria-label="Archived positive predictive value by assumed prevalence">
+        <span class="fine">{{ t('prev.chart_title') }}</span>
+        <svg viewBox="0 0 540 160" width="100%" role="img" aria-label="{{ t('prev.chart_aria') }}">
           <!-- Axes and Grid -->
           <line x1="{{ left_pad }}" y1="{{ top_pad }}" x2="{{ right_pad }}" y2="{{ top_pad }}" stroke="#f1f5f9" stroke-dasharray="3,3" />
           <line x1="{{ left_pad }}" y1="{{ (top_pad + bot_pad) / 2 }}" x2="{{ right_pad }}" y2="{{ (top_pad + bot_pad) / 2 }}" stroke="#f1f5f9" stroke-dasharray="3,3" />
@@ -290,12 +291,12 @@
           </text>
           {% endif %}
         </svg>
-        {% if hat_x < left_pad or hat_x > right_pad %}<p class="fine">The batch estimate falls outside the plotted range.</p>{% endif %}
+        {% if hat_x < left_pad or hat_x > right_pad %}<p class="fine">{{ t('prev.outside') }}</p>{% endif %}
       </div>
     {% endif %}
   {% else %}
     <p class="fine">
-      ℹ️ {{ batch_prevalence.note }}
+      ℹ️ <span lang="en">{{ batch_prevalence.note }}</span>
     </p>
   {% endif %}
 </section>

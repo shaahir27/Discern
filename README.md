@@ -276,8 +276,10 @@ discern eval --all                           # run the evaluation pipeline
 discern verify                               # run the acceptance checks
 ```
 
-**REST API** (offline, no request logging). Archive endpoints are public; anything that takes or returns uploaded
-data needs a login (cookie from `/login`, or `Authorization: Bearer <token>` from `POST /api/auth/login`):
+**REST API** (offline, no request logging). With login on (the default), only the landing page, the login form,
+`/health` and the language switch are open to a visitor who is not signed in. Every other page and endpoint needs a
+login (cookie from `/login`, or `Authorization: Bearer <token>` from `POST /api/auth/login`); a browser is sent to the
+login form and a program gets 401:
 
 - `POST /predict` — one isolate; JSON body with `sample_id`, `prevalence`, and `variants[]`. *(technician and above)*
 - `POST /batch` — a long-format CSV; returns per-isolate calls and a ranked queue for the unresolved ones. *(technician and above)*
@@ -291,6 +293,10 @@ data needs a login (cookie from `/login`, or `Authorization: Bearer <token>` fro
 
 A wrong role gets 403, no login gets 401, and too many requests get 429 with `Retry-After`.
 
+**What a visitor sees first:** the landing page (what Discern is, the three calls, what each role can do, and a
+Log in button). After login the sidebar appears and shows only the tabs that role may use. Setting
+`DISCERN_REQUIRE_LOGIN=0` (development only) turns this off and opens the check-a-sample page directly.
+
 **Lab workspace** (`/lab`, after login): uploads made while signed in are kept in an encrypted local database.
 The page ranks samples still marked "Send for lab test" by model probability, a reviewer accepts or overrides a call
 with a reason (every change is kept and audited), and each sample has a PDF lab report. Admins manage users at
@@ -298,9 +304,12 @@ with a reason (every change is kept and audited), and each sample has a PDF lab 
 
 | Role | Can do |
 |---|---|
-| technician | upload and score, view the queue and samples, download reports |
-| reviewer | everything above, plus accept or override a call |
+| technician | upload and score, view the queue and samples, download reports (the sidebar offers only these) |
+| reviewer | everything above, plus the study pages (performance, validation, model card, about, priority list, panels) and accept or override a call |
 | admin | everything above, plus users and the audit log |
+
+Each role is shown only the links it may use, and the server refuses the rest with 403 (written to the audit log), so a page
+cannot be reached by typing its address.
 
 | Environment variable | Meaning |
 |---|---|
@@ -336,6 +345,12 @@ Stated plainly, because a triage tool that hides its limits is not trustworthy:
   catalogue on ternary sensitivity. No "more accurate than WHO" claim is made or supported.
 - **It is not a diagnostic**, has not been validated prospectively, and has not been validated in any
   specific country's patients.
+- **The Telugu and Hindi text has not been reviewed** by a native speaker or a medical translator; the
+  call labels and warnings need that review before a lab relies on them (list in
+  `docs/translations_for_review.csv`). The study pages (performance, validation, model card and similar)
+  stay in English. Spoken alerts need a voice for the language installed on the computer; this project's
+  test laptop had English and Hindi voices and no Telugu voice, so Telugu relies on the icon, the colour,
+  the word and the buzzer. See [docs/I18N.md](docs/I18N.md).
 
 ---
 
@@ -359,6 +374,8 @@ tolerance, the rule is to stop and report it, not to tune the model until it pas
 - [Results compendium](docs/RESULTS.md) — the tables behind every number above.
 - [Glossary](docs/GLOSSARY.md) — the clinical-genomics terms used here.
 - [Security and the lab workspace](docs/SECURITY.md) — roles, encryption, rate limits, the audit log and what is not claimed.
+- [Languages, alerts and phone screens](docs/I18N.md) — English, Telugu and Hindi, the sound alerts, the 360 px and
+  Lighthouse checks, the first-run guide, and what is not claimed.
 - [Decisions and pre-registration](docs/DECISIONS.md) — what was locked before each experiment, and the
   no-tuning commitment.
 

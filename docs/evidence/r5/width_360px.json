@@ -1,0 +1,560 @@
+[
+ {
+  "lang": "en",
+  "name": "landing",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "login",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "technician:home",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "technician:queue",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "technician:unresolved",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "technician:result-replay",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "technician:not-allowed",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "technician:guide-dialog",
+  "vw": 360,
+  "sw": 342,
+  "ok": true,
+  "bad": [
+   "{\"open\":true,\"left\":18,\"right\":342,\"vw\":360,\"steps\":5}"
+  ]
+ },
+ {
+  "lang": "en",
+  "name": "technician:upload-R",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "technician:upload-U",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "technician:upload-S",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "technician:upload-hetero",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "technician:upload-queue",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "technician:lab",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "technician:lab-sample",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "admin:performance",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "admin:validation",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "admin:priority",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "admin:panels",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "admin:model-card",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "admin:about",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "admin:admin-users",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "en",
+  "name": "admin:admin-audit",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "landing",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "login",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "technician:home",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "technician:queue",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "technician:unresolved",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "technician:result-replay",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "technician:not-allowed",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "technician:guide-dialog",
+  "vw": 360,
+  "sw": 342,
+  "ok": true,
+  "bad": [
+   "{\"open\":true,\"left\":18,\"right\":342,\"vw\":360,\"steps\":5}"
+  ]
+ },
+ {
+  "lang": "te",
+  "name": "technician:upload-R",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "technician:upload-U",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "technician:upload-S",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "technician:upload-hetero",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "technician:upload-queue",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "technician:lab",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "technician:lab-sample",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "admin:performance",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "admin:validation",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "admin:priority",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "admin:panels",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "admin:model-card",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "admin:about",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "admin:admin-users",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "te",
+  "name": "admin:admin-audit",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "landing",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "login",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "technician:home",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "technician:queue",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "technician:unresolved",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "technician:result-replay",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "technician:not-allowed",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "technician:guide-dialog",
+  "vw": 360,
+  "sw": 342,
+  "ok": true,
+  "bad": [
+   "{\"open\":true,\"left\":18,\"right\":342,\"vw\":360,\"steps\":5}"
+  ]
+ },
+ {
+  "lang": "hi",
+  "name": "technician:upload-R",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "technician:upload-U",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "technician:upload-S",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "technician:upload-hetero",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "technician:upload-queue",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "technician:lab",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "technician:lab-sample",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "admin:performance",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "admin:validation",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "admin:priority",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "admin:panels",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "admin:model-card",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "admin:about",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "admin:admin-users",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ },
+ {
+  "lang": "hi",
+  "name": "admin:admin-audit",
+  "vw": 360,
+  "sw": 360,
+  "bad": [],
+  "ok": true
+ }
+]

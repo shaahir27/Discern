@@ -293,7 +293,7 @@ def test_whole_workflow_through_the_pages_with_two_roles(lab):
     tech = lab.client()
     login = tech.post("/auth/login", data={"username": USERS["technician"][0], "password": USERS["technician"][1]},
                       follow_redirects=False)
-    assert login.status_code == 303 and login.headers["location"] == "/lab"
+    assert login.status_code == 303 and login.headers["location"] == "/"                # D036: login leads to the working home
     page = tech.get("/lab", headers=html)
     assert page.status_code == 200 and BANNER in page.text and "No samples saved yet" in page.text
     assert "Log out" in page.text and "Audit log" not in page.text                      # a technician sees no admin links
@@ -347,9 +347,9 @@ def test_whole_workflow_through_the_pages_with_two_roles(lab):
     assert tech.get("/lab", headers=html, follow_redirects=False).status_code == 303
 
 
-def test_a_bad_login_form_shows_a_generic_message_and_the_nav_offers_login(lab):
+def test_a_bad_login_form_shows_a_generic_message_and_the_landing_page_offers_login(lab):
     client = lab.client()
-    page = client.get("/about", headers={"accept": "text/html"}).text
+    page = client.get("/", headers={"accept": "text/html"}).text           # D036: signed out, the landing page comes first
     assert 'href="/login"' in page and "Log out" not in page
     bad = client.post("/auth/login", data={"username": USERS["admin"][0], "password": "wrong-password-1"})
     assert bad.status_code == 401 and "Wrong user name or password." in bad.text and BANNER in bad.text

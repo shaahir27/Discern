@@ -1,0 +1,12 @@
+{# A call is always shown as icon + colour + word, never colour alone (D035). #}
+{% set call_paths = {
+  'R': 'M12 3l9.5 16.5h-19zM12 9.5v5m0 3h.01',
+  'S': 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 12.5l2.5 2.5 4.5-5',
+  'U': 'M9 3h6M10 3v6l-5.2 9.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 9V3'
+} %}
+{% macro call_icon(code, size=14) -%}
+<svg class="status-icon" viewBox="0 0 24 24" width="{{ size }}" height="{{ size }}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ call_paths[code] }}"/></svg>
+{%- endmacro %}
+{% macro call_badge(code, t) -%}
+<span class="status status-{{ code }}">{{ call_icon(code) }}{{ t('call.' ~ code) }}</span>
+{%- endmacro %}

@@ -17,7 +17,7 @@ from . import service
 from .auth import RANK, ROLES, User, login, logout, require_role, set_session_cookie
 from .context import SecurityContext, security_context
 from .passwords import check_policy, hash_password
-from .report_pdf import WARNING_TEXT, build_report
+from .report_pdf import build_report
 from .schemas import (
     SAMPLE_ID,
     LabSamplesRequest,
@@ -39,7 +39,7 @@ def safe_next(value: str | None) -> str:
     """Only a local path may be used after sign-in (no scheme, no host, no backslash)."""
     if value and value.startswith("/") and not value.startswith("//") and "\\" not in value and len(value) < 300:
         return value
-    return "/lab"
+    return "/"
 
 
 def first_error(error: ValidationError) -> str:
@@ -213,7 +213,7 @@ def register(app: FastAPI, *, render: Callable, get_predictor: Callable, score_u
             raise HTTPException(404, "That sample is not in the lab workspace.")
         view = service.sample_view(item, get_predictor(request), ctx.config.default_prevalence)
         return render(request, "lab_sample", status=status, title=f"Sample {sample_id}", active="lab", s=view,
-                      can_review=bool(user and RANK[user.role] >= RANK["reviewer"]), error=error, warning_text=WARNING_TEXT)
+                      can_review=bool(user and RANK[user.role] >= RANK["reviewer"]), error=error)
 
     @app.get("/lab/samples/{sample_id}")
     def lab_sample(request: Request, sample_id: str = SAMPLE_PATH, user: User | None = TECH) -> Response:
@@ -298,7 +298,7 @@ def register(app: FastAPI, *, render: Callable, get_predictor: Callable, score_u
                   "ok" if result["ok"] else "broken")
         return {**result, "banner": BANNER}
 
-    def users_page(request: Request, *, error: str = "", notice: str = "", status: int = 200) -> Response:
+    def users_page(request: Request, *, error: str = "", notice: dict | None = None, status: int = 200) -> Response:
         return render(request, "admin_users", status=status, title="Users", active="admin-users",
                       users=store_ctx(request).store.list_users(), roles=ROLES, error=error, notice=notice)
 
@@ -319,7 +319,7 @@ def register(app: FastAPI, *, render: Callable, get_predictor: Callable, score_u
             return users_page(request, error=str(error), status=422)
         except UserExists:
             return users_page(request, error="That user name is taken.", status=409)
-        return users_page(request, notice=f"User {data.username} created.")
+        return users_page(request, notice={"key": "users.created", "name": data.username})
 
     @app.post("/admin/users/{username}")
     async def admin_update(request: Request, username: str = Path(pattern=r"^[A-Za-z0-9_.-]{3,32}$"),
@@ -336,7 +336,7 @@ def register(app: FastAPI, *, render: Callable, get_predictor: Callable, score_u
             return users_page(request, error=str(error), status=422)
         except LookupError:
             raise HTTPException(404, "No such user.") from None
-        return users_page(request, notice=f"User {username} updated.")
+        return users_page(request, notice={"key": "users.updated", "name": username})
 
     @app.get("/admin/audit")
     def admin_audit(request: Request, page: int = Query(1, ge=1, le=100_000), action: str | None = Query(None, pattern=r"^[a-z_]{1,40}$"),

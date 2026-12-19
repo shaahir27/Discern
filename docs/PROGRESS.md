@@ -508,3 +508,56 @@ Live run (three roles on a real server): anonymous `/predict` 401; browser `/lab
 
 Not done here: R5 (language, voice cue, 360 px, onboarding), whole-backend coverage, building the Docker image.
 
+### R5: Telugu and Hindi, alerts without reading, 360 px, onboarding (D035)
+
+Built as pre-registered in D035, with nine recorded deviations (D035 outcome). Evidence is tests plus headless-browser measurements, not a model metric. The Telugu and Hindi text is an unreviewed draft.
+
+| Requirement check | Result |
+|---|---|
+| R5.1 three languages, switch, no hard-coded English on the main screens | Met for the fully translated screens (main flow, lab pages, login, admin, errors, guide); the seven study pages keep an English body under a translated top bar and say so |
+| R5.2 alerts clear without reading | Met: icon, colour and word for every call, a distinct buzzer per call, a spoken sentence; no Telugu voice on this laptop, stated on the page |
+| R5.3 360 px and Lighthouse | Met: 54 width checks, 0 too wide; 25 audits plus 3 with the guide open, lowest score 100 (pass mark 90) |
+| R5.4 onboarding of at most 5 steps, replayable | Met: five steps, opens once, replay button on every page |
+
+```text
+635 passed
+14/14 acceptance tests passed.
+```
+
+Not done here: native-speaker review of the translations, spoken Telugu, real screen-reader testing, building the Docker image, whole-backend coverage.
+
+### Landing page first, login behind it (D036)
+
+Owner's design rule: first the landing page, then login, then the tabs each role may use. Built as pre-registered in D036 with five recorded deviations; it supersedes the "archive pages stay public" part of D034 and the browser figures in the R5 entry above (now 57 width checks and 28 Lighthouse audits plus 3 with the guide open).
+
+| Check | Result |
+|---|---|
+| Signed out, login on: landing at `/`, everything else redirects (browser) or 401 (program) | Met: 13 formerly open pages and files tested; `/`, `/login`, `/health`, language switch and static files stay open |
+| Signed in as technician, reviewer, admin | Met: `/` is the working home with sidebar and guide; former archive pages open |
+| Login off | Met: older tests pass unchanged |
+| Landing and login in en, te, hi: no English left, 360 px, Lighthouse 90 or more | Met: 57 width checks, none too wide; Lighthouse 100 on all |
+
+```text
+639 passed
+14/14 acceptance tests passed.
+```
+
+Not done here: native-speaker review of the new landing text, building the Docker image.
+
+### Each role sees only what it may use (D037)
+
+Owner's rule: a signed-in user is offered only what the role deserves. Built as pre-registered in D037 with six recorded deviations; it supersedes the browser figures in the entries above (now 69 width checks and 34 Lighthouse audits plus 3 with the guide open).
+
+| Check | Result |
+|---|---|
+| Sidebar per role is exactly the planned set | Met: technician 3 links, reviewer 9, admin 11 (tested) |
+| Wrong role gets 403 and an audit row; no hidden link left on pages a technician can open | Met: 8 endpoints added to the role matrix, plus two dedicated tests |
+| Login off | Met: older tests pass unchanged |
+| Screenshots, 360 px, Lighthouse | Met: 69 width checks, none too wide; Lighthouse 100 on all 34 audits and the 3 first-run audits (refusal page scored with Lighthouse's `ignoreStatusCode` setting) |
+
+```text
+673 passed
+14/14 acceptance tests passed.
+```
+
+Not done here: native-speaker review of the new labels, building the Docker image.

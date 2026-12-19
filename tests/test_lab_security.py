@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import subprocess
 import time
 from pathlib import Path
@@ -126,6 +127,14 @@ ENDPOINTS = [
     ("POST", "/api/admin/users", NEW_USER, "admin"),
     ("GET", "/api/admin/audit", None, "admin"),
     ("GET", "/api/admin/audit/verify", None, "admin"),
+    ("GET", "/queue", None, "technician"),                  # D037: the study pages need a reviewer
+    ("GET", "/example.csv", None, "technician"),
+    ("GET", "/performance", None, "reviewer"),
+    ("GET", "/validation", None, "reviewer"),
+    ("GET", "/priority", None, "reviewer"),
+    ("GET", "/panels", None, "reviewer"),
+    ("GET", "/model-card", None, "reviewer"),
+    ("GET", "/about", None, "reviewer"),
 ]
 RANK = {None: 0, "technician": 1, "reviewer": 2, "admin": 3}
 
@@ -149,19 +158,53 @@ def test_every_endpoint_checks_the_role(lab, method, path, body, needs, caller):
     assert response.json()["banner"] == BANNER if response.headers["content-type"].startswith("application/json") else True
 
 
-def test_data_pages_and_uploads_need_login_but_the_archive_stays_public(lab):
+# D036: before this decision these pages and files were open to everyone.
+FORMERLY_PUBLIC = ["/validation", "/performance", "/model-card", "/about", "/priority", "/panels", "/example.csv",
+                   "/replay-samples.csv", "/longitudinal-example.csv", "/queue", "/result?sample_id=X1", "/replay/X1",
+                   "/evidence/Rv0678/141_ins_c"]
+
+
+def test_every_page_but_the_landing_and_login_needs_a_login(lab):
     json_headers = {"accept": "application/json"}
     for method, path in [("POST", "/predict"), ("POST", "/batch"), ("POST", "/review"), ("POST", "/queue"),
                          ("POST", "/longitudinal-example"), ("GET", "/patient/P1"), ("GET", "/api/patient/P1"),
                          ("GET", "/queue?batch=abc"), ("GET", "/result?sample_id=X1&batch=abc"), ("GET", "/lab"),
                          ("GET", "/lab/samples/LAB-S1"), ("GET", "/admin/users"), ("GET", "/admin/audit")]:
         assert lab.client().request(method, path, headers=json_headers).status_code == 401, (method, path)
+    for path in FORMERLY_PUBLIC:
+        response = lab.client().get(path, headers=json_headers)
+        assert response.status_code == 401 and response.json()["banner"] == BANNER, path
     anonymous = lab.client()
-    for path in ["/", "/validation", "/performance", "/model-card", "/about", "/priority", "/panels", "/health",
-                 "/example.csv", "/queue", "/login", "/static/app.css"]:
+    for path in ["/", "/login", "/health", "/static/app.css"]:
         response = anonymous.get(path)
         assert response.status_code == 200, path
     assert BANNER in anonymous.get("/").text and BANNER in anonymous.get("/login").text
+    assert anonymous.get("/language/te?next=/", follow_redirects=False).status_code == 303      # the language switch stays open
+
+
+def test_the_landing_page_comes_first_and_shows_no_working_tabs(lab):
+    page = lab.client().get("/", headers={"accept": "text/html"})
+    assert page.status_code == 200 and BANNER in page.text and 'href="/login"' in page.text
+    for absent in ("workspace-nav", "data-tour-open", "data-sound-toggle", 'href="/queue"', 'href="/performance"',
+                   'href="/lab"', "dropzone", "upload-panel"):
+        assert absent not in page.text, absent
+    for word in ("Resistant", "Susceptible", "Send for lab test", "technician", "reviewer", "admin"):
+        assert word in page.text, word
+    visible = re.sub(r"<script.*?</script>|<style.*?</style>|<[^>]+>", " ", page.text, flags=re.DOTALL)
+    assert not re.search(r"\d", visible)                    # the landing page carries no numbers and no sample data
+    login = lab.client().get("/login", headers={"accept": "text/html"}).text
+    assert "workspace-nav" not in login and "data-tour-open" not in login        # no sidebar on the login form either
+
+
+@pytest.mark.parametrize("role", ["technician", "reviewer", "admin"])
+def test_after_login_every_role_gets_the_working_app_at_the_front_door(lab, role):
+    client = lab.login(role)
+    home = client.get("/", headers={"accept": "text/html"}).text
+    assert "dropzone" in home and "workspace-nav" in home and "data-tour-open" in home and 'href="/login"' not in home
+    study = ["/validation", "/performance", "/model-card", "/about", "/priority", "/panels"]
+    for path in ["/queue", "/example.csv", "/health", *study]:
+        expected = 403 if role == "technician" and path in study else 200        # D037: study pages are for reviewers
+        assert client.get(path, headers={"accept": "text/html"}).status_code == expected, (role, path)
 
 
 def test_pages_send_anonymous_visitors_to_the_login_form(lab):
@@ -173,12 +216,17 @@ def test_pages_send_anonymous_visitors_to_the_login_form(lab):
     assert response.headers["location"] == "/login?next=/queue%3Fbatch%3Dabc"
     response = client.post("/queue", headers=html, follow_redirects=False)
     assert response.status_code == 303 and response.headers["location"] == "/login"     # no "next" for a POST
+    for path in FORMERLY_PUBLIC:
+        if path.startswith(("/replay/", "/evidence/")) or path.endswith(".csv"):
+            continue                                                                       # files and JSON are for programs
+        response = client.get(path, headers=html, follow_redirects=False)
+        assert response.status_code == 303 and response.headers["location"].startswith("/login?next="), path
 
 
 @pytest.mark.parametrize("value, expected", [
-    ("/lab", "/lab"), ("/queue?batch=a", "/queue?batch=a"), ("//evil.example", "/lab"),
-    ("https://evil.example", "/lab"), ("/\\evil.example", "/lab"), ("javascript:alert(1)", "/lab"),
-    ("/" + "a" * 400, "/lab"), (None, "/lab"), ("", "/lab")])
+    ("/lab", "/lab"), ("/queue?batch=a", "/queue?batch=a"), ("//evil.example", "/"),
+    ("https://evil.example", "/"), ("/\\evil.example", "/"), ("javascript:alert(1)", "/"),
+    ("/" + "a" * 400, "/"), (None, "/"), ("", "/")])
 def test_only_local_paths_are_followed_after_login(value, expected):
     assert safe_next(value) == expected
 
@@ -322,7 +370,7 @@ def test_forms_refuse_the_wrong_type_unknown_fields_and_big_bodies(lab):
     assert bad.status_code == 401 and "Wrong user name or password." in bad.text
     ok = client.post("/auth/login", data={"username": USERS["technician"][0], "password": USERS["technician"][1],
                                           "next": "https://evil.example"}, follow_redirects=False)
-    assert ok.status_code == 303 and ok.headers["location"] == "/lab"                        # no open redirect
+    assert ok.status_code == 303 and ok.headers["location"] == "/"                           # no open redirect
 
 
 def test_a_server_fault_gives_a_generic_message_and_the_app_keeps_running(lab, monkeypatch):

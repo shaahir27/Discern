@@ -1,0 +1,18 @@
+<dialog id="tour" class="tour" aria-labelledby="tour-title" data-tour data-steps="5" data-step-label="{{ t('tour.step_of', n='{n}', total=5) }}">
+  <div class="tour-card">
+    <p class="tour-count fine" id="tour-count" aria-live="polite"></p>
+    <h2 id="tour-title" class="sr-only">{{ t('tour.title') }}</h2>
+    {% for n in range(1, 6) %}
+    <section class="tour-step" data-tour-step="{{ n }}"{% if n > 1 %} hidden{% endif %}>
+      <p class="tour-icon" aria-hidden="true">{{ n }}</p>
+      <h3>{{ t('tour.%d.title' % n) }}</h3>
+      <p>{{ t('tour.%d.body' % n) }}</p>
+    </section>
+    {% endfor %}
+    <div class="tour-actions">
+      <button type="button" class="secondary" data-tour-back>{{ t('tour.back') }}</button>
+      <button type="button" data-tour-next data-label-next="{{ t('tour.next') }}" data-label-done="{{ t('tour.done') }}">{{ t('tour.next') }}</button>
+      <button type="button" class="secondary" data-tour-close>{{ t('tour.skip') }}</button>
+    </div>
+  </div>
+</dialog>

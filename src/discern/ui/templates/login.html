@@ -1,24 +1,26 @@
 {% extends "base.html" %}
 {% block content %}
+<div class="auth-card">
 <header class="page-heading">
-  <h1>Log in</h1>
-  <p>Sign in to upload samples, review calls and download reports. Everything stays on this computer.</p>
+  <h1>{{ t('nav.login') }}</h1>
+  <p>{{ t('login.intro') }}</p>
 </header>
 <section class="panel" aria-labelledby="login-title">
-  <h2 id="login-title">Account</h2>
-  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+  <h2 id="login-title">{{ t('login.account') }}</h2>
+  {% if error %}<p class="error" role="alert">{{ t.x(error) }}</p>{% endif %}
   <form method="post" action="/auth/login" class="form-stack">
     <input type="hidden" name="next" value="{{ next }}">
     <div class="field">
-      <label for="username">User name</label>
+      <label for="username">{{ t('login.username') }}</label>
       <input class="lab-input" id="username" name="username" autocomplete="username" maxlength="64" required autofocus>
     </div>
     <div class="field">
-      <label for="password">Password</label>
+      <label for="password">{{ t('login.password') }}</label>
       <input class="lab-input" id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
     </div>
-    <button type="submit">Log in</button>
+    <button type="submit">{{ t('nav.login') }}</button>
   </form>
-  <p class="fine">Roles: lab technician (upload and view), reviewer (also accept or override a call), admin (also users and audit log).</p>
+  <p class="fine">{{ t('login.roles') }}</p>
 </section>
+</div>
 {% endblock %}

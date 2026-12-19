@@ -1,40 +1,40 @@
 {% extends "base.html" %}
 {% block content %}
 <header class="page-heading">
-  <h1>Audit log</h1>
-  <p>Who did what and when. Sample IDs appear here; variants, reasons and passwords never do.</p>
+  <h1>{{ t('nav.audit') }}</h1>
+  <p>{{ t('audit.intro') }}</p>
 </header>
 <section class="panel" aria-labelledby="chain-title">
-  <h2 id="chain-title">Tamper check</h2>
+  <h2 id="chain-title">{{ t('audit.tamper') }}</h2>
   {% if verdict.ok %}
-    <p class="alert alert-info" role="status">The chain is intact: {{ verdict.checked }} entries checked.</p>
+    <p class="alert alert-info" role="status">{{ t('audit.intact', checked=verdict.checked) }}</p>
   {% else %}
-    <p class="alert alert-warning" role="alert">The chain is broken at entry {{ verdict.first_bad_id }}. An entry was changed or removed.</p>
+    <p class="alert alert-warning" role="alert">{{ t('audit.broken', id=verdict.first_bad_id) }}</p>
   {% endif %}
-  <p class="fine">Latest chain value: {{ verdict.latest_hash[:16] }}. Write it down elsewhere to also detect removal of the newest entries.</p>
+  <p class="fine">{{ t('audit.latest', hash=verdict.latest_hash[:16]) }}</p>
 </section>
 <section class="panel" aria-labelledby="entries-title">
-  <div class="section-heading"><h2 id="entries-title">Entries ({{ total }})</h2></div>
+  <div class="section-heading"><h2 id="entries-title">{{ t('audit.entries', total=total) }}</h2></div>
   <form method="get" action="/admin/audit" class="form-stack">
-    <div class="field"><label for="action">Filter by action (for example login, review_override)</label><input class="lab-input" id="action" name="action" value="{{ action }}" maxlength="40" pattern="[a-z_]{1,40}"></div>
-    <button type="submit" class="secondary">Filter</button>
+    <div class="field"><label for="action">{{ t('audit.filter_label') }}</label><input class="lab-input" id="action" name="action" value="{{ action }}" maxlength="40" pattern="[a-z_]{1,40}"></div>
+    <button type="submit" class="secondary">{{ t('audit.filter') }}</button>
   </form>
-  <div class="table-scroll" tabindex="0" role="region" aria-label="Audit entries">
+  <div class="table-scroll" tabindex="0" role="region" aria-label="{{ t('audit.entries_label') }}">
     <table>
-      <thead><tr><th scope="col">When (UTC)</th><th scope="col">User</th><th scope="col">Role</th><th scope="col">Action</th><th scope="col">Outcome</th><th scope="col">Details</th></tr></thead>
+      <thead><tr><th scope="col">{{ t('audit.when') }}</th><th scope="col">{{ t('col.user') }}</th><th scope="col">{{ t('col.role') }}</th><th scope="col">{{ t('audit.action') }}</th><th scope="col">{{ t('audit.outcome') }}</th><th scope="col">{{ t('audit.details') }}</th></tr></thead>
       <tbody>
       {% for r in rows %}
-        <tr><td>{{ r.ts }}</td><td>{{ r.username }}</td><td>{{ r.role }}</td><td>{{ r.action }}</td><td>{{ r.outcome }}</td>
-            <td>{% for k, v in r.detail.items() %}{{ k }}: {{ v if v is not iterable or v is string else v|join(", ") }}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>
+        <tr><td>{{ r.ts }}</td><td>{{ r.username }}</td><td>{{ t.opt('role.' ~ r.role, r.role) }}</td><td>{{ t.opt('act.' ~ r.action, r.action) }}</td><td>{{ t.opt('out.' ~ r.outcome, r.outcome) }}</td>
+            <td lang="en" class="raw-data">{% for k, v in r.detail.items() %}{{ k }}: {{ v if v is not iterable or v is string else v|join(", ") }}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>
       {% else %}
-        <tr><td colspan="6">No entries.</td></tr>
+        <tr><td colspan="6">{{ t('audit.none') }}</td></tr>
       {% endfor %}
       </tbody>
     </table>
   </div>
-  <nav class="tabs" aria-label="Pages">
-    {% if page > 1 %}<a href="/admin/audit?page={{ page - 1 }}{% if action %}&amp;action={{ action|urlencode }}{% endif %}">Newer</a>{% endif %}
-    {% if page * per_page < total %}<a href="/admin/audit?page={{ page + 1 }}{% if action %}&amp;action={{ action|urlencode }}{% endif %}">Older</a>{% endif %}
+  <nav class="tabs" aria-label="{{ t('audit.pages') }}">
+    {% if page > 1 %}<a href="/admin/audit?page={{ page - 1 }}{% if action %}&amp;action={{ action|urlencode }}{% endif %}">{{ t('audit.newer') }}</a>{% endif %}
+    {% if page * per_page < total %}<a href="/admin/audit?page={{ page + 1 }}{% if action %}&amp;action={{ action|urlencode }}{% endif %}">{{ t('audit.older') }}</a>{% endif %}
   </nav>
 </section>
 {% endblock %}

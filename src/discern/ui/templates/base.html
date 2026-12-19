@@ -1,28 +1,46 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title }} · Discern</title>
   <link rel="icon" href="{{ asset_url('discern.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ asset_url('app.css') }}">
+  <script src="{{ asset_url('i18n.js') }}" defer></script>
+  <script src="{{ asset_url('alerts-core.js') }}" defer></script>
   <script src="{{ asset_url('app.js') }}" defer></script>
+  <script src="{{ asset_url('assist.js') }}" defer></script>
 </head>
-<body>
-  <a class="skip-link" href="#content">Skip to content</a>
-  <div class="shell" data-ui>
+<body data-lang="{{ lang }}" data-lang-name="{{ languages[lang].name }}" data-speech-lang="{{ speech_lang }}">
+  <a class="skip-link" href="#content">{{ t('base.skip') }}</a>
+  {% set signed_out = login_enabled and not user %}
+  <div class="shell{% if signed_out %} no-nav{% endif %}" data-ui>
     <header class="topbar">
       <div class="bar-inner">
-        <a class="brand" href="/" aria-label="Discern home"><span class="brand-mark" aria-hidden="true"></span>Discern</a>
-        <span class="workspace-name">Bedaquiline research</span>
-        <span class="local-state">Offline workspace</span>
+        <a class="brand" href="/" aria-label="{{ t('base.brand_label') }}"><span class="brand-mark" aria-hidden="true"></span>Discern</a>
+        <span class="workspace-name">{{ t('base.workspace') }}</span>
+        <span class="local-state">{{ t('base.offline') }}</span>
+        <div class="bar-tools" role="group" aria-label="{{ t('base.tools') }}">
+          <div class="lang-switch" role="group" aria-label="{{ t('base.language') }}">
+            {% for code, info in languages.items() %}<a href="/language/{{ code }}?next={{ lang_next|urlencode }}" lang="{{ code }}" hreflang="{{ code }}"{% if code == lang %} aria-current="true"{% endif %}>{{ info.name }}</a>{% endfor %}
+          </div>
+          {% if signed_out %}
+            {% if active != 'login' %}<a class="tool-button" href="/login">{{ t('nav.login') }}</a>{% endif %}
+          {% else %}
+          <button type="button" class="tool-button" data-tour-open>{{ t('base.tour') }}</button>
+          <button type="button" class="tool-button" data-sound-toggle aria-pressed="false" data-label-on="{{ t('base.sound_on') }}" data-label-off="{{ t('base.sound_off') }}">{{ t('base.sound_off') }}</button>
+          {% endif %}
+        </div>
       </div>
     </header>
-    {% include "navigation.html" %}
+    {% if not signed_out %}{% include "navigation.html" %}{% endif %}
     <main class="sheet" id="content">
-      <div class="notice-bar"><p class="research-notice">{{ banner }}</p></div>
-      <div class="page">{% block content %}{% endblock %}</div>
+      <div class="notice-bar"><p class="research-notice">{{ t('banner') }}</p></div>
+      {% if english_body and lang != 'en' %}<p class="english-note" role="note">{{ t('base.english_body') }}</p>{% endif %}
+      <div class="page"{% if english_body %} lang="en"{% endif %}>{% block content %}{% endblock %}</div>
     </main>
   </div>
+  {% if not signed_out %}{% include "tour.html" %}{% endif %}
+  <script type="application/json" id="i18n-data">{{ js_texts|tojson }}</script>
 </body>
 </html>

@@ -1,36 +1,41 @@
 {% extends "base.html" %}
+{% from "macros.html" import call_badge %}
 {% block content %}
 <header class="page-heading">
-  <h1>Sample {{ s.sample_id }}</h1>
-  <p>Saved {{ s.updated_at }} by {{ s.created_by }}. Probability at {{ "%.1f"|format(s.prevalence * 100) }}% prevalence (a placeholder): {{ "%.1f"|format(s.probability * 100) }}%.</p>
+  <h1>{{ t('title.sample', value=s.sample_id) }}</h1>
+  <p>{{ t('lsamp.saved', when=s.updated_at, who=s.created_by, prevalence="%.1f"|format(s.prevalence * 100), probability="%.1f"|format(s.probability * 100)) }}</p>
 </header>
-{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ t.x(error) }}</p>{% endif %}
 
 <section class="panel" aria-labelledby="call-title">
-  <h2 id="call-title">Call</h2>
-  <p>System call (catalogue): <span class="status status-{{ s.call }}">{{ s.call_label }}</span></p>
-  <p>Final call: <span class="status status-{{ s.decision.final_call }}">{{ s.decision.final_label }}</span>
-    {% if s.decision.status == "pending" %}— not yet reviewed{% else %}— {{ s.decision.status }} by {{ s.decision.decided_by }}: {{ s.decision.reason }}{% endif %}</p>
-  {% if s.rule_variants %}<p class="alert alert-secondary"><strong>Resistant by rule</strong>: {{ s.rule_variants|join(", ") }} (a frameshift or stop, not isolates with this exact variant).</p>{% endif %}
-  <p><a href="/api/lab/samples/{{ s.sample_id|urlencode }}/report.pdf">Download lab report (PDF)</a></p>
+  <h2 id="call-title">{{ t('lsamp.call') }}</h2>
+  <p>{{ t('lsamp.system_call') }} {{ call_badge(s.call, t) }}</p>
+  <p>{{ t('lsamp.final_call') }} {{ call_badge(s.decision.final_call, t) }}
+    {% if s.decision.status == "pending" %}— {{ t('status.pending')|lower }}{% else %}— {{ t('lsamp.decided', status=t('status.' ~ s.decision.status)|lower, who=s.decision.decided_by, reason=s.decision.reason) }}{% endif %}</p>
+  {% if s.rule_variants %}<p class="alert alert-secondary"><strong>{{ t('lsamp.rule') }}</strong>: {{ s.rule_variants|join(", ") }} {{ t('lsamp.rule_note') }}</p>{% endif %}
+  <div class="alert-cue" data-alert-call="{{ s.decision.final_call }}">
+    <button type="button" class="secondary cue-button" data-play-alert>{{ t('cue.play') }}</button>
+    <span class="fine" role="status" data-alert-status></span>
+  </div>
+  <p><a href="/api/lab/samples/{{ s.sample_id|urlencode }}/report.pdf">{{ t('lsamp.download') }}</a></p>
 </section>
 
 <section class="panel" aria-labelledby="variants-title">
-  <h2 id="variants-title">What the call is based on</h2>
-  <div class="table-scroll" tabindex="0" role="region" aria-label="Contributing variants">
+  <h2 id="variants-title">{{ t('lsamp.based_on') }}</h2>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="{{ t('lsamp.variants_label') }}">
     <table>
-      <thead><tr><th scope="col">Variant</th><th scope="col" class="num">Read fraction</th><th scope="col">Variant call</th><th scope="col">Role</th><th scope="col" class="num">Carriers</th><th scope="col" class="num">Resistant</th></tr></thead>
+      <thead><tr><th scope="col">{{ t('col.variant') }}</th><th scope="col" class="num">{{ t('lsamp.read_fraction') }}</th><th scope="col">{{ t('lsamp.variant_call') }}</th><th scope="col">{{ t('col.role') }}</th><th scope="col" class="num">{{ t('lsamp.carriers') }}</th><th scope="col" class="num">{{ t('lsamp.resistant') }}</th></tr></thead>
       <tbody>
       {% for v in s.variants %}
         {% set card = (s.evidence|selectattr("variant", "equalto", v.variant)|list|first) or {} %}
         <tr>
           <td>{{ v.variant }}</td><td class="num">{{ "%.0f"|format(v.frs * 100) }}%</td>
-          <td><span class="status status-{{ v.call }}">{{ v.call }}</span></td><td>{{ v.role|replace("_", " ") or "not scored" }}</td>
-          <td class="num">{{ card.n_carriers if card.n_carriers else "none (novel)" }}</td>
-          <td class="num">{% if card.n_carriers %}{{ card.n_resistant }} ({{ "%.1f"|format((card.pct_resistant or 0) * 100) }}%){% else %}n/a{% endif %}</td>
+          <td>{{ call_badge(v.call, t) }}</td><td>{{ t.opt('vrole.' ~ v.role, t('vrole.none')) }}</td>
+          <td class="num">{{ card.n_carriers if card.n_carriers else t('lsamp.novel') }}</td>
+          <td class="num">{% if card.n_carriers %}{{ card.n_resistant }} ({{ "%.1f"|format((card.pct_resistant or 0) * 100) }}%){% else %}{{ t('common.na') }}{% endif %}</td>
         </tr>
       {% else %}
-        <tr><td colspan="6">No variant reported in the five genes.</td></tr>
+        <tr><td colspan="6">{{ t('lsamp.no_variants') }}</td></tr>
       {% endfor %}
       </tbody>
     </table>
@@ -39,50 +44,50 @@
 
 {% if s.warnings %}
 <section class="panel" aria-labelledby="warn-title">
-  <h2 id="warn-title">Warnings</h2>
-  <ul>{% for w in s.warnings %}<li>{{ warning_text.get(w, w|replace("_", " ")|capitalize) }}</li>{% endfor %}</ul>
+  <h2 id="warn-title">{{ t('col.warnings') }}</h2>
+  <ul>{% for w in s.warnings %}<li>{{ t.opt('warn.' ~ w, w|replace("_", " ")|capitalize) }}</li>{% endfor %}</ul>
 </section>
 {% endif %}
 
 <section class="panel" aria-labelledby="history-title">
-  <h2 id="history-title">Review history</h2>
+  <h2 id="history-title">{{ t('lsamp.history') }}</h2>
   {% if s.reviews %}
-  <div class="table-scroll" tabindex="0" role="region" aria-label="Review history">
+  <div class="table-scroll" tabindex="0" role="region" aria-label="{{ t('lsamp.history') }}">
     <table>
-      <thead><tr><th scope="col">When</th><th scope="col">Reviewer</th><th scope="col">Decision</th><th scope="col">Final call</th><th scope="col">Reason</th></tr></thead>
-      <tbody>{% for r in s.reviews %}<tr><td>{{ r.ts }}</td><td>{{ r.reviewer }} ({{ r.role }})</td><td>{{ r.decision }}</td><td>{{ r.final_call }}</td><td>{{ r.reason }}</td></tr>{% endfor %}</tbody>
+      <thead><tr><th scope="col">{{ t('lsamp.when') }}</th><th scope="col">{{ t('lsamp.reviewer') }}</th><th scope="col">{{ t('lsamp.decision') }}</th><th scope="col">{{ t('col.final_call') }}</th><th scope="col">{{ t('lsamp.reason') }}</th></tr></thead>
+      <tbody>{% for r in s.reviews %}<tr><td>{{ r.ts }}</td><td>{{ r.reviewer }} ({{ t.opt('role.' ~ r.role, r.role) }})</td><td>{{ t('decision.' ~ r.decision) }}</td><td>{{ call_badge(r.final_call, t) }}</td><td>{{ r.reason }}</td></tr>{% endfor %}</tbody>
     </table>
   </div>
-  {% else %}<p>No review yet.</p>{% endif %}
+  {% else %}<p>{{ t('lsamp.no_review') }}</p>{% endif %}
 </section>
 
 {% if can_review %}
 <section class="panel" aria-labelledby="review-title">
-  <h2 id="review-title">Review this call</h2>
+  <h2 id="review-title">{{ t('lsamp.review_this') }}</h2>
   <form method="post" action="/lab/samples/{{ s.sample_id|urlencode }}/review" class="form-stack">
     <div class="field">
-      <label for="decision">Decision</label>
+      <label for="decision">{{ t('lsamp.decision') }}</label>
       <select id="decision" name="decision">
-        <option value="accept">Accept the system call ({{ s.call_label }})</option>
-        <option value="override">Override with a different call</option>
+        <option value="accept">{{ t('lsamp.opt_accept', call=t('call.' ~ s.call)) }}</option>
+        <option value="override">{{ t('lsamp.opt_override') }}</option>
       </select>
     </div>
     <div class="field">
-      <label for="final_call">Final call (only for an override)</label>
+      <label for="final_call">{{ t('lsamp.final_override') }}</label>
       <select id="final_call" name="final_call">
-        <option value="">Not needed for accept</option>
-        {% for code, label in (("R", "Resistant"), ("S", "Susceptible"), ("U", "Send for lab test")) %}{% if code != s.call %}<option value="{{ code }}">{{ label }}</option>{% endif %}{% endfor %}
+        <option value="">{{ t('lsamp.not_needed') }}</option>
+        {% for code in ("R", "S", "U") %}{% if code != s.call %}<option value="{{ code }}">{{ t('call.' ~ code) }}</option>{% endif %}{% endfor %}
       </select>
     </div>
     <div class="field">
-      <label for="reason">Reason (5 to 500 characters, required)</label>
+      <label for="reason">{{ t('lsamp.reason_help') }}</label>
       <textarea id="reason" name="reason" rows="3" maxlength="500" required></textarea>
     </div>
-    <button type="submit">Save review</button>
+    <button type="submit">{{ t('lsamp.save') }}</button>
   </form>
-  <p class="fine">Every review is kept and recorded in the audit log. An earlier review is never edited.</p>
+  <p class="fine">{{ t('lsamp.kept') }}</p>
 </section>
 {% else %}
-<p class="fine">Your role can view this sample but not review it.</p>
+<p class="fine">{{ t('lsamp.view_only') }}</p>
 {% endif %}
 {% endblock %}

@@ -4,37 +4,44 @@
     <span>{{ label }}</span>
   </a>
 {% endmacro %}
+{# D037: each role is offered only what it may use. `can` comes from the role (see lab/auth.py capabilities). #}
 <aside class="workspace-nav">
-  <nav aria-label="Main navigation">
+  <nav aria-label="{{ t('nav.main') }}">
     <div class="nav-group">
-      {{ nav_link('home', '/', 'Check a sample', 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zm0 0v6h6M8 15l2 2 4-4') }}
-      {{ nav_link('queue', '/queue', 'Review queue', 'M5 6h14M5 12h14M5 18h9') }}
-      {{ nav_link('performance', '/performance', 'Study results', 'M4 20h16M7 16v-4m5 4V6m5 10V9') }}
-      {{ nav_link('validation', '/validation', 'Validation', 'M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z') }}
+      <p class="nav-heading">{{ t('nav.group_work') }}</p>
+      {{ nav_link('home', '/', t('nav.home'), 'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zm0 0v6h6M8 15l2 2 4-4') }}
+      {{ nav_link('queue', '/queue', t('nav.queue'), 'M5 6h14M5 12h14M5 18h9') }}
+      {% if can.lab %}{{ nav_link('lab', '/lab', t('nav.lab'), 'M9 3h6v4H9zM5 7h14v14H5zm4 6h6m-6 4h4') }}{% endif %}
     </div>
-    <div class="nav-group account-group">
-      {% if user %}
-        {{ nav_link('lab', '/lab', 'Lab workspace', 'M9 3h6v4H9zM5 7h14v14H5zm4 6h6m-6 4h4') }}
-        {% if user.role == 'admin' %}
-          {{ nav_link('admin-users', '/admin/users', 'Users', 'M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21a8 8 0 0 1 16 0') }}
-          {{ nav_link('admin-audit', '/admin/audit', 'Audit log', 'M5 4h14v16H5zm3 5h8m-8 4h8m-8 4h5') }}
-        {% endif %}
-        <form method="post" action="/auth/logout" class="account-box">
-          <p class="fine">Signed in as <strong>{{ user.username }}</strong> ({{ user.role }})</p>
-          <button type="submit" class="secondary">Log out</button>
-        </form>
-      {% elif login_enabled %}
-        {{ nav_link('login', '/login', 'Log in', 'M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5m5 5H3') }}
-      {% endif %}
-    </div>
+    {% if can.study %}
     <details class="study-navigation" open>
-      <summary>Study resources</summary>
+      <summary>{{ t('nav.study') }}</summary>
       <div class="nav-group disclosure-body">
-        {{ nav_link('priority', '/priority', 'Variant priorities', 'M12 4l8 4-8 4-8-4zm-8 8l8 4 8-4m-16 4l8 4 8-4') }}
-        {{ nav_link('panels', '/panels', 'Panel coverage', 'M4 4h16v16H4zm0 8h16m-8-8v16') }}
-        {{ nav_link('model-card', '/model-card', 'Model card', 'M12 6c-3-3-6-3-9-2v14c3-1 6-1 9 2 3-3 6-3 9-2V4c-3-1-6-1-9 2zm0 0v14') }}
-        {{ nav_link('about', '/about', 'About', 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zm0 8v5m0-8h.01') }}
+        {{ nav_link('performance', '/performance', t('nav.performance'), 'M4 20h16M7 16v-4m5 4V6m5 10V9') }}
+        {{ nav_link('validation', '/validation', t('nav.validation'), 'M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z') }}
+        {{ nav_link('priority', '/priority', t('nav.priority'), 'M12 4l8 4-8 4-8-4zm-8 8l8 4 8-4m-16 4l8 4 8-4') }}
+        {{ nav_link('panels', '/panels', t('nav.panels'), 'M4 4h16v16H4zm0 8h16m-8-8v16') }}
+        {{ nav_link('model-card', '/model-card', t('nav.model_card'), 'M12 6c-3-3-6-3-9-2v14c3-1 6-1 9 2 3-3 6-3 9-2V4c-3-1-6-1-9 2zm0 0v14') }}
+        {{ nav_link('about', '/about', t('nav.about'), 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18zm0 8v5m0-8h.01') }}
       </div>
     </details>
+    {% endif %}
+    {% if can.admin %}
+    <div class="nav-group admin-group">
+      <p class="nav-heading">{{ t('nav.group_admin') }}</p>
+      {{ nav_link('admin-users', '/admin/users', t('nav.users'), 'M16 11a4 4 0 1 0-8 0 4 4 0 0 0 8 0zM4 21a8 8 0 0 1 16 0') }}
+      {{ nav_link('admin-audit', '/admin/audit', t('nav.audit'), 'M5 4h14v16H5zm3 5h8m-8 4h8m-8 4h5') }}
+    </div>
+    {% endif %}
+    {% if user %}
+    <div class="nav-group account-group">
+      <form method="post" action="/auth/logout" class="account-box">
+        <span class="avatar" aria-hidden="true">{{ user.username[:1]|upper }}</span>
+        {% set who %}<strong>{{ user.username }}</strong>{% endset %}
+        <p class="fine">{{ t('nav.signed_in', name=who, role=t('role.' ~ user.role)) }}</p>
+        <button type="submit" class="secondary">{{ t('nav.logout') }}</button>
+      </form>
+    </div>
+    {% endif %}
   </nav>
 </aside>

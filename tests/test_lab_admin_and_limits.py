@@ -1,6 +1,7 @@
 """Remaining R3/R4 behaviour: first-admin bootstrap, the admin forms, the rate limiter on its own, and page chrome."""
 from __future__ import annotations
 
+import re
 import sqlite3
 
 import pytest
@@ -111,12 +112,49 @@ def test_the_queue_page_in_an_empty_workspace_and_the_json_form_of_the_sample_vi
 
 
 # =========================================================================== page chrome and dependencies
+SIDEBAR = re.compile(r'<aside class="workspace-nav">(.*?)</aside>', re.DOTALL)
+WORK = {"/", "/queue", "/lab"}
+STUDY = {"/performance", "/validation", "/priority", "/panels", "/model-card", "/about"}
+ADMIN = {"/admin/users", "/admin/audit"}
+
+
+def sidebar_links(html: str) -> set[str]:
+    return set(re.findall(r'href="([^"]+)"', SIDEBAR.search(html).group(1)))
+
+
 def test_navigation_shows_only_what_the_role_may_use(lab):
-    pages = {role: lab.login(role).get("/about", headers=HTML).text for role in USERS}
-    for role, html in pages.items():
-        assert "Lab workspace" in html and "Log out" in html and f"Signed in as <strong>{USERS[role][0]}</strong>" in html
-    assert "Audit log" not in pages["technician"] and "Audit log" not in pages["reviewer"]
-    assert "Audit log" in pages["admin"] and 'href="/admin/users"' in pages["admin"]
+    """D037: each role is offered exactly its own links, not even the option for the rest."""
+    expected = {"technician": WORK, "reviewer": WORK | STUDY, "admin": WORK | STUDY | ADMIN}
+    for role in USERS:
+        html = lab.login(role).get("/", headers=HTML).text
+        assert sidebar_links(html) == expected[role], role
+        assert "Log out" in html and f"Signed in as <strong>{USERS[role][0]}</strong>" in html
+        assert 'class="avatar"' in html
+
+
+def test_a_technician_is_refused_the_study_pages_with_a_plain_error_and_an_audit_row(lab):
+    tech = lab.login("technician")
+    for path in sorted(STUDY):
+        page = tech.get(path, headers=HTML)
+        assert page.status_code == 403 and "not allowed" in page.text and BANNER in page.text, path
+        assert sidebar_links(page.text) == WORK, path                              # the refusal page offers nothing extra either
+    denied = lab.ctx.store.list_audit(100, action="access_denied")[0]
+    assert {r["detail"]["path"] for r in denied if r["username"] == USERS["technician"][0]} >= STUDY
+    assert all(r["detail"]["needs"] == "reviewer" for r in denied if r["detail"]["path"] in STUDY)
+
+
+def test_no_page_a_technician_may_open_links_to_a_study_page(lab):
+    tech = lab.login("technician")
+    tech.post("/queue", data={"csv": "sample_id,gene,mutation,frs\nN1,Rv0678,141_ins_c,1.0\nN2,pepQ,G197R,1.0\n"}, headers=HTML)
+    pages = [tech.get(p, headers=HTML).text for p in ("/", "/queue", "/lab", "/lab/samples/N1", "/lab/samples/N2")]
+    recorded = tech.get("/result", params={"sample_id": "site.01.subj.DR0031.lab.DR0031.iso.1"}, headers=HTML)
+    assert recorded.status_code == 200 and "coverage-panel" in recorded.text      # the page that used to link to Panel coverage
+    pages.append(recorded.text)
+    pages.append(tech.post("/review", data={"csv": "sample_id,gene,mutation,frs\nN3,Rv0678,141_ins_c,1.0\n"}, headers=HTML, follow_redirects=True).text)
+    for html in pages:
+        body = SIDEBAR.sub("", html)                                                 # the sidebar is covered by its own test
+        for path in STUDY:
+            assert f'href="{path}' not in body, path
 
 
 def test_an_unknown_role_name_is_a_programming_error_not_a_silent_pass():
@@ -128,14 +166,15 @@ def test_an_unknown_role_name_is_a_programming_error_not_a_silent_pass():
 
 def test_page_chrome_survives_an_unreadable_user_table(lab, monkeypatch):
     client = lab.login("technician")
-    assert "Log out" in client.get("/about", headers=HTML).text
+    assert "Log out" in client.get("/", headers=HTML).text
 
     def locked(*_args):
         raise sqlite3.OperationalError("database is locked")
 
     monkeypatch.setattr(lab.ctx.store, "get_user", locked)
-    page = client.get("/about", headers=HTML)                      # a public page still opens, as if signed out
-    assert page.status_code == 200 and "Log in" in page.text and BANNER in page.text
+    page = client.get("/", headers=HTML)                           # the landing page still opens, as if signed out
+    assert page.status_code == 200 and "Log in" in page.text and BANNER in page.text and "Log out" not in page.text
+    assert client.get("/about", headers={"accept": "application/json"}).status_code == 500    # a gated page fails closed
     assert client.get("/api/lab/queue").status_code == 500          # a protected one fails closed with a generic message
 
 

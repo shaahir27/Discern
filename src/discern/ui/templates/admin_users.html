@@ -1,29 +1,29 @@
 {% extends "base.html" %}
 {% block content %}
 <header class="page-heading">
-  <h1>Users</h1>
-  <p>Create accounts and set roles. Passwords are stored only as hashes and are never shown.</p>
+  <h1>{{ t('nav.users') }}</h1>
+  <p>{{ t('users.intro') }}</p>
 </header>
-{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-{% if notice %}<p class="alert alert-info" role="status">{{ notice }}</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ t.x(error) }}</p>{% endif %}
+{% if notice %}<p class="alert alert-info" role="status">{{ t(notice.key, name=notice.name) }}</p>{% endif %}
 <section class="panel" aria-labelledby="users-title">
-  <h2 id="users-title">Accounts</h2>
-  <div class="table-scroll" tabindex="0" role="region" aria-label="Accounts">
+  <h2 id="users-title">{{ t('users.accounts') }}</h2>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="{{ t('users.accounts') }}">
     <table>
-      <thead><tr><th scope="col">User name</th><th scope="col">Role</th><th scope="col">Active</th><th scope="col">Change</th></tr></thead>
+      <thead><tr><th scope="col">{{ t('col.username') }}</th><th scope="col">{{ t('col.role') }}</th><th scope="col">{{ t('users.active') }}</th><th scope="col">{{ t('users.change') }}</th></tr></thead>
       <tbody>
       {% for u in users %}
         <tr>
-          <td>{{ u.username }}</td><td>{{ u.role }}</td><td>{{ "yes" if u.active else "no" }}</td>
+          <td>{{ u.username }}</td><td>{{ t('role.' ~ u.role) }}</td><td>{{ t('common.yes') if u.active else t('common.no') }}</td>
           <td>
-            <form method="post" action="/admin/users/{{ u.username|urlencode }}" class="form-stack">
-              <label class="sr-only" for="role-{{ loop.index }}">Role for {{ u.username }}</label>
-              <select id="role-{{ loop.index }}" name="role"><option value="">Keep role</option>{% for r in roles %}<option value="{{ r }}">{{ r }}</option>{% endfor %}</select>
-              <label class="sr-only" for="active-{{ loop.index }}">Active for {{ u.username }}</label>
-              <select id="active-{{ loop.index }}" name="active"><option value="">Keep status</option><option value="1">Enable</option><option value="0">Disable</option></select>
-              <label class="sr-only" for="pw-{{ loop.index }}">New password for {{ u.username }}</label>
-              <input class="lab-input" id="pw-{{ loop.index }}" name="password" type="password" autocomplete="new-password" maxlength="128" placeholder="New password (optional)">
-              <button type="submit" class="secondary">Save</button>
+            <form method="post" action="/admin/users/{{ u.username|urlencode }}" class="row-edit">
+              <label class="sr-only" for="role-{{ loop.index }}">{{ t('users.role_for', name=u.username) }}</label>
+              <select id="role-{{ loop.index }}" name="role"><option value="">{{ t('users.keep_role') }}</option>{% for r in roles %}<option value="{{ r }}">{{ t('role.' ~ r) }}</option>{% endfor %}</select>
+              <label class="sr-only" for="active-{{ loop.index }}">{{ t('users.active_for', name=u.username) }}</label>
+              <select id="active-{{ loop.index }}" name="active"><option value="">{{ t('users.keep_status') }}</option><option value="1">{{ t('users.enable') }}</option><option value="0">{{ t('users.disable') }}</option></select>
+              <label class="sr-only" for="pw-{{ loop.index }}">{{ t('users.pw_for', name=u.username) }}</label>
+              <input class="lab-input" id="pw-{{ loop.index }}" name="password" type="password" autocomplete="new-password" maxlength="128" placeholder="{{ t('users.new_password_ph') }}">
+              <button type="submit" class="secondary">{{ t('common.save') }}</button>
             </form>
           </td>
         </tr>
@@ -33,12 +33,12 @@
   </div>
 </section>
 <section class="panel" aria-labelledby="new-user-title">
-  <h2 id="new-user-title">New user</h2>
+  <h2 id="new-user-title">{{ t('users.new_user') }}</h2>
   <form method="post" action="/admin/users" class="form-stack">
-    <div class="field"><label for="new-username">User name (3 to 32 letters, digits, dot, dash, underscore)</label><input class="lab-input" id="new-username" name="username" maxlength="32" required></div>
-    <div class="field"><label for="new-password">Password (10 to 128 characters)</label><input class="lab-input" id="new-password" name="password" type="password" autocomplete="new-password" maxlength="128" required></div>
-    <div class="field"><label for="new-role">Role</label><select id="new-role" name="role">{% for r in roles %}<option value="{{ r }}">{{ r }}</option>{% endfor %}</select></div>
-    <button type="submit">Create user</button>
+    <div class="field"><label for="new-username">{{ t('users.username_help') }}</label><input class="lab-input" id="new-username" name="username" maxlength="32" required></div>
+    <div class="field"><label for="new-password">{{ t('users.password_help') }}</label><input class="lab-input" id="new-password" name="password" type="password" autocomplete="new-password" maxlength="128" required></div>
+    <div class="field"><label for="new-role">{{ t('col.role') }}</label><select id="new-role" name="role">{% for r in roles %}<option value="{{ r }}">{{ t('role.' ~ r) }}</option>{% endfor %}</select></div>
+    <button type="submit">{{ t('users.create') }}</button>
   </form>
 </section>
 {% endblock %}

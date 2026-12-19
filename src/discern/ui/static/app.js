@@ -56,13 +56,13 @@ if (slider) {
       if (riskBadge) {
         if (pAdj >= 0.80) {
           riskBadge.className = "score-risk-badge risk-high";
-          riskBadge.textContent = "High Resistance Probability (\u226580% Cutoff)";
+          riskBadge.textContent = T("risk_high");
         } else if (pAdj <= 0.05) {
           riskBadge.className = "score-risk-badge risk-low";
-          riskBadge.textContent = "Low Resistance Probability (\u22645% Cutoff)";
+          riskBadge.textContent = T("risk_low");
         } else {
           riskBadge.className = "score-risk-badge risk-mid";
-          riskBadge.textContent = "Referral Zone (5%\u201380%)";
+          riskBadge.textContent = T("risk_mid");
         }
       }
     }
@@ -107,7 +107,7 @@ if (queueFilter) {
       row.hidden = !row.dataset.sampleId.toLowerCase().includes(query);
       if (!row.hidden) shown++;
     }
-    count.textContent = shown === rows.length ? `${shown} samples` : `${shown} of ${rows.length} samples`;
+    count.textContent = shown === rows.length ? T("n_samples", { n: shown }) : T("n_of_samples", { shown: shown, total: rows.length });
     empty.hidden = shown > 0;
   });
 }
@@ -228,7 +228,7 @@ function evaluateCSVQuality(text) {
       missingCount: 0,
       duplicateCount: 0,
       formatCount: 1,
-      issues: [{ line: 1, type: "format", field: "csv", message: "Malformed CSV structure: " + err.message }],
+      issues: [{ line: 1, type: "format", field: "csv", message: T("q_malformed", { detail: err.message }) }],
       isValid: false
     };
   }
@@ -247,7 +247,7 @@ function evaluateCSVQuality(text) {
   // Check missing required columns in header
   for (const req of requiredCols) {
     if (!headers.includes(req)) {
-      issues.push({ line: 1, type: "format", field: req, message: `Header line 1 is missing required column '${req}'` });
+      issues.push({ line: 1, type: "format", field: req, message: T("q_missing_col", { col: req }) });
       rowsWithIssues.add(1);
     }
   }
@@ -255,7 +255,7 @@ function evaluateCSVQuality(text) {
   const dataRows = table.slice(1);
   const totalRows = dataRows.length;
   if (totalRows === 0) {
-    issues.push({ line: 1, type: "format", field: "data", message: "No data rows found in the CSV" });
+    issues.push({ line: 1, type: "format", field: "data", message: T("q_no_rows") });
     return {
       completeness: 0,
       totalRows: 0,
@@ -278,10 +278,10 @@ function evaluateCSVQuality(text) {
     const lineNum = idx + 2; // 1-based, header is line 1
 
     if (rowVals.length < headers.length) {
-      issues.push({ line: lineNum, type: "format", field: "columns", message: `Line ${lineNum}: row has ${rowVals.length} columns, expected ${headers.length}` });
+      issues.push({ line: lineNum, type: "format", field: "columns", message: T("q_cols", { line: lineNum, got: rowVals.length, want: headers.length }) });
       rowsWithIssues.add(lineNum);
     } else if (rowVals.length > headers.length) {
-      issues.push({ line: lineNum, type: "format", field: "columns", message: `Line ${lineNum}: row has extra ${rowVals.length - headers.length} columns` });
+      issues.push({ line: lineNum, type: "format", field: "columns", message: T("q_extra", { line: lineNum, extra: rowVals.length - headers.length }) });
       rowsWithIssues.add(lineNum);
     }
 
@@ -296,7 +296,7 @@ function evaluateCSVQuality(text) {
       if (val !== "") {
         filledRequiredCells++;
       } else {
-        issues.push({ line: lineNum, type: "missing", field: req, message: `Line ${lineNum}: missing required value in '${req}'` });
+        issues.push({ line: lineNum, type: "missing", field: req, message: T("q_missing_val", { line: lineNum, col: req }) });
         rowsWithIssues.add(lineNum);
       }
     });
@@ -306,7 +306,7 @@ function evaluateCSVQuality(text) {
     const isExactDup = seenExact.has(exactKey);
     if (isExactDup) {
       const prior = seenExact.get(exactKey);
-      issues.push({ line: lineNum, type: "duplicate", field: "row", message: `Line ${lineNum}: exact duplicate of line ${prior}` });
+      issues.push({ line: lineNum, type: "duplicate", field: "row", message: T("q_dup_row", { line: lineNum, prior: prior }) });
       rowsWithIssues.add(lineNum);
     } else {
       seenExact.set(exactKey, lineNum);
@@ -317,7 +317,7 @@ function evaluateCSVQuality(text) {
       const varKey = `${rowObj.sample_id}@@${rowObj.gene}@@${rowObj.mutation}`;
       if (seenVariants.has(varKey) && !isExactDup) {
         const prior = seenVariants.get(varKey);
-        issues.push({ line: lineNum, type: "duplicate", field: "variant", message: `Line ${lineNum}: duplicate variant ${rowObj.gene}@${rowObj.mutation} for sample '${rowObj.sample_id}' (earlier at line ${prior})` });
+        issues.push({ line: lineNum, type: "duplicate", field: "variant", message: T("q_dup_variant", { line: lineNum, variant: rowObj.gene + "@" + rowObj.mutation, sample: rowObj.sample_id, prior: prior }) });
         rowsWithIssues.add(lineNum);
       } else if (!seenVariants.has(varKey)) {
         seenVariants.set(varKey, lineNum);
@@ -327,7 +327,7 @@ function evaluateCSVQuality(text) {
     // Check format of sample_id
     if (rowObj.sample_id) {
       if (!SAMPLE_ID_RE.test(rowObj.sample_id)) {
-        issues.push({ line: lineNum, type: "format", field: "sample_id", message: `Line ${lineNum}: invalid sample_id formatting` });
+        issues.push({ line: lineNum, type: "format", field: "sample_id", message: T("q_bad_sample", { line: lineNum }) });
         rowsWithIssues.add(lineNum);
       }
     }
@@ -335,7 +335,7 @@ function evaluateCSVQuality(text) {
     // Check format of gene
     if (rowObj.gene) {
       if (!ALLOWED_GENES.has(rowObj.gene)) {
-        issues.push({ line: lineNum, type: "format", field: "gene", message: `Line ${lineNum}: invalid gene '${rowObj.gene}' (expected: Rv0678, atpE, pepQ, mmpL5, mmpS5)` });
+        issues.push({ line: lineNum, type: "format", field: "gene", message: T("q_bad_gene", { line: lineNum, gene: rowObj.gene }) });
         rowsWithIssues.add(lineNum);
       }
     }
@@ -343,7 +343,7 @@ function evaluateCSVQuality(text) {
     // Check format of mutation
     if (rowObj.mutation) {
       if (!isValidMutationSyntax(rowObj.mutation)) {
-        issues.push({ line: lineNum, type: "format", field: "mutation", message: `Line ${lineNum}: invalid mutation syntax '${rowObj.mutation}'` });
+        issues.push({ line: lineNum, type: "format", field: "mutation", message: T("q_bad_mut", { line: lineNum, mutation: rowObj.mutation }) });
         rowsWithIssues.add(lineNum);
       }
     }
@@ -352,7 +352,7 @@ function evaluateCSVQuality(text) {
     if (rowObj.frs !== undefined && rowObj.frs !== "") {
       const num = Number(rowObj.frs);
       if (isNaN(num) || num < 0 || num > 1) {
-        issues.push({ line: lineNum, type: "format", field: "frs", message: `Line ${lineNum}: frs must be a valid number between 0.0 and 1.0` });
+        issues.push({ line: lineNum, type: "format", field: "frs", message: T("q_bad_frs", { line: lineNum }) });
         rowsWithIssues.add(lineNum);
       }
     }
@@ -420,13 +420,13 @@ function renderUploadQuality(text) {
     if (issuesContainer) {
       issuesContainer.hidden = false;
       if (issuesSummary) {
-        issuesSummary.textContent = `${result.issues.length} issue(s) detected across ${result.totalRows - result.validRows} of ${result.totalRows} row(s):`;
+        issuesSummary.textContent = T("q_summary", { count: result.issues.length, bad: result.totalRows - result.validRows, total: result.totalRows });
       }
       if (issuesBody) {
         issuesBody.innerHTML = "";
         result.issues.slice(0, 30).forEach(issue => {
           const row = issuesBody.insertRow();
-          for (const content of [`Line ${issue.line}`, issue.type, issue.field, issue.message]) {
+          for (const content of [T("q_line", { line: issue.line }), T("issue_" + issue.type), issue.field, issue.message]) {
             row.insertCell().textContent = content;
           }
         });
@@ -463,7 +463,7 @@ if (fileInput) {
     let label = text.trim() ? "Discern CSV" : "";
     let inferred = assay?.options[0]?.value ?? "wgs";
     if (header.startsWith("##fileformat=VCF") || header.startsWith("#CHROM")) {
-      label = "VCF (coordinate-based, H37Rv)";
+      label = T("fmt_vcf");
     } else if (header.startsWith("{")) {
       label = "TB-Profiler JSON";
     } else if (!isDiscern && (/freq.*%|variant frequency|gene name/i.test(header))) {
@@ -482,7 +482,7 @@ if (fileInput) {
     }
     if (assay && !manualAssay) assay.value = inferred;
     if (formatStatus) {
-      formatStatus.textContent = label ? `Detected format: ${label}` : "";
+      formatStatus.textContent = label ? T("detected", { format: label }) : "";
       formatStatus.hidden = !label;
     }
     renderUploadQuality(isDiscern ? text : "");
@@ -507,21 +507,21 @@ if (fileInput) {
     if (submit) submit.disabled = false;
     inspectUpload("");
     if (!/\.(csv|tsv|json|vcf|vcf\.gz)$/i.test(file.name) || !file.size || file.size > maxBytes) {
-      setStatus("Choose a non-empty CSV, TSV, JSON, VCF, or VCF.GZ file of up to " + maxBytes / 1048576 + " MiB.", true);
+      setStatus(T("s_choose_nonempty", { mib: maxBytes / 1048576 }), true);
       return;
     }
     if (submit) submit.disabled = true;
-    setStatus("Reading file…");
+    setStatus(T("s_reading"));
     try {
       let text;
       if (file.name.toLowerCase().endsWith(".gz")) {
         if (typeof DecompressionStream === "undefined") {
-          setStatus("This browser cannot decompress .vcf.gz directly. Upload an uncompressed .vcf or use POST /batch.", true);
+          setStatus(T("s_no_gz"), true);
           return;
         }
         text = await new Response(file.stream().pipeThrough(new DecompressionStream("gzip"))).text();
         if (new Blob([text]).size > maxBytes) {
-          setStatus("Decompressed VCF exceeds the " + maxBytes / 1048576 + " MiB limit.", true);
+          setStatus(T("s_gz_big", { mib: maxBytes / 1048576 }), true);
           return;
         }
       } else {
@@ -529,16 +529,16 @@ if (fileInput) {
       }
       if (current !== selection) return;
       if (!text.trim()) {
-        setStatus("This CSV is empty. Choose a file that contains a recorded sample.", true);
+        setStatus(T("s_empty"), true);
         renderUploadQuality("");
         return;
       }
       contents.value = text;
       filename.value = file.name.toLowerCase().endsWith(".gz") ? file.name.slice(0, -3) : file.name;
-      setStatus(file.name + " is ready to check.");
+      setStatus(T("s_ready", { name: file.name }));
       inspectUpload(text);
     } catch {
-      if (current === selection) setStatus("The file could not be read. You can paste the CSV contents.", true);
+      if (current === selection) setStatus(T("s_unreadable"), true);
     } finally {
       if (current === selection && submit) submit.disabled = false;
     }
@@ -575,7 +575,7 @@ if (fileInput) {
         filename.value = "";
         fileInput.value = "";
         if (submit) submit.disabled = false;
-        setStatus("Drop one file at a time.", true);
+        setStatus(T("s_one_file"), true);
         inspectUpload("");
         return;
       }
@@ -587,12 +587,12 @@ if (fileInput) {
   form.addEventListener("submit", event => {
     if (!contents.value.trim()) {
       event.preventDefault();
-      setStatus("Choose a file or paste its contents to continue.", true);
+      setStatus(T("s_choose_first"), true);
       fileInput.focus();
       return;
     }
     if (submit) {
-      submit.textContent = "Checking…";
+      submit.textContent = T("s_checking");
       submit.disabled = true;
     }
   });
@@ -1012,8 +1012,8 @@ function initManualVariantEntry() {
       const removeBtn = document.createElement("button");
       removeBtn.type = "button";
       removeBtn.innerHTML = "&times;";
-      removeBtn.title = "Remove variant";
-      removeBtn.setAttribute("aria-label", `Remove ${v.gene}@${v.mutation}`);
+      removeBtn.title = T("remove_variant");
+      removeBtn.setAttribute("aria-label", T("remove_aria", { variant: v.gene + "@" + v.mutation }));
       removeBtn.addEventListener("click", () => {
         variants.splice(idx, 1);
         renderTags();

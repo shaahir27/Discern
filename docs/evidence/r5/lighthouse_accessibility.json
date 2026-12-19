@@ -1,0 +1,274 @@
+[
+ {
+  "lang": "en",
+  "name": "landing",
+  "url": "/",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/"
+ },
+ {
+  "lang": "en",
+  "name": "login",
+  "url": "/login",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/login"
+ },
+ {
+  "lang": "te",
+  "name": "landing",
+  "url": "/",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/"
+ },
+ {
+  "lang": "te",
+  "name": "login",
+  "url": "/login",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/login"
+ },
+ {
+  "lang": "hi",
+  "name": "landing",
+  "url": "/",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/"
+ },
+ {
+  "lang": "hi",
+  "name": "login",
+  "url": "/login",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/login"
+ },
+ {
+  "lang": "en",
+  "name": "home",
+  "url": "/",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/"
+ },
+ {
+  "lang": "en",
+  "name": "result (recorded)",
+  "url": "/result?sample_id=site.01.subj.DR0031.lab.DR0031.iso.1",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/result?sample_id=site.01.subj.DR0031.lab.DR0031.iso.1"
+ },
+ {
+  "lang": "en",
+  "name": "queue",
+  "url": "/queue",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/queue"
+ },
+ {
+  "lang": "en",
+  "name": "performance",
+  "url": "/performance",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/performance"
+ },
+ {
+  "lang": "en",
+  "name": "validation",
+  "url": "/validation",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/validation"
+ },
+ {
+  "lang": "te",
+  "name": "home",
+  "url": "/",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/"
+ },
+ {
+  "lang": "te",
+  "name": "result (recorded)",
+  "url": "/result?sample_id=site.01.subj.DR0031.lab.DR0031.iso.1",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/result?sample_id=site.01.subj.DR0031.lab.DR0031.iso.1"
+ },
+ {
+  "lang": "te",
+  "name": "queue",
+  "url": "/queue",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/queue"
+ },
+ {
+  "lang": "hi",
+  "name": "home",
+  "url": "/",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/"
+ },
+ {
+  "lang": "hi",
+  "name": "result (recorded)",
+  "url": "/result?sample_id=site.01.subj.DR0031.lab.DR0031.iso.1",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/result?sample_id=site.01.subj.DR0031.lab.DR0031.iso.1"
+ },
+ {
+  "lang": "hi",
+  "name": "queue",
+  "url": "/queue",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/queue"
+ },
+ {
+  "lang": "en",
+  "name": "result (uploaded R)",
+  "url": "/result?sample_id=L-R1&batch=IdNF7RUbaOqh-6gVOURhal13",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/result?sample_id=L-R1&batch=IdNF7RUbaOqh-6gVOURhal13"
+ },
+ {
+  "lang": "en",
+  "name": "lab workspace",
+  "url": "/lab",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/lab"
+ },
+ {
+  "lang": "en",
+  "name": "lab sample",
+  "url": "/lab/samples/L-U1",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/lab/samples/L-U1"
+ },
+ {
+  "lang": "en",
+  "name": "admin users",
+  "url": "/admin/users",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/admin/users"
+ },
+ {
+  "lang": "en",
+  "name": "admin audit",
+  "url": "/admin/audit",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/admin/audit"
+ },
+ {
+  "lang": "te",
+  "name": "result (uploaded R)",
+  "url": "/result?sample_id=L-R1&batch=IdNF7RUbaOqh-6gVOURhal13",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/result?sample_id=L-R1&batch=IdNF7RUbaOqh-6gVOURhal13"
+ },
+ {
+  "lang": "te",
+  "name": "lab workspace",
+  "url": "/lab",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/lab"
+ },
+ {
+  "lang": "te",
+  "name": "lab sample",
+  "url": "/lab/samples/L-U1",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/lab/samples/L-U1"
+ },
+ {
+  "lang": "hi",
+  "name": "result (uploaded R)",
+  "url": "/result?sample_id=L-R1&batch=IdNF7RUbaOqh-6gVOURhal13",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/result?sample_id=L-R1&batch=IdNF7RUbaOqh-6gVOURhal13"
+ },
+ {
+  "lang": "hi",
+  "name": "lab workspace",
+  "url": "/lab",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/lab"
+ },
+ {
+  "lang": "hi",
+  "name": "lab sample",
+  "url": "/lab/samples/L-U1",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/lab/samples/L-U1"
+ },
+ {
+  "lang": "en",
+  "name": "technician home",
+  "url": "/",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/"
+ },
+ {
+  "lang": "en",
+  "name": "technician not allowed (403)",
+  "url": "/performance",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/performance"
+ },
+ {
+  "lang": "te",
+  "name": "technician home",
+  "url": "/",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/"
+ },
+ {
+  "lang": "te",
+  "name": "technician not allowed (403)",
+  "url": "/performance",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/performance"
+ },
+ {
+  "lang": "hi",
+  "name": "technician home",
+  "url": "/",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/"
+ },
+ {
+  "lang": "hi",
+  "name": "technician not allowed (403)",
+  "url": "/performance",
+  "score": 100,
+  "failed": [],
+  "finalUrl": "/performance"
+ }
+]
