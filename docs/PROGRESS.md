@@ -408,3 +408,21 @@ The focused result and API tests passed separately.
 ```text
 13 passed in 8.74s
 ```
+
+### R2 validation (WHO agreement, calibration, review lists)
+
+Definition and pass marks were written into DECISIONS D028 before any WHO-agreement number was computed. Held-out patients, WHO cut 0.75, sensitivity and specificity both at least 0.90:
+
+| Discern output | Sensitivity | Specificity | Pass mark |
+|---|---|---|---|
+| Final call (catalogue), a U counts as disagreement | 83.0% | 96.3% | not met |
+| Risk model flag | 99.8% | 96.7% | met |
+
+The final call misses on sensitivity because 97 of 571 WHO-resistant isolates are returned as "Send for lab test"; among firm calls agreement is 100%. This is agreement with a catalogue, not accuracy against the lab, which stays below 90% sensitivity. Pooled calibration error is 0.0075; per source it is 0.030 (CRyPTIC) and 0.273 (NICD).
+
+```text
+2 failed, 366 passed
+14/14 acceptance tests passed.
+```
+
+The 2 failures are the Pillar 1 default-off tests, caused by `pillar1_context: true` committed in `config.yaml`.

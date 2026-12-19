@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block content %}
+{% set p = v.pct %}
+<article class="study-report validation-page">
+  <header class="page-heading">
+    <h1>Validation metrics</h1>
+    <p>How closely Discern agrees with the WHO v2 catalogue on isolates it was not trained on, how it compares with the laboratory test, and how well its probabilities are calibrated. Every number is read from a saved result file.</p>
+  </header>
+
+  <section class="panel" aria-labelledby="who-heading">
+    <div class="section-heading"><h2 id="who-heading">1. Agreement with the WHO v2 catalogue (held-out isolates)</h2></div>
+    <p>Reference: the WHO v2 catalogue's own call for each isolate, using variants at allele fraction {{ v.primary_cut }} or higher. Isolates the WHO catalogue itself leaves unresolved are excluded
+      ({{ v.who.observed.s1_n_who_U_excluded }} of the held-out isolates). Pass mark fixed in advance: sensitivity and specificity both at least {{ p(v.mark) }}. Source: <a href="/performance?report=who_agreement/e33_who_agreement">E33</a>.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Agreement with the WHO catalogue">
+      <table class="metric-table">
+        <thead><tr>
+          <th scope="col">Discern output</th>
+          <th scope="col" class="num">Held-out patients: sensitivity</th><th scope="col" class="num">specificity</th><th scope="col">Pass mark</th>
+          <th scope="col" class="num">External cohort: sensitivity</th><th scope="col" class="num">specificity</th>
+        </tr></thead>
+        <tbody>
+        {% for o in v.outputs %}
+          <tr>
+            <th scope="row">{{ o.label }}<br><span class="fine">{{ o.what }}</span></th>
+            <td class="num">{{ p(o.s1.sens) }}<br><span class="fine">{{ p(o.s1.sens_lo) }} to {{ p(o.s1.sens_hi) }}</span></td>
+            <td class="num">{{ p(o.s1.spec) }}<br><span class="fine">{{ p(o.s1.spec_lo) }} to {{ p(o.s1.spec_hi) }}</span></td>
+            <td><span class="status {{ 'status-S' if o.s1.met else 'status-R' }}">{{ "Met" if o.s1.met else "Not met" }}</span>
+              <br><span class="fine">sens. {{ "met" if o.s1.sens_met else "below" }}, spec. {{ "met" if o.s1.spec_met else "below" }}</span></td>
+            <td class="num">{{ p(o.km.sens) }}<br><span class="fine">{{ o.km.n_who_R|int }} WHO-R isolates</span></td>
+            <td class="num">{{ p(o.km.spec) }}<br><span class="fine">{{ o.km.n_who_S|int }} WHO-S isolates</span></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% set a = v.outputs[0] %}
+    <p class="fine">Held-out patients: {{ v.who.observed.s1_n_who_R }} isolates the WHO catalogue calls resistant and {{ v.who.observed.s1_n_who_S }} it calls susceptible; intervals are Wilson 95%.
+      The final call falls short on sensitivity because {{ a.s1.n_ours_U_among_who_R|int }} of the WHO-resistant isolates are returned as "Send for lab test" instead of resistant. Counting only the isolates Discern gave a firm call, agreement is
+      {{ p(a.s1.sens_firm_only) }} sensitivity and {{ p(a.s1.spec_firm_only) }} specificity. The pass mark was not adjusted and no threshold was tuned to reach it.</p>
+    <details class="report-audit panel">
+      <summary>Other allele-fraction cut ({{ "0.1" }}), by source, and firm calls only</summary>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Agreement by source">
+        <table class="metric-table">
+          <thead><tr><th scope="col">Output</th><th scope="col">Group</th><th scope="col" class="num">WHO R</th><th scope="col" class="num">WHO S</th><th scope="col" class="num">Sensitivity</th><th scope="col" class="num">Specificity</th><th scope="col" class="num">Sens., firm calls only</th><th scope="col" class="num">Spec., firm calls only</th></tr></thead>
+          <tbody>
+          {% for r in v.by_source %}
+            <tr><th scope="row">{{ r.output }}</th><td>{{ r.group }}</td><td class="num">{{ r.n_who_R }}</td><td class="num">{{ r.n_who_S }}</td>
+              <td class="num">{{ p(r.sens) }}</td><td class="num">{{ p(r.spec) }}</td><td class="num">{{ p(r.sens_firm_only) }}</td><td class="num">{{ p(r.spec_firm_only) }}</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="fine">At allele fraction 0.1 on held-out patients: final call {{ p(v.outputs[0].s1_alt.sens) }} sensitivity and {{ p(v.outputs[0].s1_alt.spec) }} specificity; risk model {{ p(v.outputs[1].s1_alt.sens) }} and {{ p(v.outputs[1].s1_alt.spec) }}.</p>
+    </details>
+    <p class="fine"><strong>Read this carefully.</strong> This measures agreement with a catalogue, not accuracy against the laboratory test. The WHO v2 catalogue may have been built partly from these same public isolates, and Discern's catalogue uses the same kind of data, so high agreement is expected and is not an independent proof. The external cohort is a small check ({{ v.lab.km.n_resistant|int }} resistant of {{ v.lab.km.n|int }}).</p>
+  </section>
+
+  <section class="panel" aria-labelledby="lab-heading">
+    <div class="section-heading"><h2 id="lab-heading">2. Against the laboratory test (a different question)</h2></div>
+    <p>Same held-out patients, but the reference is the laboratory resistance result. Sensitivity here is below 90%. We report it unchanged and do not tune it.</p>
+    <dl class="facts quality-facts">
+      <div><dt>Catalogue, firm calls: sensitivity</dt><dd>{{ p(v.lab.catalogue.sens) }}</dd></div>
+      <div><dt>Catalogue, firm calls: specificity</dt><dd>{{ p(v.lab.catalogue.spec) }}</dd></div>
+      <div><dt>Catalogue, unresolved counted as susceptible: sensitivity</dt><dd>{{ p(v.lab.catalogue.sens_U_as_S) }}</dd></div>
+      <div><dt>Risk model flag: sensitivity</dt><dd>{{ p(v.lab.model.sens) }}</dd></div>
+      <div><dt>Risk model flag: specificity</dt><dd>{{ p(v.lab.model.spec) }}</dd></div>
+      <div><dt>Risk model ranking (AUC)</dt><dd>{{ "%.3f"|format(v.lab.model.auc) }}</dd></div>
+      <div><dt>External cohort: catalogue sensitivity / specificity (firm)</dt><dd>{{ p(v.lab.km.cat_sens) }} / {{ p(v.lab.km.cat_spec) }}</dd></div>
+    </dl>
+    <p class="fine">Sources: <a href="/performance?report=catalogue/e03_s1_catalogue_cv">E03</a>, <a href="/performance?report=lr_model/e04_s1_patient_cv">E04</a>, <a href="/performance?report=external_km/e_km_validation">external cohort</a>. About 1 in 6 resistant isolates carry no known variant, which no genetic method here can detect.</p>
+  </section>
+
+  <section class="panel" aria-labelledby="cal-heading">
+    <div class="section-heading"><h2 id="cal-heading">3. Calibration: predicted against observed resistance</h2></div>
+    <p>If the model says 60%, about 60 of 100 such isolates should be resistant. Points on the dashed line are perfectly calibrated. Each point is a group of held-out isolates with similar scores; bars are 95% intervals. Groups with identical scores merge, so fewer than 10 points appear. Source: <a href="/performance?report=calibration/e34_calibration">E34</a>.</p>
+    <div class="calibration-figures">
+      <figure>{{ v.svg_full|safe }}<figcaption class="fine">Full range</figcaption></figure>
+      <figure>{{ v.svg_zoom|safe }}<figcaption class="fine">Zoom on 0 to 0.06, where most isolates fall</figcaption></figure>
+    </div>
+    <ul class="calibration-key fine">
+      <li><span class="swatch" style="background:#1d4ed8"></span> Pooled (circles): calibration error {{ "%.3f"|format(v.cal.pooled_ece) }}, Brier {{ "%.3f"|format(v.cal.pooled_brier) }}</li>
+      <li><span class="swatch" style="background:#0f766e"></span> CRyPTIC only (squares): calibration error {{ "%.3f"|format(v.cal.cryptic_ece) }}</li>
+      <li><span class="swatch" style="background:#b91c1c"></span> NICD only (triangles): calibration error {{ "%.3f"|format(v.cal.nicd_ece) }}</li>
+    </ul>
+    <p class="fine">Pooled calibration error is {{ "%.4f"|format(v.cal.pooled_ece) }}, below the 0.03 limit set in advance. The two sources differ a lot because NICD is enriched for resistance ({{ p(v.cal.nicd_observed_rate) }} resistant against {{ p(v.cal.cryptic_observed_rate) }} in CRyPTIC), so the probabilities hold only near the training prevalence ({{ p(v.cal.pooled_observed_rate) }}) and must be corrected for another laboratory's rate (the prevalence slider does this).</p>
+    <details class="report-audit panel">
+      <summary>Numbers behind the chart</summary>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Calibration table">
+        <table class="metric-table">
+          <thead><tr><th scope="col">Group</th><th scope="col" class="num">Bin</th><th scope="col" class="num">Isolates</th><th scope="col" class="num">Resistant</th><th scope="col" class="num">Mean predicted</th><th scope="col" class="num">Observed rate</th></tr></thead>
+          <tbody>{% for r in v.cal_table %}<tr><th scope="row">{{ r.group }}</th><td class="num">{{ r.bin }}</td><td class="num">{{ r.n }}</td><td class="num">{{ r.n_resistant }}</td><td class="num">{{ "%.4f"|format(r.mean_predicted) }}</td><td class="num">{{ "%.4f"|format(r.observed_rate) }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section class="panel" aria-labelledby="limits-heading">
+    <div class="section-heading"><h2 id="limits-heading">What these numbers do and do not show</h2></div>
+    <ul>
+      <li>Held-out means isolates from patients the model and catalogue were not built on (patient-grouped cross-validation).</li>
+      <li>There is no independent validation in a hospital. Results are for research use only.</li>
+      <li>New variants not in the training data are flagged for review, never guessed.</li>
+    </ul>
+  </section>
+</article>
+{% endblock %}

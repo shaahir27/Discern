@@ -38,6 +38,8 @@ REPORTS = {
     "p1_ratios": "pillar1_posterior/e30_stratified_vs_pooled",
     "p1_sweep": "pillar1_posterior/e31_floor_aggregation_sweep",
     "p1_candidates": "pillar1_posterior/e32_epistasis_hill_split",
+    "who_agreement": "who_agreement/e33_who_agreement",
+    "calibration": "calibration/e34_calibration",
 }
 MAX_CSV_BYTES = 4 * 1024 * 1024  # 4 MiB: room for a multi-sample VCF; 100 profiles are about 3 KiB per sample
 PRIVATE_HEADERS = {"uniqueid", "sample_id", "subjid", "accession", "run_accession"}

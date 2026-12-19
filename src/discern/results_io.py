@@ -65,6 +65,8 @@ APPROACHES = {
     "panel_audit": ("Sequencing panel coverage", "analysis"),
     "verify_v3_fixes": ("Verify v3 bug-fix audits", "analysis"),
     "pillar1_posterior": ("Pillar 1 — assay-anchored posterior experiments", "analysis"),
+    "who_agreement": ("Agreement with the WHO catalogue", "validation"),
+    "calibration": ("Calibration of predicted probabilities", "analysis"),
 }
 
 # Legacy folder names -> canonical approach.
@@ -103,6 +105,8 @@ TEST_TITLES = {
     "e28_demotion_holdout": "E28 · Held-out test of the pepQ and atpE demotions",
     "e29_c11a_modifier": "E29 · c-11a MIC shift against wild-type",
     "e30_stratified_vs_pooled": "E30 · Source-stratified against pooled class ratios",
+    "e33_who_agreement": "E33 · Agreement with the WHO v2 catalogue (held-out)",
+    "e34_calibration": "E34 · Calibration (reliability) of out-of-fold probabilities",
 }
 _ACRONYMS = {"cv": "CV", "loso": "LOSO", "ppv": "PPV", "npv": "NPV", "frs": "FRS", "who": "WHO",
              "mic": "MIC", "voi": "VOI", "s1": "S1", "s2": "S2", "s3": "S3", "s4": "S4",

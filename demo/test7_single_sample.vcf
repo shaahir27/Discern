@@ -1,0 +1,6 @@
+##fileformat=VCFv4.2
+##contig=<ID=NC_000962.3,length=4411532>
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##FORMAT=<ID=AF,Number=A,Type=Float,Description="Alt allele fraction">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	ONE-SAMPLE
+NC_000962.3	779130	.	T	TC	60	PASS	.	GT:AF	1:1.0

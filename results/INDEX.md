@@ -1,6 +1,6 @@
 # Discern — Results Index
 
-**14/63 tests pass** ✅ · _generated 2026-12-18T15:09:53.478324+00:00_
+**14/65 tests pass** ✅ · _generated 2026-12-19T04:01:41.942121+00:00_
 
 Navigate: trained models live in `models/`, other approaches in `approaches/`. Pick one → its summary page → individual test reports.
 
@@ -40,6 +40,7 @@ Navigate: trained models live in `models/`, other approaches in `approaches/`. P
 
 | Approach | Tests | Pass | Summary |
 |---|---|---|---|
+| Calibration of predicted probabilities | 1 | 0/1 | [SUMMARY.md](approaches/calibration/SUMMARY.md) |
 | Hybrid (exploratory) | 1 | 1/1 | [SUMMARY.md](approaches/hybrid/SUMMARY.md) |
 | MIC label-noise audit | 1 | 0/1 | [SUMMARY.md](approaches/mic_audit/SUMMARY.md) |
 | Sequencing panel coverage | 1 | 0/1 | [SUMMARY.md](approaches/panel_audit/SUMMARY.md) |
@@ -59,6 +60,7 @@ Navigate: trained models live in `models/`, other approaches in `approaches/`. P
 | External — Choi validation | 1 | 0/1 | [SUMMARY.md](approaches/external_choi/SUMMARY.md) |
 | External — KM validation | 2 | 0/2 | [SUMMARY.md](approaches/external_km/SUMMARY.md) |
 | External — Sobol validation | 1 | 0/1 | [SUMMARY.md](approaches/external_sobol/SUMMARY.md) |
+| Agreement with the WHO catalogue | 1 | 0/1 | [SUMMARY.md](approaches/who_agreement/SUMMARY.md) |
 
 ## Comparisons
 

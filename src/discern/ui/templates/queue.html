@@ -138,6 +138,22 @@
   {% else %}
     <p class="quality-clean-note">✓ 100% complete. All required fields present and valid across the batch.</p>
   {% endif %}
+  {% if upload_quality.novel_review %}
+  <details class="quality-issues-details" open>
+    <summary>{{ upload_quality.novel_review|length }} novel variant(s) flagged for review</summary>
+    <p class="fine">These variants were not seen in the study data. Discern gives no evidence for them, and a person should review them.</p>
+    <div class="table-scroll">
+      <table class="quality-issues-table">
+        <thead><tr><th scope="col">Sample</th><th scope="col">Variant</th><th scope="col">Fraction</th><th scope="col">Why</th></tr></thead>
+        <tbody>
+          {% for item in upload_quality.novel_review %}
+          <tr><td><a href="/result?sample_id={{ item.sample_id|urlencode }}{% if batch_id %}&amp;batch={{ batch_id|urlencode }}{% endif %}">{{ item.sample_id }}</a></td><td><code>{{ item.variant }}</code></td><td>{{ item.frs }}</td><td>{{ item.reason }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+  {% endif %}
   {% if upload_quality.vcf %}
   {% set v = upload_quality.vcf %}
   <h3>VCF reading summary</h3>
