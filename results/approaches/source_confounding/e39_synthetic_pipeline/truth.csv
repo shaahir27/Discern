@@ -1,0 +1,3 @@
+source,prevalence,bayes_auc,bayes_J,flagged_classes
+unselected,0.007650240000000001,0.8357024592549404,0.66463263109689,"rv_truncating, rv_missense, other_promoter, atpE, pepq_truncating"
+enriched (own class frequencies),0.6395454443234023,0.8852733661859111,0.7472278920494769,"rv_truncating, rv_missense, atpE, pepq_truncating"

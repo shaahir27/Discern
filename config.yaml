@@ -38,3 +38,5 @@ enhanced:
   shrinkage: false
   conformal: false
   pillar1_context: false
+  lof_expert_rule: true
+  source_adjusted_model: false   # D033: opt-in; off because it does not meet the D013 gate (E41)

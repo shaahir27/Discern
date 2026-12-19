@@ -16,13 +16,14 @@ import yaml
 from .catalogue import _aggregate, catalogue_digest
 from .evidence import EvidenceStore
 from .features import design, sample_tables
-from .grammar import classify, mutation_position
+from .grammar import classify, is_truncating, mutation_position
 from .indel_canon import RV0678_CDS, IndelIndex, apply_garc
 from .mechanism import annotate_unlisted_truncation, apply_veto, live_veto_targets
 from .model import score
 from .panels import PANELS, audit_sample_panel
 from .pillar1_context import Pillar1Context
 from .prevalence import adjust, archived_predictive_values
+from .source_adjust import score_reference
 from .vcf import genes as vcf_genes
 
 GENES = {"Rv0678", "atpE", "pepQ", "mmpL5", "mmpS5"}
@@ -83,6 +84,19 @@ class Predictor:
         # Descriptive Pillar 1 context on evidence cards. Off unless the config opts in; it never touches a call.
         self.pillar1 = (Pillar1Context.load(models_dir.parent / "transport/parameters.json")
                         if config.get("enhanced", {}).get("pillar1_context", False) else None)
+        # Opt-in expert rule (D030, E37). Off by default, so calls stay exactly as the audited catalogue gives them.
+        self.lof_rule = bool(config.get("enhanced", {}).get("lof_expert_rule", False))
+        # Opt-in source-adjusted model (D033, E41). Off by default because it does not meet the D013 gate. It replaces
+        # only the probability, its reference prevalence, the queue-rank scale and the MODEL_DISAGREES cut-offs.
+        self.m1: dict | None = None
+        if bool(config.get("enhanced", {}).get("source_adjusted_model", False)):
+            m1_file = models_dir / "bdq_lr_m1.joblib"
+            if not m1_file.is_file():
+                raise FileNotFoundError(f"enhanced.source_adjusted_model is on but {m1_file} is missing "
+                                        "(build it with: python eval/e41_source_adjusted_live.py)")
+            self.m1 = joblib.load(m1_file)
+            self.pi_tr = float(self.m1["pi_ref"])      # at this prevalence the adjusted probability equals the raw one
+            self.th = self.m1["thresholds"]
         self.veto_high_conf: set[str] | None = None
         self.catalogue_policy = "golden"
         stats_file = results_dir / "approaches/verify_v3_fixes/statistics/results.json"
@@ -121,6 +135,17 @@ class Predictor:
                 self.veto_high_conf = set()
         replay = pd.read_parquet(results_dir / "oof_predictions.parquet")
         self.u_p = replay.loc[replay.cat_call == "U", "p"].values
+        if self.m1 is not None:
+            self.u_p = np.asarray(self.m1["u_p"], float)
+
+    def _lof_name_is_real(self, gene: str, suffix: str) -> bool:
+        """The loss-of-function rule applies only to a name that can be checked: one the archive has seen, or one
+        whose stated residue or bases match the gene's reference sequence. A made-up stop such as a wrong residue
+        stays unresolved, as in D019 item 2 (a name that cannot be verified is never turned into a resistant call)."""
+        if self.ev.has(f"{gene}@{suffix}"):
+            return True
+        index = self.indels_by_gene.get(gene)
+        return index is not None and annotate_unlisted_truncation(index.cds, suffix) is not None
 
     def canonical_mutation(self, gene: str, mutation: str) -> tuple[str, bool]:
         """Return the archive's name for an equivalent coding indel, and whether the spelling is ambiguous.
@@ -206,6 +231,7 @@ class Predictor:
 
         variant_calls = []
         catalogue_failed = False
+        rule_hits: list[str] = []
         for _, r in mdf.iterrows():
             c = "S"
             if r.GENE in CORE and not r.IS_SYN and not r.IS_NULL and r.FRSf >= self.art["frs_min"]:
@@ -214,6 +240,10 @@ class Predictor:
                 else:
                     try:
                         c = self._call_variant(r.MUT, r.FRSf)
+                        if (self.lof_rule and c == "U" and is_truncating(r.GENE, r.suffix)
+                                and self._lof_name_is_real(r.GENE, r.suffix)):
+                            c = "R"          # frameshift or stop in Rv0678 or pepQ with no variant-specific answer
+                            rule_hits.append(r.MUT)
                     except CatalogueEvaluationError:
                         c = "U"
                         catalogue_failed = True
@@ -234,6 +264,10 @@ class Predictor:
                 tier_a["epistatic_veto_applied"] = True
                 veto_applied = True
         call = "U" if catalogue_failed else _aggregate(pd.Series(calls))
+        rule_drivers = [vc["variant"] for vc, v_call in zip(variant_calls, calls, strict=True)
+                        if vc["variant"] in rule_hits and v_call == "R" and call == "R"]
+        if rule_drivers:
+            tier_a["lof_expert_rule_variants"] = rule_drivers
 
         reason_codes = []
         for vc, v_call in zip(variant_calls, calls, strict=True):
@@ -289,7 +323,10 @@ class Predictor:
                 "Review the sequencing evidence and the phenotypic test together."
             )
 
-        raw, p = score(self.art["final"], self.art["platt"], X)
+        if self.m1 is not None:
+            raw, p = score_reference(self.m1["final"], self.m1["platt"], X)
+        else:
+            raw, p = score(self.art["final"], self.art["platt"], X)
         raw, p = float(raw[0]), float(p[0])
         p_adj = float(adjust(p, self.pi_tr, prevalence))
         rank_pct = float((self.u_p < p).mean() * 100) if len(self.u_p) else 0.0
@@ -300,6 +337,8 @@ class Predictor:
             warnings.append("CATALOGUE_EVALUATION_FAILED")
         if mdf.ambiguous.any():
             warnings.append("AMBIGUOUS_VARIANT_REPRESENTATION")
+        if rule_drivers:
+            warnings.append("LOF_EXPERT_RULE")
 
         panel_audit = audit_sample_panel(variants, assay, scoring_floor=self.art["frs_min"])
         for pw in panel_audit.get("warnings", []):
@@ -324,6 +363,11 @@ class Predictor:
                     card["pillar1_context"] = context
             evidence.append(card)
         ppv, npv = archived_predictive_values(self.cat_metrics, prevalence)
+        versions = {"package": self.meta.get("package_versions", {}), "catalogue": self.catver.get("version"),
+                    "model_git_commit": self.meta.get("git_commit"),
+                    "data_manifest_sha256": self.meta.get("data_manifest_sha256")}
+        if self.m1 is not None:
+            versions["model_variant"] = "source-adjusted (opt-in, D033)"
         return {
             "sample_id": sid, "call": call, "call_label": LABEL[call],
             "tier_a": tier_a,
@@ -336,9 +380,7 @@ class Predictor:
                                   "catalogue_policy": self.catalogue_policy},
             "evidence": evidence, "warnings": warnings,
             "clinical_reflex": clinical_reflex,
-            "versions": {"package": self.meta.get("package_versions", {}), "catalogue": self.catver.get("version"),
-                         "model_git_commit": self.meta.get("git_commit"),
-                         "data_manifest_sha256": self.meta.get("data_manifest_sha256")},
+            "versions": versions,
             "banner": BANNER,
         }
 

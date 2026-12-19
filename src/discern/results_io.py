@@ -67,6 +67,7 @@ APPROACHES = {
     "pillar1_posterior": ("Pillar 1 — assay-anchored posterior experiments", "analysis"),
     "who_agreement": ("Agreement with the WHO catalogue", "validation"),
     "calibration": ("Calibration of predicted probabilities", "analysis"),
+    "source_confounding": ("Source confounding and pipeline checks", "analysis"),
 }
 
 # Legacy folder names -> canonical approach.
@@ -107,6 +108,13 @@ TEST_TITLES = {
     "e30_stratified_vs_pooled": "E30 · Source-stratified against pooled class ratios",
     "e33_who_agreement": "E33 · Agreement with the WHO v2 catalogue (held-out)",
     "e34_calibration": "E34 · Calibration (reliability) of out-of-fold probabilities",
+    "e35_deferral_candidates": "E35 · Options for resolving catalogue deferrals (WHO back-off, model)",
+    "e36_deferral_diagnosis": "E36 · Why the final call defers (diagnosis)",
+    "e37_lof_rule": "E37 · Loss-of-function expert rule (C3)",
+    "e38_error_anatomy": "E38 · Where the model struggles (error anatomy)",
+    "e39_synthetic_pipeline": "E39 · Synthetic test bed for the pipeline",
+    "e40_source_adjusted": "E40 · Source-adjusted model and balanced threshold",
+    "e41_source_adjusted_live": "E41 · Source-adjusted model as a live option, and the D013 check",
 }
 _ACRONYMS = {"cv": "CV", "loso": "LOSO", "ppv": "PPV", "npv": "NPV", "frs": "FRS", "who": "WHO",
              "mic": "MIC", "voi": "VOI", "s1": "S1", "s2": "S2", "s3": "S3", "s4": "S4",

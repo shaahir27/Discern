@@ -1,6 +1,6 @@
 # Discern — Results Index
 
-**14/65 tests pass** ✅ · _generated 2026-12-19T04:01:41.942121+00:00_
+**14/72 tests pass** ✅ · _generated 2026-12-19T06:34:57.631647+00:00_
 
 Navigate: trained models live in `models/`, other approaches in `approaches/`. Pick one → its summary page → individual test reports.
 
@@ -50,6 +50,7 @@ Navigate: trained models live in `models/`, other approaches in `approaches/`. P
 | Variant priority list | 1 | 1/1 | [SUMMARY.md](approaches/priority_list/SUMMARY.md) |
 | Research Archive | 1 | 0/1 | [SUMMARY.md](approaches/research_archive/SUMMARY.md) |
 | Production ship decision | 2 | 0/2 | [SUMMARY.md](approaches/ship_decision/SUMMARY.md) |
+| Source confounding and pipeline checks | 4 | 0/4 | [SUMMARY.md](approaches/source_confounding/SUMMARY.md) |
 | Verify v3 bug-fix audits | 4 | 0/4 | [SUMMARY.md](approaches/verify_v3_fixes/SUMMARY.md) |
 | Value-of-information queue | 1 | 0/1 | [SUMMARY.md](approaches/voi_queue/SUMMARY.md) |
 
@@ -60,7 +61,7 @@ Navigate: trained models live in `models/`, other approaches in `approaches/`. P
 | External — Choi validation | 1 | 0/1 | [SUMMARY.md](approaches/external_choi/SUMMARY.md) |
 | External — KM validation | 2 | 0/2 | [SUMMARY.md](approaches/external_km/SUMMARY.md) |
 | External — Sobol validation | 1 | 0/1 | [SUMMARY.md](approaches/external_sobol/SUMMARY.md) |
-| Agreement with the WHO catalogue | 1 | 0/1 | [SUMMARY.md](approaches/who_agreement/SUMMARY.md) |
+| Agreement with the WHO catalogue | 4 | 0/4 | [SUMMARY.md](approaches/who_agreement/SUMMARY.md) |
 
 ## Comparisons
 

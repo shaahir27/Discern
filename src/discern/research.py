@@ -40,6 +40,13 @@ REPORTS = {
     "p1_candidates": "pillar1_posterior/e32_epistasis_hill_split",
     "who_agreement": "who_agreement/e33_who_agreement",
     "calibration": "calibration/e34_calibration",
+    "deferral_candidates": "who_agreement/e35_deferral_candidates",
+    "deferral_diagnosis": "who_agreement/e36_deferral_diagnosis",
+    "lof_rule": "who_agreement/e37_lof_rule",
+    "error_anatomy": "source_confounding/e38_error_anatomy",
+    "synthetic_pipeline": "source_confounding/e39_synthetic_pipeline",
+    "source_adjusted": "source_confounding/e40_source_adjusted",
+    "source_adjusted_live": "source_confounding/e41_source_adjusted_live",
 }
 MAX_CSV_BYTES = 4 * 1024 * 1024  # 4 MiB: room for a multi-sample VCF; 100 profiles are about 3 KiB per sample
 PRIVATE_HEADERS = {"uniqueid", "sample_id", "subjid", "accession", "run_accession"}

@@ -124,6 +124,9 @@ def test_live_referral_uses_recorded_catalogue_evidence(
         writer.writerows(records)
         monkeypatch.setattr(client.app.state.predictor, "rc",
                             SimpleNamespace(predict=lambda _variant: catalogue_response))
+        # this test is about catalogue evidence, so the optional loss-of-function rule (which would turn an
+        # unresolved truncation into a resistant call) is held off here
+        monkeypatch.setattr(client.app.state.predictor, "lof_rule", False)
         response = client.post("/review", data={"csv": contents.getvalue()})
         assert response.status_code == 200
         assert "Send for lab test" in response.text

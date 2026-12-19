@@ -1,0 +1,3 @@
+half,threshold,golden,source_adjusted,met
+S1 pooled AUC,0.91354,0.9085389366535497,0.9021253431561678,False
+External (KM) AUC,0.868183,0.8681826759765995,0.8656538969616908,False

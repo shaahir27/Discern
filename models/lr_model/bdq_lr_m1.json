@@ -1,0 +1,40 @@
+{
+  "model": "lr_model_m1",
+  "decision": "D033",
+  "default": "off",
+  "switch": "enhanced.source_adjusted_model in config.yaml",
+  "scored_at": "is_NICD = 0 (unselected source)",
+  "pi_ref": 0.007754110612855008,
+  "pi_pooled": 0.07296932928884395,
+  "n_samples": 11868,
+  "n_unselected": 10704,
+  "n_resistant_unselected": 83,
+  "thresholds": {
+    "lo": 0.005,
+    "hi": 0.1716,
+    "t_bin": 0.0033
+  },
+  "thresholds_reweighted_rule_degenerate_descriptive": {
+    "lo": 0.9532,
+    "hi": 2.0
+  },
+  "d013": {
+    "s1_auc_golden": 0.9085389366535497,
+    "s1_auc_m1": 0.9021253431561678,
+    "km_auc_golden": 0.8681826759765995,
+    "km_auc_m1": 0.8656538969616908,
+    "s1_half_met": false,
+    "km_half_met": false,
+    "met": false
+  },
+  "golden_artefact_sha256": "ad5c74a1a6ea2eea444e9edc37e676d9462e43739c3f4aa064ecfde5e1df7ac6",
+  "package_versions": {
+    "scikit-learn": "1.9.1",
+    "pandas": "3.1.1",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "catomatic": "0.2.3",
+    "piezo": "0.9.2",
+    "pyarrow": "26.0.1"
+  }
+}

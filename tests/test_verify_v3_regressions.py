@@ -209,8 +209,16 @@ def _truncation_card(predictor: Predictor, mutation: str, frs: float = 1.0) -> t
     return result, result["evidence"][0]
 
 
+def _catalogue_only_predictor() -> Predictor:
+    """The annotation never grades a variant, so this check holds the optional loss-of-function rule (D030, D032)
+    off; the rule's own behaviour is tested in test_lof_rule.py."""
+    predictor = Predictor()
+    predictor.lof_rule = False
+    return predictor
+
+
 def test_unlisted_stop_gets_a_reference_derived_annotation_and_no_grade():
-    result, card = _truncation_card(Predictor(), "F100!")  # residue 100 of Rv0678 is Phe
+    result, card = _truncation_card(_catalogue_only_predictor(), "F100!")  # residue 100 of Rv0678 is Phe
     assert card["annotation_status"] == "reference_derived"
     assert card["lof_annotation"]["annotation_source"] == "reference_derived"
     assert (card["lof_annotation"]["type"], card["lof_annotation"]["first_stop_aa"]) == ("stop", 100)
@@ -221,7 +229,7 @@ def test_unlisted_stop_gets_a_reference_derived_annotation_and_no_grade():
 
 @pytest.mark.parametrize("mutation", ["A100!", "F200!", "300_ins_1", "-5_ins_a", "500_indel"])
 def test_unresolvable_truncation_stays_an_unverified_observation(mutation):
-    result, card = _truncation_card(Predictor(), mutation)
+    result, card = _truncation_card(Predictor(), mutation)  # rule ON: an unverifiable name must still not become R
     assert card["lof_annotation"] is None
     assert card["annotation_status"].startswith("unverified_")
     assert result["call"] != "R"

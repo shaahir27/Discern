@@ -1,0 +1,17 @@
+model,cohort,group,kind,n,n_lab_resistant
+golden,S1 held-out,pooled,"catalogue S, model at or above hi",0,0
+golden,S1 held-out,pooled,"catalogue R, model at or below lo",5,2
+golden,S1 held-out,CRyPTIC,"catalogue S, model at or above hi",0,0
+golden,S1 held-out,CRyPTIC,"catalogue R, model at or below lo",3,0
+golden,S1 held-out,NICD,"catalogue S, model at or above hi",0,0
+golden,S1 held-out,NICD,"catalogue R, model at or below lo",2,2
+source-adjusted,S1 held-out,pooled,"catalogue S, model at or above hi",0,0
+source-adjusted,S1 held-out,pooled,"catalogue R, model at or below lo",7,3
+source-adjusted,S1 held-out,CRyPTIC,"catalogue S, model at or above hi",0,0
+source-adjusted,S1 held-out,CRyPTIC,"catalogue R, model at or below lo",4,0
+source-adjusted,S1 held-out,NICD,"catalogue S, model at or above hi",0,0
+source-adjusted,S1 held-out,NICD,"catalogue R, model at or below lo",3,3
+golden,External KM,pooled,"catalogue S, model at or above hi",0,0
+golden,External KM,pooled,"catalogue R, model at or below lo",1,1
+source-adjusted,External KM,pooled,"catalogue S, model at or above hi",0,0
+source-adjusted,External KM,pooled,"catalogue R, model at or below lo",1,1

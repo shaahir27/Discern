@@ -429,6 +429,10 @@
         <div class="alert alert-secondary">
           <strong>Minor Allele Only</strong>: All contributing mutations have read support under 90%.
         </div>
+      {% elif w == "LOF_EXPERT_RULE" %}
+        <div class="alert alert-secondary">
+          <strong>Resistant by rule</strong>: This call comes from a loss-of-function rule (a frameshift or stop in <em>Rv0678</em> or <em>pepQ</em>), not from isolates that carry this exact variant. Confirm with the laboratory test.
+        </div>
       {% elif w == "LOW_EVIDENCE" %}
         <div class="alert alert-secondary">
           <strong>Low Evidence</strong>: Variant has fewer than 10 recorded carriers in the evidence store.

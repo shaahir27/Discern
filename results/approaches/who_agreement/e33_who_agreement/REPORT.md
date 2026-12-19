@@ -44,8 +44,8 @@ python eval/e33_who_agreement.py
 ```
 
 ## Provenance
-- **Date (UTC):** 2026-12-19T04:00:44.678155+00:00
-- **Git commit:** 1a9e144
+- **Date (UTC):** 2026-12-19T04:17:27.798361+00:00
+- **Git commit:** a485da2
 - **Data manifest:** `40a4ac904529…`
 - **Versions:** scikit-learn 1.9.1 · pandas 3.1.1 · numpy 2.5.5 · scipy 1.18.1 · catomatic 0.2.3 · piezo 0.9.2 · pyarrow 26.0.1
 

@@ -19,6 +19,38 @@ def valid_mutation(suffix: str) -> bool:
     return len(suffix) <= 512 and _MUTATION.fullmatch(suffix) is not None
 
 
+_INDEL_BASES = re.compile(r"^-?\d+_(?:ins|del)_([acgt]+)$")
+_INDEL_COUNT = re.compile(r"^-?\d+_(?:ins|del)_(\d+)$")
+LOF_RULE_GENES = ("Rv0678", "pepQ")
+
+
+def indel_length(suffix: str) -> int | None:
+    """Number of bases inserted or deleted, read from the name; None when the name does not give it."""
+    named = _INDEL_BASES.match(suffix)
+    if named:
+        return len(named[1])
+    counted = _INDEL_COUNT.match(suffix)
+    return int(counted[1]) if counted else None
+
+
+def is_truncating(gene: str, suffix: str) -> bool:
+    """A stop codon or a frameshift (indel length not a multiple of 3) in a gene covered by the expert rule.
+
+    Names that do not state a length (generic "indel", large deletions, minor indels) are not counted. An indel
+    must lie inside the coding sequence: a negative position is upstream of the start codon (promoter), so it
+    cannot shift the reading frame (corrected under D032; the first version counted these).
+    """
+    if gene not in LOF_RULE_GENES or classify(suffix)["IS_SYN"] or classify(suffix)["IS_NULL"]:
+        return False
+    if suffix.endswith("!"):
+        return True
+    position = mutation_position(suffix)
+    if position is None or position < 1:
+        return False
+    length = indel_length(suffix)
+    return length is not None and length % 3 != 0
+
+
 def suffix_of(mut: str) -> str:
     return mut.split("@")[-1]
 

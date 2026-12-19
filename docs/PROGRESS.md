@@ -426,3 +426,60 @@ The final call misses on sensitivity because 97 of 571 WHO-resistant isolates ar
 ```
 
 The 2 failures are the Pillar 1 default-off tests, caused by `pillar1_context: true` committed in `config.yaml`.
+
+### R2 follow-up: why the final call misses and the opt-in rule
+
+Registered as D029 and D030 before running. Cause: WHO v2 has expert rules (frameshift or stop in Rv0678 or pepQ is R) that Discern's wildcard file lacks, so 97 of 571 WHO-resistant held-out isolates are deferred (73 lab-resistant). Candidate C3 adds that one rule (opt-in, default off): agreement with WHO 97.5% / 96.3% (interval 95.9% to 98.5% for sensitivity), lab sensitivity 60.4% to 70.1%. It fails the stricter check fixed in advance (8 of 37 added R calls in CRyPTIC were resistant). Production calls are unchanged.
+
+```text
+2 failed, 395 passed
+```
+
+The 2 failures are the Pillar 1 default-off tests, caused by `pillar1_context: true` in `config.yaml`.
+
+### R2 follow-up 2: where the model struggles, and a source correction
+
+Registered as D031 before E39 and E40 ran (E38 is the descriptive record). Findings: the pooled figures are mostly NICD's sensitivity and CRyPTIC's specificity; in the unselected CRyPTIC source the flag has AUC 0.808, sensitivity 67.5% and specificity 95.1%. Missed resistance is invisible resistance (137 of 143). Rv0678 c-11a looks enriched when the sources are pooled and is at or below baseline inside each (a Simpson's paradox), which gives 127 of 172 external false alarms.
+
+| Held-out patients (S1), lab phenotype | Balanced J | Rule fixed in advance |
+|---|---|---|
+| Current model, pooled threshold (reference) | 0.676 | reference |
+| Current model, balanced threshold (T1) | 0.679 | not supported |
+| Source-adjusted model (M1), pooled threshold | 0.717 | supported |
+| Source-adjusted model (M1), balanced threshold | 0.718 | supported |
+
+Gain is concentrated in the enriched source (J +0.080) and the external cohort; in the unselected source it is +0.0046. Two registered synthetic checks were missed and are reported. The external-cohort figure is not an independent test, because the idea came from that cohort's false alarms. Not wired into the live scorer.
+
+```text
+2 failed, 407 passed
+14/14 acceptance tests passed.
+```
+
+The 2 failures are the same Pillar 1 default-off tests (`pillar1_context: true` in `config.yaml`).
+
+### R2 final status: the rule is switched on
+
+Decision D032. Held-out patients against WHO (cut 0.75): final call with the rule 97.5% sensitivity and 96.3% specificity (mark met); catalogue only 83.0% and 96.3%. External cohort (14 WHO-resistant isolates): 92.9% and 78.5%, specificity below the mark. Two corrections made on the way (upstream indels were wrongly counted as frameshifts; the rule now needs a verifiable name). G4 still fails and is disclosed.
+
+```text
+415 passed
+14/14 acceptance tests passed.
+```
+
+### Synthetic test cohort (software testing only)
+
+300 made-up samples in 12 scenarios with an answer key built from documented behaviour. Every sample scores as the key says, with the loss-of-function rule on and off, through both `Predictor` and `/batch` (300 samples in a few seconds). The first run flagged 8 disagreements, all errors in the key, not the app. Synthetic data cannot support sensitivity or specificity claims and none are made.
+
+```text
+429 passed
+14/14 acceptance tests passed.
+```
+
+### Source-adjusted model as a switch (D033, E41)
+
+Built as an option and left off. It does not meet D013 (S1 AUC 0.9021 against a 0.91354 bar; external AUC 0.8657 against 0.868183), so the golden model stays the default and its artefacts are unchanged. With the switch on, only the probability, the reference prevalence, the queue rank and the `MODEL_DISAGREES` cut-offs change; calls never do. The cut-off rule first fixed was degenerate and was replaced before its effect was computed (D033 addendum).
+
+```text
+440 passed
+14/14 acceptance tests passed.
+```

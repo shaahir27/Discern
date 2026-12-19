@@ -7,6 +7,36 @@
     <p>How closely Discern agrees with the WHO v2 catalogue on isolates it was not trained on, how it compares with the laboratory test, and how well its probabilities are calibrated. Every number is read from a saved result file.</p>
   </header>
 
+  <section class="panel" aria-labelledby="r2-heading">
+    <div class="section-heading"><h2 id="r2-heading">Requirement 2 at a glance: agreement with the WHO v2 catalogue</h2></div>
+    <p>Every Discern output compared with the WHO v2 catalogue's own call, on held-out isolates (patient-grouped cross-validation) and on the external cohort. Pass mark fixed in advance: sensitivity and specificity both at least {{ p(v.mark) }}. Nothing was tuned to reach it. Detail and sources follow in sections 1 to 5.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Requirement 2 summary">
+      <table class="metric-table">
+        <thead><tr>
+          <th scope="col">Discern output</th><th scope="col">Where it runs</th>
+          <th scope="col" class="num">Held-out: sensitivity</th><th scope="col" class="num">specificity</th><th scope="col">Mark</th>
+          <th scope="col" class="num">External: sensitivity</th><th scope="col" class="num">specificity</th><th scope="col">Mark</th>
+        </tr></thead>
+        <tbody>
+        {% for r in v.r2 %}
+          <tr>
+            <th scope="row">{{ r.label }}<br><span class="fine">{{ r.what }}</span></th>
+            <td>{{ r.live }}</td>
+            <td class="num">{{ p(r.s1.sens) }}<br><span class="fine">{{ p(r.s1.sens_lo) }} to {{ p(r.s1.sens_hi) }}</span></td>
+            <td class="num">{{ p(r.s1.spec) }}<br><span class="fine">{{ p(r.s1.spec_lo) }} to {{ p(r.s1.spec_hi) }}</span></td>
+            <td><span class="status {{ 'status-S' if r.s1_met else 'status-R' }}">{{ "Met" if r.s1_met else "Not met" }}</span></td>
+            <td class="num">{{ p(r.km.sens) }}<br><span class="fine">{{ p(r.km.sens_lo) }} to {{ p(r.km.sens_hi) }}</span></td>
+            <td class="num">{{ p(r.km.spec) }}<br><span class="fine">{{ p(r.km.spec_lo) }} to {{ p(r.km.spec_hi) }}</span></td>
+            <td><span class="status {{ 'status-S' if r.km_met else 'status-R' }}">{{ "Met" if r.km_met else "Not met" }}</span></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">Held-out: {{ v.r2[0].s1.n_R }} WHO-resistant and {{ v.r2[0].s1.n_S }} WHO-susceptible isolates. External: only {{ v.r2[0].km.n_R }} WHO-resistant isolates, so one isolate moves its sensitivity by about {{ p(1 / v.r2[0].km.n_R) }}; its specificity rests on {{ v.r2[0].km.n_S }}. Intervals are Wilson 95%.
+      The final call that a laboratory sees today is the first row. The last row is a research result that is <strong>not</strong> in the live scorer (section 5), and its external-cohort figure is <strong>not an independent test</strong>: the idea behind it came from looking at that cohort's false alarms (decision D031 records this). Its held-out-patient figure was produced with every threshold, vocabulary and coefficient fitted on training folds only. This is agreement with a catalogue, not accuracy against the laboratory test (section 2).</p>
+  </section>
+
   <section class="panel" aria-labelledby="who-heading">
     <div class="section-heading"><h2 id="who-heading">1. Agreement with the WHO v2 catalogue (held-out isolates)</h2></div>
     <p>Reference: the WHO v2 catalogue's own call for each isolate, using variants at allele fraction {{ v.primary_cut }} or higher. Isolates the WHO catalogue itself leaves unresolved are excluded
@@ -36,7 +66,7 @@
     {% set a = v.outputs[0] %}
     <p class="fine">Held-out patients: {{ v.who.observed.s1_n_who_R }} isolates the WHO catalogue calls resistant and {{ v.who.observed.s1_n_who_S }} it calls susceptible; intervals are Wilson 95%.
       The final call falls short on sensitivity because {{ a.s1.n_ours_U_among_who_R|int }} of the WHO-resistant isolates are returned as "Send for lab test" instead of resistant. Counting only the isolates Discern gave a firm call, agreement is
-      {{ p(a.s1.sens_firm_only) }} sensitivity and {{ p(a.s1.spec_firm_only) }} specificity. The pass mark was not adjusted and no threshold was tuned to reach it.</p>
+      {{ p(a.s1.sens_firm_only) }} sensitivity and {{ p(a.s1.spec_firm_only) }} specificity. The pass mark was not adjusted and no threshold was tuned to reach it. Section 4 shows why, and an optional rule that lifts the final call over the mark.</p>
     <details class="report-audit panel">
       <summary>Other allele-fraction cut ({{ "0.1" }}), by source, and firm calls only</summary>
       <div class="table-scroll" tabindex="0" role="region" aria-label="Agreement by source">
@@ -94,11 +124,131 @@
     </details>
   </section>
 
+  <section class="panel" aria-labelledby="why-heading">
+    {% set d = v.diag %}
+    <div class="section-heading"><h2 id="why-heading">4. Why the final call falls short, and what was tested</h2></div>
+    <p>Sources: <a href="/performance?report=who_agreement/e36_deferral_diagnosis">E36</a> (diagnosis) and <a href="/performance?report=who_agreement/e35_deferral_candidates">E35</a> (options). The plan and pass rules were written down before these were run (decisions D029).</p>
+    <h3>What the deferrals are</h3>
+    <ul>
+      <li><strong>{{ d.n_who_R_discern_U }} of {{ d.n_who_R }}</strong> WHO-resistant held-out isolates are deferred; <strong>{{ d.n_who_R_discern_U_lab_resistant }}</strong> of them were lab-resistant, so these are real misses. Most carry one-off frameshifts or stop codons in <em>Rv0678</em>, each too rare for a per-variant catalogue to settle.</li>
+      <li><strong>{{ d.n_who_S_discern_U }}</strong> isolates the WHO catalogue calls susceptible are deferred, mainly <em>Rv0678</em> c-11a. The WHO catalogue grades c-11a as susceptible explicitly (an interim grade from the literature), while Discern's data-built catalogue leaves it unresolved, so a deferral counts against agreement in both directions.</li>
+      <li><strong>Ceiling:</strong> {{ d.n_resistant_no_core_variant }} of {{ d.n_resistant }} lab-resistant isolates carry no variant in the three core genes. No method that reads only these genes can exceed {{ p(d.max_sensitivity_core_genes) }} sensitivity against the lab.</li>
+    </ul>
+    <h3>Why not simply call these R?</h3>
+    <p>For rare <em>Rv0678</em> frameshifts and stops the raw resistance rate looks very different by source ({{ p(d["rare_truncating_CRyPTIC_raw_rate"]) }} in CRyPTIC, {{ p(d["rare_truncating_NICD_raw_rate"]) }} in NICD), but only because the sources differ in how many isolates are resistant. The strength of the evidence (likelihood ratio) is of the same order in both: {{ "%.0f"|format(d["rare_truncating_CRyPTIC_likelihood_ratio"]) }} and {{ "%.0f"|format(d["rare_truncating_NICD_likelihood_ratio"]) }}. At a 5% resistance rate that evidence gives about {{ p(d["rare_truncating_probability_at_5pct"]) }}, and about {{ p(d["rare_truncating_prevalence_needed_for_0.80"]) }} prevalence would be needed to reach the 80% bar Discern uses to call R. Deferring them is the safe behaviour at low prevalence.</p>
+    <p class="fine">In the unselected CRyPTIC source, {{ d.cryptic_truncating_isolates }} isolates carry such a variant; {{ d["cryptic_truncating_mic_exactly_0.25"] }} sit exactly at the resistance cutoff (MIC {{ d.cryptic_resistant_means_mic_above }}, which counts as susceptible) and {{ d["cryptic_truncating_mic_at_or_below_0.015"] }} show no rise at all. Most of the {{ d.cryptic_192_ins_g_isolates }} carriers of <em>192_ins_g</em> ({{ d.cryptic_192_ins_g_from_site_5 }}) come from a single site.</p>
+    <h3>Options tested (judged against the lab result)</h3>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Options tested">
+      <table class="metric-table">
+        <thead><tr><th scope="col">Option</th><th scope="col">Held-out patients</th><th scope="col" class="num">Still deferred</th><th scope="col" class="num">Lab sensitivity<br>(deferred counted as susceptible)</th><th scope="col" class="num">Lab specificity<br>(firm calls)</th><th scope="col" class="num">Agreement with WHO<br>sens. / spec.</th><th scope="col" class="num">Newly called R:<br>lab-resistant</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Current catalogue (production)</th><td>pooled</td>
+            {% set b = v.options[0].per["S1 pooled"].base %}
+            <td class="num">{{ b.n_U|int }}</td><td class="num">{{ p(b.lab_sens_U_as_S) }}</td><td class="num">{{ p(b.lab_spec_firm) }}</td><td class="num">{{ p(b.who_agree_sens) }} / {{ p(b.who_agree_spec) }}</td><td class="num">—</td></tr>
+          {% for o in v.options %}{% for cohort in ["S1 pooled", "S1 CRyPTIC", "S1 NICD", "External KM cohort"] %}{% set c = o.per[cohort] %}
+          <tr>
+            {% if loop.first %}<th scope="row" rowspan="4">{{ o.name }}<br><span class="fine">{{ o.what }}</span><br><span class="status {{ 'status-S' if o.gates and not o.note else '' if o.gates else 'status-R' }}">{{ o.note or ("Passes the lab gates" if o.gates else "Fails a lab gate") }}</span></th>{% endif %}
+            <td>{{ cohort|replace("External KM cohort", "external cohort")|replace("S1 ", "") }}</td>
+            <td class="num">{{ c.n_U|int }}</td><td class="num">{{ p(c.lab_sens_U_as_S) }} <span class="fine">(was {{ p(c.base.lab_sens_U_as_S) }})</span></td>
+            <td class="num">{{ p(c.lab_spec_firm) }} <span class="fine">(was {{ p(c.base.lab_spec_firm) }})</span></td>
+            <td class="num">{{ p(c.who_agree_sens) }}{% if cohort == "S1 pooled" %} <span class="fine">({{ p(c.who_agree_sens_lo) }} to {{ p(c.who_agree_sens_hi) }})</span>{% endif %} / {{ p(c.who_agree_spec) }}</td>
+            <td class="num">{{ c.added_R }}: {{ c.added_R_resistant }}</td>
+          </tr>
+          {% endfor %}{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% set c2 = v.options[1].per %}
+    {% set c3 = v.options[2].per %}
+    <h3>What this means</h3>
+    <ul>
+      <li><strong>The loss-of-function rule (C3) is the best-supported option.</strong> It adds one loss-of-function rule, the same one the WHO catalogue contains, and only where the data-driven catalogue has no answer. On held-out patients it raises lab sensitivity (deferred counted as susceptible) from {{ p(c3["S1 pooled"].base.lab_sens_U_as_S) }} to {{ p(c3["S1 pooled"].lab_sens_U_as_S) }}, moves specificity among firm calls from {{ p(c3["S1 pooled"].base.lab_spec_firm) }} to {{ p(c3["S1 pooled"].lab_spec_firm) }}, and reaches {{ p(c3["S1 pooled"].who_agree_sens) }} sensitivity ({{ p(c3["S1 pooled"].who_agree_sens_lo) }} to {{ p(c3["S1 pooled"].who_agree_sens_hi) }}) and {{ p(c3["S1 pooled"].who_agree_spec) }} specificity against WHO. Both are above the 90% mark, and the lower end of the sensitivity interval is also above it.</li>
+      <li><strong>The cost, stated plainly.</strong> It failed the stricter check fixed in advance: only {{ v.lof.C3_CRyPTIC_added_R_lab_resistant }} of the {{ v.lof.C3_CRyPTIC_added_R_calls }} R calls it adds in the unselected source ({{ p(v.lof.C3_CRyPTIC_added_R_resistant_share) }}) were lab-resistant, against the project's 80% definition of an R call. For comparison, the current catalogue's own R calls in that source are {{ v.base_cryptic_R_resistant }} of {{ v.base_cryptic_R_calls }} ({{ p(v.base_cryptic_R_share) }}), so the added calls are not worse than the existing ones, but R calls at a low-prevalence laboratory are mostly flags for confirmation either way. In the resistance-enriched source, {{ c3["S1 NICD"].added_R_resistant }} of the {{ c3["S1 NICD"].added_R }} added calls were resistant.</li>
+      <li><strong>On the external cohort</strong> (35 resistant isolates) C3 raises lab sensitivity from {{ p(c3["External KM cohort"].base.lab_sens_U_as_S) }} to {{ p(c3["External KM cohort"].lab_sens_U_as_S) }}, and agreement with WHO on specificity stays at {{ p(c3["External KM cohort"].who_agree_spec) }}, below 90%. That figure is unchanged by C3 and is the same one shown in section 1.</li>
+      <li><strong>The model-resolved option (C2)</strong> reaches {{ p(c2["S1 pooled"].who_agree_sens) }} and {{ p(c2["S1 pooled"].who_agree_spec) }} against WHO, but the lower end of its sensitivity interval ({{ p(c2["S1 pooled"].who_agree_sens_lo) }}) is below 90%, it is worse on the external cohort, and only {{ c2["S1 CRyPTIC"].added_R_resistant }} of its {{ c2["S1 CRyPTIC"].added_R }} added R calls in the unselected source were resistant. The WHO back-off (C1) matches WHO by copying it.</li>
+      {% if v.lof_on %}<li><strong>The rule is switched on in this build</strong> (<code>enhanced.lof_expert_rule</code>, the owner's decision, decision D032). Calls it creates carry a "Resistant by rule" notice, so they can be told apart from calls where isolates with that exact variant were resistant. Turn the setting off to return to the catalogue-only call; the registered numbers above are unchanged either way.</li>
+      {% else %}<li><strong>Production is unchanged.</strong> The rule is an opt-in setting (<code>enhanced.lof_expert_rule</code>), currently off, so every call in this application is the audited catalogue call unless a laboratory turns it on. When it is on, a call it creates carries a "Resistant by rule" notice.</li>{% endif %}
+    </ul>
+  </section>
+
+  {% set sg = v.struggle %}
+  {% set an = sg.anat %}
+  {% set ad = sg.adj %}
+  <section class="panel" aria-labelledby="struggle-heading">
+    <div class="section-heading"><h2 id="struggle-heading">5. Where the model struggles, and a correction for the source</h2></div>
+    <p>Sources: <a href="/performance?report=source_confounding/e38_error_anatomy">E38</a> (error anatomy), <a href="/performance?report=source_confounding/e39_synthetic_pipeline">E39</a> (synthetic test bed) and <a href="/performance?report=source_confounding/e40_source_adjusted">E40</a> (the correction). The plan, pass rule and parameters were written down before E39 and E40 were run (decision D031).</p>
+
+    <h3>The pooled figures hide two different sources</h3>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Performance by source">
+      <table class="metric-table">
+        <thead><tr><th scope="col">Group</th><th scope="col" class="num">Isolates</th><th scope="col" class="num">Resistant</th><th scope="col" class="num">Ranking (AUC)</th><th scope="col" class="num">Flag sensitivity</th><th scope="col" class="num">Flag specificity</th></tr></thead>
+        <tbody>{% for r in sg.within %}<tr><th scope="row">{{ r.group|replace("S1 ", "Held-out: ")|replace("External KM", "External cohort") }}</th><td class="num">{{ r.n|int }}</td><td class="num">{{ r.n_resistant|int }}</td><td class="num">{{ "%.3f"|format(r.auc) }}</td><td class="num">{{ p(r.flag_sens) }}</td><td class="num">{{ p(r.flag_spec) }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    <p class="fine">{{ p(an.share_of_resistant_from_NICD) }} of the resistant isolates come from NICD (a resistance-enriched source) and {{ p(an.share_of_susceptible_from_CRyPTIC) }} of the susceptible ones from CRyPTIC (unselected). The pooled sensitivity is therefore mostly NICD's and the pooled specificity mostly CRyPTIC's. A laboratory that sees unselected isolates should expect the CRyPTIC or external row, not the pooled one. The flag is the calibrated probability at or above the study threshold.</p>
+
+    <h3>What goes wrong</h3>
+    <ul>
+      <li><strong>Missed resistance is almost all invisible.</strong> Of {{ an.s1_false_negatives }} resistant isolates the flag misses, {{ an.s1_fn_only_pump_or_no_variant }} carry no variant in the three core genes (they have none, or only pump-gene variants). {{ an.resistant_without_core_variant }} of {{ an.resistant_total }} resistant isolates have no core-gene variant, so no method that reads these genes can exceed {{ p(an.sensitivity_ceiling_core_genes) }} sensitivity. The model sees essentially everything that is visible.</li>
+      <li><strong>There is little headroom in the model.</strong> The out-of-fold ranking (AUC {{ "%.3f"|format(an.auc_model_oof) }}) sits {{ "%.3f"|format(an.auc_in_sample_oracle_exact_variant_set - an.auc_model_oof) }} below an in-sample ceiling of {{ "%.3f"|format(an.auc_in_sample_oracle_exact_variant_set) }} for a rule that knows each exact variant set's resistance rate across {{ an.n_distinct_variant_sets }} sets. That ceiling is an upper bound fitted to the same isolates, so the real room is smaller.</li>
+      <li><strong>False alarms come from intermediate variants.</strong> Of {{ an.s1_false_positives }} false alarms, the largest groups are {% for r in sg.fp %}{{ r.dominant_class }} ({{ r.n }}){{ ", " if not loop.last else "." }}{% endfor %} In the unselected source most carriers of these classes are susceptible (table below), so flagging them costs specificity for modest sensitivity.</li>
+    </ul>
+    <details class="report-audit panel">
+      <summary>Resistance and flag rate by variant class, unselected source (CRyPTIC)</summary>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Variant classes in the unselected source">
+        <table class="metric-table">
+          <thead><tr><th scope="col">Most resistance-linked variant carried</th><th scope="col" class="num">Isolates</th><th scope="col" class="num">Resistant</th><th scope="col" class="num">Resistant rate</th><th scope="col" class="num">Flagged</th></tr></thead>
+          <tbody>{% for r in sg.classes %}<tr><th scope="row">{{ r.dominant }}</th><td class="num">{{ r.n|int }}</td><td class="num">{{ r.n_resistant|int }}</td><td class="num">{{ p(r.resistant_rate) }}</td><td class="num">{{ p(r.flagged) }}</td></tr>{% endfor %}</tbody>
+        </table>
+      </div>
+    </details>
+
+    <h3>A source-confounding example: <em>Rv0678</em> c-11a</h3>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="c-11a by source">
+      <table class="metric-table">
+        <thead><tr><th scope="col">Source</th><th scope="col" class="num">Carriers (c-11a alone)</th><th scope="col" class="num">Resistant</th><th scope="col" class="num">Resistant rate</th><th scope="col" class="num">That source's overall rate</th><th scope="col" class="num">Odds ratio against the rest</th></tr></thead>
+        <tbody>{% for r in sg.c11 %}<tr><th scope="row">{{ r.source|replace("KM", "External cohort") }}</th><td class="num">{{ r.n|int }}</td><td class="num">{{ r.n_resistant|int }}</td><td class="num">{{ p(r.resistant_rate) }}</td><td class="num">{{ p(r.source_baseline) }}</td><td class="num">{{ "%.2f"|format(r.odds_ratio_vs_rest) }}</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    <p>Inside every source, carriers of c-11a alone are resistant no more often than the source's own average. Pooled, they look slightly enriched: {{ an.c11a_alone_pooled_resistant }} of {{ an.c11a_alone_pooled_n }} resistant ({{ p(an.c11a_alone_pooled_resistant / an.c11a_alone_pooled_n) }}) against a pooled average of {{ p(an.pooled_baseline) }}. This is a Simpson's paradox: a resistance-enriched source with many carriers lends its high base rate to the variant. A model without a source term cannot see it, gives c-11a a probability near {{ "%.2f"|format(an.km_c11a_alone_mean_p) }}, and the study threshold ({{ "%.3f"|format(an.km_t_bin) }}) flags it. That is {{ an.km_false_positives_c11a_alone }} of the {{ an.km_false_positives }} false alarms on the external cohort. By contrast, "any core-gene variant" has about the same odds ratio in every source, which is what a source that differs mainly in its base rate would give.</p>
+
+    <h3>A correction, tested as planned</h3>
+    <p>Candidate M1 adds one column to the model (is the isolate from the enriched source?) and scores at the unselected level. Candidate T1 chooses the threshold from the average of each source's own sensitivity plus specificity minus one (J), so the enriched source's resistant isolates and the unselected source's susceptible isolates are never compared with each other. Four combinations were run on held-out patients; the external cohort is shown for confirmation only and was never used to choose.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Correction candidates">
+      <table class="metric-table">
+        <thead><tr><th scope="col">Combination</th><th scope="col" class="num">J, unselected</th><th scope="col" class="num">J, enriched</th><th scope="col" class="num">Balanced J<br>(change, 95% interval)</th><th scope="col" class="num">AUC, unselected</th><th scope="col" class="num">External: sens. / spec.</th><th scope="col" class="num">External false alarms / missed</th><th scope="col">Rule fixed in advance</th></tr></thead>
+        <tbody>{% for g in sg.grid %}<tr>
+          <th scope="row">{{ g.label }}</th><td class="num">{{ "%.3f"|format(g.J_un) }}</td><td class="num">{{ "%.3f"|format(g.J_en) }}</td>
+          <td class="num">{{ "%.3f"|format(g.bal) }}{% if g.delta %}<br><span class="fine">{{ "%+.3f"|format(g.delta.difference_vs_B0) }} ({{ "%+.3f"|format(g.delta.ci95_low) }} to {{ "%+.3f"|format(g.delta.ci95_high) }})</span>{% endif %}</td>
+          <td class="num">{{ "%.3f"|format(g.auc_un) }}</td><td class="num">{{ p(g.km_sens) }} / {{ p(g.km_spec) }}</td><td class="num">{{ g.km_false }} / {{ g.km_missed }}</td>
+          <td>{% if g.supported is none %}<span class="fine">reference</span>{% else %}<span class="status {{ 'status-S' if g.supported else 'status-R' }}">{{ "Supported" if g.supported else "Not supported" }}</span>{% endif %}</td>
+        </tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>The source adjustment met the rule fixed in advance; the threshold change alone did not.</strong> The rule: balanced J rises by at least 0.02 with an interval above zero, neither within-source AUC falls by more than 0.01, and the external-cohort J does not fall. Support is not adoption.</li>
+      <li><strong>Where the gain is.</strong> In the enriched source J rises by {{ "%+.3f"|format(ad.M1T1_delta_J_enriched) }} ({{ "%+.3f"|format(ad.M1T1_delta_J_enriched_ci_low) }} to {{ "%+.3f"|format(ad.M1T1_delta_J_enriched_ci_high) }}). In the unselected source, the realistic one, it rises by only {{ "%+.4f"|format(ad.M1T1_delta_J_unselected) }} ({{ "%+.4f"|format(ad.M1T1_delta_J_unselected_ci_low) }} to {{ "%+.4f"|format(ad.M1T1_delta_J_unselected_ci_high) }}), because c-11a is a small share of those isolates. Sensitivity there does not change ({{ p(ad.s1_unselected_sens_B0) }} before and after); the cap on sensitivity is the invisible resistance above.</li>
+      <li><strong>On the external cohort</strong>, where c-11a is common, false alarms fall from {{ ad.km_false_alarms_B0 }} to {{ ad.km_false_alarms_M1T1 }} and specificity rises from {{ p(ad.km_spec_B0) }} to {{ p(ad.km_spec_M1T1) }}. The price is sensitivity: {{ p(ad.km_sens_B0) }} to {{ p(ad.km_sens_M1T1) }}, which is {{ sg.grid[3].km_missed - sg.grid[0].km_missed }} more resistant isolates missed out of {{ an.km_n_resistant|int }}. That cohort has few resistant isolates, and the correction was suggested by looking at its false alarms, so read it as a direction and not as an independent test.</li>
+      <li><strong>Cost to ranking.</strong> Within the unselected source the AUC changes by {{ "%+.3f"|format(ad.M1T1_delta_auc_unselected) }} (interval {{ "%+.3f"|format(ad.M1T1_delta_auc_unselected_ci_low) }} to {{ "%+.3f"|format(ad.M1T1_delta_auc_unselected_ci_high) }}){% if ad.M1T1_delta_auc_unselected_ci_low < 0 < ad.M1T1_delta_auc_unselected_ci_high %}, a small loss the interval does not rule out as zero{% endif %}. The synthetic study below finds the same small cost.</li>
+      <li><strong>Calibration improves where the sources differ.</strong> Calibration error in the unselected source goes from {{ "%.4f"|format(ad.ece_unselected_current) }} to {{ "%.4f"|format(ad.ece_unselected_M1) }}; in the enriched source (scored at its own level) from {{ "%.3f"|format(ad.ece_enriched_current) }} to {{ "%.3f"|format(ad.ece_enriched_M1) }}.</li>
+      <li><strong>Available as a switch, off by default.</strong> The source-adjusted model can be turned on (<code>enhanced.source_adjusted_model</code>, decision D033, <a href="/performance?report=source_confounding/e41_source_adjusted_live">E41</a>). It does not meet the standing rule for any new scoring model (D013): its S1 AUC is {{ "%.4f"|format(sg.live.d013_s1_auc_m1) }} against {{ "%.5f"|format(sg.live.d013_s1_auc_threshold) }} required, and its external AUC is {{ "%.4f"|format(sg.live.d013_km_auc_m1) }} against {{ "%.6f"|format(sg.live.d013_km_auc_threshold) }} required, so the current model stays the default. When it is on it changes only the probability, the prevalence it is converted from ({{ p(sg.live.pi_ref) }}, the unselected source), the queue ranking and the two cut-offs of the disagreement warning ({{ "%.3f"|format(sg.live.m1_production_lo) }} and {{ "%.3f"|format(sg.live.m1_production_hi) }}, against {{ "%.3f"|format(sg.live.golden_production_lo) }} and {{ "%.3f"|format(sg.live.golden_production_hi) }}). It never changes the final call. A lone c-11a gets {{ p(sg.live.c11a_cryptic_mean_p_m1_at_5pct) }} at 5% prevalence instead of {{ p(sg.live.c11a_cryptic_mean_p_golden_at_5pct) }}. The disagreement warning hardly changes: on held-out patients {{ sg.live.s1_pooled_source_R_lo_n }} catalogue-R calls would carry it, against {{ sg.live.s1_pooled_golden_R_lo_n }} now. Making it the default would override D013 and needs the owner's decision.</li>
+    </ul>
+
+    <h3>Synthetic test bed (method behaviour only)</h3>
+    <p>A generator with a known truth, with parameters rounded from the training data and fixed in advance, was used to ask whether the pipeline code recovers a known answer. It says nothing about tuberculosis itself.</p>
+    <ul>
+      <li><strong>Two checks fixed in advance were missed, and are reported as missed.</strong> With no selection the pipeline's AUC was {{ "%.3f"|format(sg.syn.s1_auc_mean) }} against an exact best possible {{ "%.3f"|format(sg.syn.bayes_auc_unselected) }} (check: within 0.01). A larger-data run, added afterwards to explain the miss, shows the gap closing as resistant isolates accumulate: {% for d in sg.synth_gap %}{{ "%.0f"|format(d.n_resistant) }} resistant isolates, gap {{ "%.3f"|format(d.gap) }}{{ "; " if not loop.last else "." }}{% endfor %} This points to sample size and not to a coding error, which would not close with more data. Calibration error was {{ "%.4f"|format(sg.syn.s1_ece_mean) }}.</li>
+      <li><strong>The confounding mechanism is real.</strong> In a table built like ours, the current model gave a neutral variant (true resistance probability {{ "%.3f"|format(sg.syn.s2_neutral_true_p_unselected) }}) a mean probability of {{ "%.3f"|format(sg.syn.s2_neutral_mean_p_base) }} and flagged it in {{ p(sg.syn.s2_neutral_flag_rate_B0) }} of cases; the source-adjusted model gave {{ "%.4f"|format(sg.syn.s2_neutral_mean_p_m1) }}. The generator exaggerates the effect compared with the real c-11a pattern, so do not read its size as a real-data effect.</li>
+      <li><strong>The second missed check.</strong> M1 was expected to cost less than 0.01 AUC when the sources differ only in their base rate; the paired difference was {{ "%+.3f"|format(sg.syn.s3_paired_auc_M1T0_minus_B0_mean) }} (standard error {{ "%.3f"|format(sg.syn.s3_paired_auc_M1T0_minus_B0_se) }}). It is a small, real cost of the extra parameter when fewer than a hundred unselected isolates are resistant, and it matches the real-data change above.</li>
+    </ul>
+  </section>
+
   <section class="panel" aria-labelledby="limits-heading">
     <div class="section-heading"><h2 id="limits-heading">What these numbers do and do not show</h2></div>
     <ul>
       <li>Held-out means isolates from patients the model and catalogue were not built on (patient-grouped cross-validation).</li>
       <li>There is no independent validation in a hospital. Results are for research use only.</li>
+      <li>The pooled figures mix a resistance-enriched source with an unselected one. Read the unselected and external rows in section 5 as the realistic expectation.</li>
       <li>New variants not in the training data are flagged for review, never guessed.</li>
     </ul>
   </section>

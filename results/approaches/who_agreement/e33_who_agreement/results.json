@@ -1,8 +1,8 @@
 {
   "model": "who_agreement",
   "test": "e33_who_agreement",
-  "timestamp": "2026-12-19T04:00:44.678155+00:00",
-  "git_commit": "1a9e144",
+  "timestamp": "2026-12-19T04:17:27.798361+00:00",
+  "git_commit": "a485da2",
   "data_manifest_sha256": "40a4ac904529c836e1f37fda4a03ea6a310dcbed0680f7d865c61b6a8a26bb86",
   "versions": {
     "scikit-learn": "1.9.1",

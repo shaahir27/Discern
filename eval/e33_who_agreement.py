@@ -22,9 +22,9 @@ from km_cohort import load_km_cohort
 
 from discern.catalogue import apply_catalogue, who_as_is
 from discern.features import design, sample_tables
+from discern.metrics import agreement_with_reference as agreement
 from discern.model import score
 from discern.results_io import write_result
-from discern.shrinkage import wilson
 
 cfg = yaml.safe_load(Path("config.yaml").read_text(encoding="utf-8"))
 raw, proc = Path(cfg["paths"]["raw"]), Path(cfg["paths"]["processed"])
@@ -34,30 +34,6 @@ CUTS = (0.75, 0.1)
 PRIMARY_CUT = 0.75
 
 who_rc = piezo.ResistanceCatalogue(str(raw / "catalogues/WHOv2/NC_000962.3_WHO-UCN-TB-2023.5_v2.0_GARC1_RFUS.csv"))
-
-
-def agreement(who, ours_r, ours_s, label):
-    """Agreement of one Discern output with the WHO calls. ours_r / ours_s: boolean arrays (called R / called S)."""
-    who = np.asarray(who)
-    nR, nS = int((who == "R").sum()), int((who == "S").sum())
-    hit_r = int((ours_r & (who == "R")).sum())
-    hit_s = int((ours_s & (who == "S")).sum())
-    ours_firm = ours_r | ours_s
-    firm_r = int((ours_r & (who == "R") & ours_firm).sum())
-    n_r_firm = int(((who == "R") & ours_firm).sum())
-    firm_s = int((ours_s & (who == "S") & ours_firm).sum())
-    n_s_firm = int(((who == "S") & ours_firm).sum())
-    lo_r, hi_r = wilson(hit_r, nR)
-    lo_s, hi_s = wilson(hit_s, nS)
-    return {
-        "group": label, "n_who_R": nR, "n_who_S": nS, "n_who_U_excluded": int((who == "U").sum()),
-        "sens": hit_r / nR if nR else float("nan"), "sens_lo": lo_r, "sens_hi": hi_r,
-        "spec": hit_s / nS if nS else float("nan"), "spec_lo": lo_s, "spec_hi": hi_s,
-        "sens_firm_only": firm_r / n_r_firm if n_r_firm else float("nan"),
-        "spec_firm_only": firm_s / n_s_firm if n_s_firm else float("nan"),
-        "n_ours_U_among_who_R": int(((who == "R") & ~ours_firm).sum()),
-        "n_ours_U_among_who_S": int(((who == "S") & ~ours_firm).sum()),
-    }
 
 
 # ---------------------------------------------------------------- S1 out-of-fold

@@ -25,3 +25,32 @@ def ternary_metrics(y, c) -> dict:
         "n_U": int((c == "U").sum()),
         "n_U_resistant": int(((c == "U") & (y == 1)).sum()),
     }
+
+
+def agreement_with_reference(who, ours_r, ours_s, label: str) -> dict:
+    """Agreement of one Discern output with a reference catalogue call (R/S/U per isolate).
+
+    ours_r / ours_s are boolean arrays (Discern called R / called S). Anything else is a deferral and counts as a
+    disagreement. Reference U isolates carry no label and are excluded (their number is reported).
+    """
+    from .shrinkage import wilson
+
+    who = np.asarray(who)
+    nR, nS = int((who == "R").sum()), int((who == "S").sum())
+    hit_r = int((ours_r & (who == "R")).sum())
+    hit_s = int((ours_s & (who == "S")).sum())
+    ours_firm = ours_r | ours_s
+    n_r_firm = int(((who == "R") & ours_firm).sum())
+    n_s_firm = int(((who == "S") & ours_firm).sum())
+    lo_r, hi_r = wilson(hit_r, nR)
+    lo_s, hi_s = wilson(hit_s, nS)
+    return {
+        "group": label, "n_who_R": nR, "n_who_S": nS, "n_who_U_excluded": int((who == "U").sum()),
+        "sens": hit_r / nR if nR else float("nan"), "sens_lo": lo_r, "sens_hi": hi_r,
+        "spec": hit_s / nS if nS else float("nan"), "spec_lo": lo_s, "spec_hi": hi_s,
+        "sens_firm_only": hit_r / n_r_firm if n_r_firm else float("nan"),
+        "spec_firm_only": hit_s / n_s_firm if n_s_firm else float("nan"),
+        "n_ours_U_among_who_R": int(((who == "R") & ~ours_firm).sum()),
+        "n_ours_U_among_who_S": int(((who == "S") & ~ours_firm).sum()),
+    }
+

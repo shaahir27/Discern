@@ -1,0 +1,301 @@
+sample_id,scenario,expected_call_rule_on,expected_call_rule_off,must_warn_rule_on,must_warn_rule_off,note
+SYN-0001,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0002,inframe_insertion,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A 3-base insertion keeps the reading frame, so the rule must not apply."
+SYN-0003,unresolved_truncating,R,U,LOF_EXPERT_RULE,,A frameshift or stop the catalogue lists as unresolved: the rule makes it resistant when on.
+SYN-0004,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0005,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0006,inframe_insertion,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A 3-base insertion keeps the reading frame, so the rule must not apply."
+SYN-0007,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0008,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0009,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0010,inframe_insertion,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A 3-base insertion keeps the reading frame, so the rule must not apply."
+SYN-0011,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0012,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0013,null_call,S,S,NULL_CALL,NULL_CALL,"A position that could not be called (ends in Z): ignored, but flagged."
+SYN-0014,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0015,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0016,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0017,minor_allele_resistant,R,R,MINOR_ALLELE_ONLY,MINOR_ALLELE_ONLY,A listed resistant variant seen in only 30% of reads.
+SYN-0018,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0019,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0020,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0021,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0022,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0023,minor_allele_resistant,R,R,MINOR_ALLELE_ONLY,MINOR_ALLELE_ONLY,A listed resistant variant seen in only 30% of reads.
+SYN-0024,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0025,minor_allele_resistant,R,R,MINOR_ALLELE_ONLY,MINOR_ALLELE_ONLY,A listed resistant variant seen in only 30% of reads.
+SYN-0026,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0027,unresolved_truncating,R,U,LOF_EXPERT_RULE,,A frameshift or stop the catalogue lists as unresolved: the rule makes it resistant when on.
+SYN-0028,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0029,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0030,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0031,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0032,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0033,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0034,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0035,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0036,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0037,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0038,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0039,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0040,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0041,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0042,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0043,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0044,null_call,S,S,NULL_CALL,NULL_CALL,"A position that could not be called (ends in Z): ignored, but flagged."
+SYN-0045,unverifiable_stop,U,U,NOVEL_VARIANT,NOVEL_VARIANT,A stop whose residue letter does not match the gene: must never become resistant.
+SYN-0046,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0047,null_call,S,S,NULL_CALL,NULL_CALL,"A position that could not be called (ends in Z): ignored, but flagged."
+SYN-0048,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0049,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0050,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0051,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0052,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0053,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0054,null_call,S,S,NULL_CALL,NULL_CALL,"A position that could not be called (ends in Z): ignored, but flagged."
+SYN-0055,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0056,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0057,minor_allele_resistant,R,R,MINOR_ALLELE_ONLY,MINOR_ALLELE_ONLY,A listed resistant variant seen in only 30% of reads.
+SYN-0058,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0059,minor_allele_resistant,R,R,MINOR_ALLELE_ONLY,MINOR_ALLELE_ONLY,A listed resistant variant seen in only 30% of reads.
+SYN-0060,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0061,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0062,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0063,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0064,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0065,unverifiable_stop,U,U,NOVEL_VARIANT,NOVEL_VARIANT,A stop whose residue letter does not match the gene: must never become resistant.
+SYN-0066,minor_allele_resistant,R,R,MINOR_ALLELE_ONLY,MINOR_ALLELE_ONLY,A listed resistant variant seen in only 30% of reads.
+SYN-0067,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0068,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0069,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0070,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0071,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0072,unverifiable_stop,U,U,NOVEL_VARIANT,NOVEL_VARIANT,A stop whose residue letter does not match the gene: must never become resistant.
+SYN-0073,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0074,inframe_insertion,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A 3-base insertion keeps the reading frame, so the rule must not apply."
+SYN-0075,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0076,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0077,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0078,below_floor,S,S,,,"A listed resistant variant at 5% of reads, under the 10% floor: ignored."
+SYN-0079,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0080,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0081,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0082,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0083,null_call,S,S,NULL_CALL,NULL_CALL,"A position that could not be called (ends in Z): ignored, but flagged."
+SYN-0084,unresolved_truncating,R,U,LOF_EXPERT_RULE,,A frameshift or stop the catalogue lists as unresolved: the rule makes it resistant when on.
+SYN-0085,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0086,unresolved_truncating,R,U,LOF_EXPERT_RULE,,A frameshift or stop the catalogue lists as unresolved: the rule makes it resistant when on.
+SYN-0087,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0088,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0089,unresolved_truncating,R,U,LOF_EXPERT_RULE,,A frameshift or stop the catalogue lists as unresolved: the rule makes it resistant when on.
+SYN-0090,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0091,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0092,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0093,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0094,minor_allele_resistant,R,R,MINOR_ALLELE_ONLY,MINOR_ALLELE_ONLY,A listed resistant variant seen in only 30% of reads.
+SYN-0095,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0096,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0097,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0098,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0099,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0100,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0101,minor_allele_resistant,R,R,MINOR_ALLELE_ONLY,MINOR_ALLELE_ONLY,A listed resistant variant seen in only 30% of reads.
+SYN-0102,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0103,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0104,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0105,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0106,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0107,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0108,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0109,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0110,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0111,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0112,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0113,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0114,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0115,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0116,unresolved_truncating,R,U,LOF_EXPERT_RULE,,A frameshift or stop the catalogue lists as unresolved: the rule makes it resistant when on.
+SYN-0117,below_floor,S,S,,,"A listed resistant variant at 5% of reads, under the 10% floor: ignored."
+SYN-0118,null_call,S,S,NULL_CALL,NULL_CALL,"A position that could not be called (ends in Z): ignored, but flagged."
+SYN-0119,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0120,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0121,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0122,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0123,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0124,minor_allele_resistant,R,R,MINOR_ALLELE_ONLY,MINOR_ALLELE_ONLY,A listed resistant variant seen in only 30% of reads.
+SYN-0125,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0126,inframe_insertion,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A 3-base insertion keeps the reading frame, so the rule must not apply."
+SYN-0127,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0128,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0129,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0130,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0131,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0132,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0133,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0134,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0135,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0136,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0137,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0138,null_call,S,S,NULL_CALL,NULL_CALL,"A position that could not be called (ends in Z): ignored, but flagged."
+SYN-0139,null_call,S,S,NULL_CALL,NULL_CALL,"A position that could not be called (ends in Z): ignored, but flagged."
+SYN-0140,minor_allele_resistant,R,R,MINOR_ALLELE_ONLY,MINOR_ALLELE_ONLY,A listed resistant variant seen in only 30% of reads.
+SYN-0141,below_floor,S,S,,,"A listed resistant variant at 5% of reads, under the 10% floor: ignored."
+SYN-0142,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0143,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0144,unresolved_truncating,R,U,LOF_EXPERT_RULE,,A frameshift or stop the catalogue lists as unresolved: the rule makes it resistant when on.
+SYN-0145,minor_allele_resistant,R,R,MINOR_ALLELE_ONLY,MINOR_ALLELE_ONLY,A listed resistant variant seen in only 30% of reads.
+SYN-0146,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0147,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0148,unverifiable_stop,U,U,NOVEL_VARIANT,NOVEL_VARIANT,A stop whose residue letter does not match the gene: must never become resistant.
+SYN-0149,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0150,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0151,unresolved_truncating,R,U,LOF_EXPERT_RULE,,A frameshift or stop the catalogue lists as unresolved: the rule makes it resistant when on.
+SYN-0152,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0153,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0154,minor_allele_resistant,R,R,MINOR_ALLELE_ONLY,MINOR_ALLELE_ONLY,A listed resistant variant seen in only 30% of reads.
+SYN-0155,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0156,below_floor,S,S,,,"A listed resistant variant at 5% of reads, under the 10% floor: ignored."
+SYN-0157,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0158,unresolved_truncating,R,U,LOF_EXPERT_RULE,,A frameshift or stop the catalogue lists as unresolved: the rule makes it resistant when on.
+SYN-0159,unverifiable_stop,U,U,NOVEL_VARIANT,NOVEL_VARIANT,A stop whose residue letter does not match the gene: must never become resistant.
+SYN-0160,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0161,minor_allele_resistant,R,R,MINOR_ALLELE_ONLY,MINOR_ALLELE_ONLY,A listed resistant variant seen in only 30% of reads.
+SYN-0162,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0163,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0164,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0165,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0166,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0167,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0168,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0169,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0170,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0171,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0172,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0173,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0174,below_floor,S,S,,,"A listed resistant variant at 5% of reads, under the 10% floor: ignored."
+SYN-0175,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0176,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0177,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0178,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0179,null_call,S,S,NULL_CALL,NULL_CALL,"A position that could not be called (ends in Z): ignored, but flagged."
+SYN-0180,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0181,unresolved_truncating,R,U,LOF_EXPERT_RULE,,A frameshift or stop the catalogue lists as unresolved: the rule makes it resistant when on.
+SYN-0182,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0183,inframe_insertion,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A 3-base insertion keeps the reading frame, so the rule must not apply."
+SYN-0184,unverifiable_stop,U,U,NOVEL_VARIANT,NOVEL_VARIANT,A stop whose residue letter does not match the gene: must never become resistant.
+SYN-0185,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0186,unverifiable_stop,U,U,NOVEL_VARIANT,NOVEL_VARIANT,A stop whose residue letter does not match the gene: must never become resistant.
+SYN-0187,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0188,below_floor,S,S,,,"A listed resistant variant at 5% of reads, under the 10% floor: ignored."
+SYN-0189,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0190,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0191,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0192,unverifiable_stop,U,U,NOVEL_VARIANT,NOVEL_VARIANT,A stop whose residue letter does not match the gene: must never become resistant.
+SYN-0193,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0194,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0195,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0196,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0197,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0198,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0199,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0200,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0201,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0202,unverifiable_stop,U,U,NOVEL_VARIANT,NOVEL_VARIANT,A stop whose residue letter does not match the gene: must never become resistant.
+SYN-0203,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0204,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0205,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0206,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0207,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0208,unresolved_truncating,R,U,LOF_EXPERT_RULE,,A frameshift or stop the catalogue lists as unresolved: the rule makes it resistant when on.
+SYN-0209,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0210,null_call,S,S,NULL_CALL,NULL_CALL,"A position that could not be called (ends in Z): ignored, but flagged."
+SYN-0211,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0212,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0213,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0214,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0215,inframe_insertion,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A 3-base insertion keeps the reading frame, so the rule must not apply."
+SYN-0216,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0217,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0218,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0219,unverifiable_stop,U,U,NOVEL_VARIANT,NOVEL_VARIANT,A stop whose residue letter does not match the gene: must never become resistant.
+SYN-0220,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0221,below_floor,S,S,,,"A listed resistant variant at 5% of reads, under the 10% floor: ignored."
+SYN-0222,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0223,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0224,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0225,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0226,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0227,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0228,minor_allele_resistant,R,R,MINOR_ALLELE_ONLY,MINOR_ALLELE_ONLY,A listed resistant variant seen in only 30% of reads.
+SYN-0229,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0230,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0231,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0232,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0233,unverifiable_stop,U,U,NOVEL_VARIANT,NOVEL_VARIANT,A stop whose residue letter does not match the gene: must never become resistant.
+SYN-0234,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0235,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0236,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0237,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0238,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0239,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0240,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0241,unverifiable_stop,U,U,NOVEL_VARIANT,NOVEL_VARIANT,A stop whose residue letter does not match the gene: must never become resistant.
+SYN-0242,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0243,below_floor,S,S,,,"A listed resistant variant at 5% of reads, under the 10% floor: ignored."
+SYN-0244,inframe_insertion,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A 3-base insertion keeps the reading frame, so the rule must not apply."
+SYN-0245,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0246,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0247,unresolved_truncating,R,U,LOF_EXPERT_RULE,,A frameshift or stop the catalogue lists as unresolved: the rule makes it resistant when on.
+SYN-0248,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0249,below_floor,S,S,,,"A listed resistant variant at 5% of reads, under the 10% floor: ignored."
+SYN-0250,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0251,null_call,S,S,NULL_CALL,NULL_CALL,"A position that could not be called (ends in Z): ignored, but flagged."
+SYN-0252,below_floor,S,S,,,"A listed resistant variant at 5% of reads, under the 10% floor: ignored."
+SYN-0253,minor_allele_resistant,R,R,MINOR_ALLELE_ONLY,MINOR_ALLELE_ONLY,A listed resistant variant seen in only 30% of reads.
+SYN-0254,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0255,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0256,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0257,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0258,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0259,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0260,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0261,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0262,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0263,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0264,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0265,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0266,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0267,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0268,unverifiable_stop,U,U,NOVEL_VARIANT,NOVEL_VARIANT,A stop whose residue letter does not match the gene: must never become resistant.
+SYN-0269,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0270,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0271,below_floor,S,S,,,"A listed resistant variant at 5% of reads, under the 10% floor: ignored."
+SYN-0272,null_call,S,S,NULL_CALL,NULL_CALL,"A position that could not be called (ends in Z): ignored, but flagged."
+SYN-0273,below_floor,S,S,,,"A listed resistant variant at 5% of reads, under the 10% floor: ignored."
+SYN-0274,minor_allele_resistant,R,R,MINOR_ALLELE_ONLY,MINOR_ALLELE_ONLY,A listed resistant variant seen in only 30% of reads.
+SYN-0275,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0276,null_call,S,S,NULL_CALL,NULL_CALL,"A position that could not be called (ends in Z): ignored, but flagged."
+SYN-0277,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0278,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0279,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0280,novel_missense,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A well-formed missense change the archive has never seen: unresolved, flagged as novel."
+SYN-0281,below_floor,S,S,,,"A listed resistant variant at 5% of reads, under the 10% floor: ignored."
+SYN-0282,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0283,resistant_plus_unresolved,R,R,,,A listed resistant variant together with an unresolved one: any resistant variant wins.
+SYN-0284,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0285,unresolved_truncating,R,U,LOF_EXPERT_RULE,,A frameshift or stop the catalogue lists as unresolved: the rule makes it resistant when on.
+SYN-0286,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0287,inframe_insertion,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A 3-base insertion keeps the reading frame, so the rule must not apply."
+SYN-0288,minor_allele_resistant,R,R,MINOR_ALLELE_ONLY,MINOR_ALLELE_ONLY,A listed resistant variant seen in only 30% of reads.
+SYN-0289,silent_or_pump_only,S,S,,,Only a silent change or a pump-gene missense variant: nothing in the three core genes.
+SYN-0290,catalogue_resistant,R,R,,,"A variant the catalogue lists as resistant, sometimes with a pump-gene missense decoy."
+SYN-0291,below_floor,S,S,,,"A listed resistant variant at 5% of reads, under the 10% floor: ignored."
+SYN-0292,unresolved_only,U,U,,,Only variants the catalogue lists as unresolved and that are not truncations (for example c-11a).
+SYN-0293,inframe_insertion,U,U,NOVEL_VARIANT,NOVEL_VARIANT,"A 3-base insertion keeps the reading frame, so the rule must not apply."
+SYN-0294,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0295,null_call,S,S,NULL_CALL,NULL_CALL,"A position that could not be called (ends in Z): ignored, but flagged."
+SYN-0296,minor_allele_resistant,R,R,MINOR_ALLELE_ONLY,MINOR_ALLELE_ONLY,A listed resistant variant seen in only 30% of reads.
+SYN-0297,unlisted_frameshift,R,U,NOVEL_VARIANT|LOF_EXPERT_RULE,NOVEL_VARIANT,"A real, checkable frameshift or stop that the archive does not list."
+SYN-0298,unverifiable_stop,U,U,NOVEL_VARIANT,NOVEL_VARIANT,A stop whose residue letter does not match the gene: must never become resistant.
+SYN-0299,minor_allele_resistant,R,R,MINOR_ALLELE_ONLY,MINOR_ALLELE_ONLY,A listed resistant variant seen in only 30% of reads.
+SYN-0300,unresolved_truncating,R,U,LOF_EXPERT_RULE,,A frameshift or stop the catalogue lists as unresolved: the rule makes it resistant when on.
