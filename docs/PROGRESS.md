@@ -393,3 +393,18 @@ The PDB residue numbers were converted to gene numbering and E08, E22 and E23 we
 14/14 acceptance tests passed.
 342 passed
 ```
+
+### Dataset tile removal
+
+Verified that the running result page omits the three dataset tiles and renders both tracks and the pooled archive disclosure. The local configuration enables Pillar 1 context, which conflicts with the default-off assumption in two existing tests.
+
+```text
+14/14 acceptance tests passed.
+2 failed, 340 passed in 49.93s
+```
+
+The focused result and API tests passed separately.
+
+```text
+13 passed in 8.74s
+```

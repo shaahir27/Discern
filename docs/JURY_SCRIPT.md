@@ -54,8 +54,8 @@ Use the default prevalence of **5%**. It is a placeholder the lab must replace, 
 ### Step 3. An unsure case, "Send for lab test" (2 minutes). The key teaching moment
 - **Enter:** gene `Rv0678`, mutation `c-11a`, allele fraction `1.0`.
 - **Expected:** call **Send for lab test**. Live model score about **4.2%**.
-- **Open the carrier evidence. Expected:** CRyPTIC **1 of 74** resistant, NICD **37 of 73** resistant, pooled **38 of 147** (25.9%, 95% Wilson interval 19.5% to 33.5%).
-- **Say:** "The two data sources disagree sharply. NICD is a South African set rich in resistant germs, so a pooled percentage would mislead. Discern shows the sources separately and refuses to guess. That is why it says 'send for lab test'. This same variant was studied in our Pillar 1 work: on its own it lowers the MIC by about 2.5 dilutions, which is why we call it a modifier candidate."
+- **Open Pooled archive summary.** Point to the combined carrier count and its confidence interval.
+- **Say:** "These counts describe the combined study population. The catalogue leaves this case unresolved and refers it for a lab test."
 - **Caution:** the page's "What this means" box contains the words "Rank High". Do not read that line aloud. The probability is 4.2%, and the rank is only relative to the other unsure cases (about the 42nd percentile).
 
 ### Step 4. Prevalence slider (1 minute)

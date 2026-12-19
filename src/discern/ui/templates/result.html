@@ -209,49 +209,6 @@
         {% endif %}
 
         {% if item.by_source %}
-          <!-- 3-Tile Structured Cohort Breakdown -->
-          <div class="cohort-summary-grid">
-            {% for source, counts in item.by_source.items() %}
-              <div class="cohort-box">
-                <div class="cohort-box-header">
-                  <span class="cohort-source-name">{{ source }}</span>
-                  <span class="cohort-badge {% if source == 'CRyPTIC' %}badge-global{% else %}badge-referral{% endif %}">
-                    {{ "Global Baseline" if source == "CRyPTIC" else "SA Referral" }}
-                  </span>
-                </div>
-                <div class="cohort-metric">
-                  <span class="cohort-ratio">{{ counts.r }} / {{ counts.n }}</span>
-                  {% if counts.n %}
-                    <span class="cohort-pct">{{ "%.1f"|format((counts.r / counts.n) * 100) }}%</span>
-                  {% endif %}
-                </div>
-                <p class="cohort-sub">
-                  {{ "Diverse multi-country survey" if source == "CRyPTIC" else "High-burden drug-resistant cohort" }}
-                </p>
-              </div>
-            {% endfor %}
-
-            {% if item.n_carriers %}
-              <div class="cohort-box cohort-box-pooled">
-                <div class="cohort-box-header">
-                  <span class="cohort-source-name">Pooled Archive</span>
-                  <span class="cohort-badge badge-pooled">Combined 95% CI</span>
-                </div>
-                <div class="cohort-metric">
-                  <span class="cohort-ratio">{{ item.n_resistant }} / {{ item.n_carriers }}</span>
-                  <span class="cohort-pct">{{ "%.1f"|format((item.n_resistant / item.n_carriers) * 100) }}%</span>
-                </div>
-                <p class="cohort-sub">
-                  {% if item.ci95_low is number and item.ci95_high is number %}
-                    Wilson CI: {{ "%.1f"|format(item.ci95_low * 100) }}% – {{ "%.1f"|format(item.ci95_high * 100) }}%
-                  {% else %}
-                    Total carrier resistance
-                  {% endif %}
-                </p>
-              </div>
-            {% endif %}
-          </div>
-
           <!-- Exact semantic facts DL required by test suite -->
           <dl class="facts cohort-evidence" hidden>
             {% for source, counts in item.by_source.items() %}
