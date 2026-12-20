@@ -1,0 +1,61 @@
+{
+  "what": "Time to score a batch of 100 samples through the real upload paths (NFR check 1, R1 check 4)",
+  "pass_mark_seconds": 60.0,
+  "runs_per_path": 3,
+  "startup_seconds": 0.251,
+  "cases": [
+    {
+      "path": "VCF upload to the review queue",
+      "file": "demo/synthetic_100_samples.vcf",
+      "samples": 100,
+      "required_by_the_document": true,
+      "seconds_per_run": [
+        1.708,
+        2.02,
+        1.63
+      ],
+      "median_seconds": 1.708,
+      "slowest_seconds": 2.02,
+      "passes": true
+    },
+    {
+      "path": "CSV batch through /batch",
+      "file": "demo/synthetic_cohort.csv",
+      "samples": 100,
+      "required_by_the_document": true,
+      "seconds_per_run": [
+        3.313,
+        3.263,
+        3.178
+      ],
+      "median_seconds": 3.263,
+      "slowest_seconds": 3.313,
+      "passes": true
+    },
+    {
+      "path": "CSV batch, whole cohort (headroom)",
+      "file": "demo/synthetic_cohort.csv",
+      "samples": 300,
+      "required_by_the_document": false,
+      "seconds_per_run": [
+        9.748,
+        9.502,
+        9.581
+      ],
+      "median_seconds": 9.581,
+      "slowest_seconds": 9.748,
+      "passes": true
+    }
+  ],
+  "all_pass": true,
+  "data": "synthetic, no real patient data",
+  "login_and_rate_limits": "off (this measures scoring)",
+  "machine": {
+    "python": "3.14.2",
+    "system": "Windows 11",
+    "processor": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+    "logical_cpus": 12,
+    "gpu_used": false
+  },
+  "generated_utc": "2026-12-20T03:33:30+00:00"
+}

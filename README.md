@@ -242,7 +242,18 @@ improvement.
 
 ## Run it
 
-Discern needs Python 3.12 (the `discern` conda environment) and the pinned dependencies in
+**One command.** The first run installs the dependencies, makes the keys and the three accounts, then starts the app at
+`http://127.0.0.1:8000`; later runs just start it:
+
+```bash
+.\serve.ps1       # Windows PowerShell
+sh serve.sh       # macOS, Linux, Git Bash   (or: make start)
+```
+
+It needs Python 3.12 or newer. The first run needs the internet once, to install the pinned dependencies; the app itself
+runs offline. The three account passwords are shown once, so write them down. `DISCERN_PORT` changes the port.
+
+**By hand.** Discern needs Python 3.12 (the `discern` conda environment) and the pinned dependencies in
 `requirements.txt`. Install once so the `discern` command and the `discern.*` imports resolve:
 
 ```bash
@@ -317,6 +328,8 @@ cannot be reached by typing its address.
 | `DISCERN_DATA_KEY` | encrypts stored data (base64 of 32 random bytes); `.env` or environment only |
 | `DISCERN_ENV_FILE` | path of the key file, to keep it out of a synced folder |
 | `DISCERN_REQUIRE_LOGIN`, `DISCERN_RATE_LIMIT` | `0` switches login or rate limits off (development) |
+| `DISCERN_DB_PATH` | where the encrypted lab database is kept (default `data/lab/discern_lab.db`) |
+| `DISCERN_PORT` | port used by `serve.ps1` and `serve.sh` (default 8000) |
 | `DISCERN_ADMIN_USER`, `DISCERN_ADMIN_PASSWORD` | optional first admin on first start (Docker) |
 
 Docker: `docker run --env-file .env -v discern-lab:/app/data/lab -p 8000:8000 <image>`.
@@ -365,6 +378,18 @@ python -m pytest tests/test_lab_security.py tests/test_lab_storage.py tests/test
 Or directly: `python eval/verify.py` and `pytest tests/ -q`. The verifier recomputes every tolerance
 check from the saved observations and writes a failure report if anything drifts; if a check misses
 tolerance, the rule is to stop and report it, not to tune the model until it passes.
+
+**Performance, tests and coverage** (the Phase-2 non-functional checks). The evidence files are written by these commands, not typed:
+
+```bash
+python scripts/perf_batch.py      # 100 samples through the VCF upload and the CSV batch; writes docs/evidence/nfr/batch100_timing.json   (make perf)
+make coverage                     # the whole suite with coverage over src/discern; fails under 60%; writes docs/evidence/nfr/coverage_summary.json
+python -m pytest tests/ -q        # the suite on its own, no make needed
+```
+
+Latest figures on the development laptop (Windows 11, Python 3.14.2, 12 logical CPUs, no GPU), read from those files. 100 samples as a VCF upload to the review queue: median 1.71 s, slowest 2.02 s. The first 100 samples of the cohort CSV through `/batch`: median 3.26 s, slowest 3.31 s. The whole 300-sample cohort: median 9.58 s, slowest 9.75 s. The mark is under 60 s. Total coverage of `src/discern`: 84.9% (4,474 of 5,271 statements, 56 files); the Phase-2 code: 96.0% (1,858 of 1,935), made of lab 98.5%, api 93.9%, i18n 98.0% and vcf 90.2%. The mark is 60%.
+The least covered files are `cli.py` 0%, `conformal.py` 0%, `metrics.py` 0%, `prep.py` 0%, `splits.py` 0%. They count in the total. The end-to-end tests are `tests/test_lab_workflow.py`
+(upload, review, PDF report, audit log), `tests/test_upload_integration.py` and `tests/test_vcf.py` (the 100-sample VCF).
 
 ---
 

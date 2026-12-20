@@ -592,3 +592,23 @@ The desktop sidebar stays static. Short windows open Study resources beside the 
 ```
 
 The last layout and copy revision passed 67 focused Python tests. Chromium passed 27 layout checks and nine automated accessibility scans. Browser interactions covered the fixed sidebar, keyboard access to Study resources, audit filtering and column headings, account editing, and sample paste and file selection.
+
+### NFR: timing script, coverage and one-command start (D039)
+
+Plan and pass marks were locked in D039 before the timing script was run. All four checks in the Phase-2 document's NFR are met.
+
+| NFR check | Result |
+|---|---|
+| 1. 100 samples in under 1 minute | Met. VCF upload (100 samples) median 1.71 s, slowest 2.02 s; CSV batch (100 samples) median 3.26 s, slowest 3.31 s; whole 300-sample cohort median 9.58 s. Mark 60 s. `scripts/perf_batch.py` writes `docs/evidence/nfr/batch100_timing.json`. |
+| 2. Tests cover the Phase-2 code, coverage of at least 60%, one command | Met. 84.9% of all of `src/discern` (4,474 of 5,271 statements); Phase-2 code 96.0% (lab 98.5%, api 93.9%, i18n 98.0%, vcf 90.2%). One command: `make coverage` or `python -m pytest tests/ -q`. Evidence: `docs/evidence/nfr/coverage_summary.json`. |
+| 3. An end-to-end test of the main flow | Met. `tests/test_lab_workflow.py` (upload, review, PDF report, audit log), `tests/test_upload_integration.py`, and the 100-sample VCF test in `tests/test_vcf.py`. |
+| 4. One-command setup and a README with run steps, environment variables and test commands | Met with a start script (the document allows a start script instead of docker compose). `.\serve.ps1` or `sh serve.sh` installs the dependencies, sets up keys and accounts once, and starts the app. Tested on a clean copy with an empty virtual environment. The README has the run steps, the environment variable table and the test commands. |
+
+```text
+14/14 acceptance tests passed.
+691 passed, 37 warnings in 822.99s (0:13:42)
+```
+
+The suite took 13 minutes 42 seconds this time because the laptop was heavily loaded (OneDrive was syncing the folder); the same suite without the 7 new tests took 2 minutes 34 seconds earlier the same day. The 7 new tests (`tests/test_nfr_scripts.py`) take about 23 seconds on their own. Ruff is clean on the files touched. No model, threshold, catalogue or `results/` file was touched.
+
+Not done here: a `docker-compose.yml` and building the Docker image (Docker is not installed on this laptop), running `serve.sh` on macOS or Linux (its syntax was checked with `sh -n` only), and a CI workflow.
