@@ -879,3 +879,19 @@ Every pass mark above is met. Full suite 673 passed (639 before D037); 14 of 14 
 6. **Accounts:** the earlier two-account test database (only the two accounts and some test login rows, no saved samples) was replaced by a fresh one with three accounts named after the people in the commit history (admin, reviewer, technician). Assumption about who holds which role; rename by creating a new account on the Users page. The earlier test login history was discarded with that database.
 
 **Limits:** a hidden link is not a control; the 403 check is, and it is what the tests exercise. A technician cannot read the model card or the validation page even though the banner and the warnings on every result still carry the main limits; whether a lab wants that stricter reading is a policy choice, and the minimum role per path is one line (`STUDY_PATHS` in `src/discern/api/app.py`).
+
+## D038 - Landing page redesign and the Discern mark across the product (recorded 2026-12-19, after the build; the owner's brief was the pass mark)
+
+**Why.** The owner judged the landing page generic and asked for a premium, context-aware design with a grid section under the hero, a different footer, and the supplied logo used across the product.
+
+**What.**
+1. The supplied logo was vectorised (colour-class masks, smoothing, potrace) and checked against the original by overlay; it is the single source for the page, favicon, top bar, README image, sign-in page, error page and the PDF report header.
+2. The landing page keeps every D036 rule: its visible text has no digits, sample data or sample names; it names the three calls, the three roles and the banner; it has no working tabs, upload panel or links to pages behind the login.
+3. Motion libraries are vendored (GSAP 3.15.1, Lenis 1.3.32; fonts Schibsted Grotesk and JetBrains Mono), so the page makes no network request and the CSP `default-src 'self'` stands. No inline style attributes.
+4. Each drawing says only what the product does. The exploded diagram's "never changes a call" statement was checked against the code (the model supplies probability, rank and warnings; the call is the catalogue's), and so were the roles table (cumulative minimum roles) and the audit-log claim (hash-chained).
+
+**Pass marks.** The existing landing, i18n and workflow tests pass unchanged; no horizontal overflow at 360 px; Hindi and Telugu pages contain no leftover English words; reduced motion honoured; no console errors; no route, model, threshold, catalogue or result file touched.
+
+### D038 outcome (recorded 2026-12-19)
+
+All met in headless Edge and pytest: no overflow at 1440 px or 360 px in English, Hindi and Telugu; no console errors; full suite 679 passed. The call tabs, keyboard arrows, autoplay, pause, pointer-driven read head, role switching and reduced motion were exercised by script. Lighthouse accessibility (mobile settings) on the landing and sign-in pages in all three languages: 100 on all six after one fix (the first run gave the landing page 97, because unread workflow steps were dimmed with opacity to 2.11:1 text contrast; they are now dimmed by colour). Only the other pages' Lighthouse audits were not re-run, and the Telugu and Hindi texts remain unreviewed drafts. Three defects were found by screenshot or audit and fixed: the low-contrast dimmed steps, an 8 px strip beside every full-width band (the app's no-nav sheet margin), and the Hindi and Telugu wordmark sitting off its baseline (the app sets a tall line-height on every element in those languages; the wordmark now resets it). Ruff findings that remain are in files this work did not touch (`features.py`, `prep.py`, `test_label_shift.py`).

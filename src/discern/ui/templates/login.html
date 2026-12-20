@@ -1,7 +1,9 @@
 {% extends "base.html" %}
+{% from "brandmark.html" import brand_mark %}
 {% block page_class %} login-page{% endblock %}
 {% block content %}
 <div class="auth-card">
+{{ brand_mark('page-mark') }}
 <header class="page-heading">
   <h1>{{ t('nav.login') }}</h1>
   <p>{{ t('login.intro') }}</p>

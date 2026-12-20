@@ -6,8 +6,12 @@ as "?" instead of failing."""
 from __future__ import annotations
 
 import io
+import re
+from pathlib import Path
 from xml.sax.saxutils import escape
 
+from reportlab.graphics.shapes import Drawing
+from reportlab.graphics.shapes import Path as DrawPath
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
@@ -30,6 +34,42 @@ WARNING_TEXT = {
     "CATALOGUE_EVALUATION_FAILED": "The catalogue could not evaluate a variant, so the call was referred to the laboratory.",
     "INVESTIGATIONAL_MODIFIER": "A change in mmpS5 was found. Its effect is investigational and is not scored.",
 }
+MARK_SVG = Path(__file__).resolve().parent.parent / "ui" / "static" / "discern-mark.svg"
+_NUMBER = re.compile(r"-?\d*\.?\d+")
+
+
+def _mark(height: float) -> Drawing | None:
+    """The Discern mark as a vector drawing, read from the same SVG the web pages use.
+
+    The SVG holds absolute M, L and C commands only, so a few lines of parsing are enough and no SVG library is needed.
+    Returns None if the file is missing, so a report is never blocked by its logo."""
+    try:
+        svg = MARK_SVG.read_text(encoding="utf-8")
+        _, _, vw, vh = (float(v) for v in re.search(r'viewBox="([^"]+)"', svg).group(1).split())  # type: ignore[union-attr]
+        scale = height / vh
+        drawing = Drawing(vw * scale, height)
+        for fill, d in re.findall(r'<path fill="(#[0-9A-Fa-f]{6})" d="([^"]+)"', svg):
+            path = DrawPath(fillColor=colors.HexColor(fill), strokeColor=None)
+            for command, args in re.findall(r"([MLC])([^MLC]*)", d):
+                nums = [float(n) for n in _NUMBER.findall(args)]
+                points = [(nums[i] * scale, (vh - nums[i + 1]) * scale) for i in range(0, len(nums) - 1, 2)]
+                if command == "M":
+                    path.moveTo(*points[0])
+                    for x, y in points[1:]:
+                        path.lineTo(x, y)
+                elif command == "L":
+                    for x, y in points:
+                        path.lineTo(x, y)
+                else:
+                    for i in range(0, len(points) - 2, 3):
+                        path.curveTo(*points[i], *points[i + 1], *points[i + 2])
+            path.closePath()
+            drawing.add(path)
+        return drawing
+    except (OSError, AttributeError, ValueError, IndexError):
+        return None
+
+
 DISCLAIMER = ("Research use only. This report is not a diagnosis and gives no treatment advice. "
               "Resistance calls from sequencing must be confirmed by the laboratory test.")
 
@@ -71,8 +111,14 @@ def build_report(view: dict, *, banner: str, generated_by: str, role: str, gener
 
     decision = view["decision"]
     status_text = {"pending": "Not yet reviewed", "accepted": "Accepted by reviewer", "overridden": "Overridden by reviewer"}
+    title = ParagraphStyle("title", parent=styles["Title"], alignment=0, spaceAfter=0)
+    mark = _mark(13 * mm)
+    header = (Table([[mark, Paragraph("Discern bedaquiline resistance report", title)]], colWidths=[18 * mm, 152 * mm],
+                    style=TableStyle([("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                                      ("BOTTOMPADDING", (0, 0), (-1, -1), 4), ("TOPPADDING", (0, 0), (-1, -1), 0)]))
+              if mark else Paragraph("Discern bedaquiline resistance report", styles["Title"]))
     story: list = [
-        Paragraph("Discern bedaquiline resistance report", styles["Title"]),
+        header,
         Paragraph(clean(banner), banner_style),
         _table([
             [P("Sample ID"), P(view["sample_id"]), P("Assay"), P(view["assay"])],
