@@ -367,9 +367,11 @@ It needs Python 3.12 or newer. The first run needs the internet once, to install
 runs offline. The three account passwords are shown once, so write them down. `DISCERN_PORT` changes the port.
 
 **By hand.** Discern needs Python 3.12 (the `discern` conda environment) and the pinned dependencies in
-`requirements.txt`. Install once so the `discern` command and the `discern.*` imports resolve:
+`requirements.txt`. Install them, then install the package itself so the `discern` command and the `discern.*` imports
+resolve:
 
 ```bash
+pip install -r requirements.txt
 pip install -e .
 ```
 
