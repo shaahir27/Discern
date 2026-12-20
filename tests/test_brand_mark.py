@@ -3,6 +3,9 @@ from __future__ import annotations
 
 import re
 
+from fastapi.testclient import TestClient
+
+from discern.api.app import app
 from discern.lab.report_pdf import MARK_SVG, _mark, build_report
 
 
@@ -11,6 +14,14 @@ def test_the_mark_svg_has_the_eight_traced_parts_and_only_absolute_move_line_cur
     paths = re.findall(r'<path fill="#[0-9A-Fa-f]{6}" d="([^"]+)"', svg)
     assert len(paths) == 8
     assert {c for d in paths for c in re.findall(r"[A-Za-z]", d)} <= {"M", "L", "C"}
+
+
+def test_the_header_logo_and_favicon_use_the_standalone_mark() -> None:
+    with TestClient(app) as client:
+        response = client.get("/")
+    brand = re.search(r'<a class="brand"[^>]*>(.*?)</a>', response.text, re.DOTALL)
+    assert brand and '<img src="/static/discern-mark.svg?' in brand[1]
+    assert '<link rel="icon" href="/static/discern-mark.svg?' in response.text
 
 
 def test_the_pdf_mark_is_drawn_to_the_requested_height_from_the_same_svg() -> None:

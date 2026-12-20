@@ -14,11 +14,16 @@
   const chip = hero.querySelector("[data-dl-chip]");
   const chipLabel = hero.querySelector("[data-dl-chip-label]");
   const readout = hero.querySelector("[data-dl-readout]");
+  const controls = readout.querySelector(".dl-ro-top");
+  const tabList = controls.querySelector(".dl-ro-tabs");
   const tabs = [...readout.querySelectorAll("[data-dl-call-btn]")];
   const panels = [...readout.querySelectorAll("[data-dl-readout-panel]")];
   const pauseBtn = readout.querySelector("[data-dl-pause]");
+  const timer = readout.querySelector("[data-dl-timer]");
   const ctx = canvas.getContext("2d");
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const ease = getComputedStyle(hero).getPropertyValue("--dl-ease").trim();
+  let reduce = motion.matches;
 
   const CALLS = ["R", "U", "S"];
   const AUTO_MS = 5400;
@@ -41,18 +46,25 @@
 
   const layer = document.createElement("canvas");
   const lctx = layer.getContext("2d");
+  if (!ctx || !lctx) return;
 
   let W = 0, H = 0, dpr = 1, cell = 10, rowH = 8, gapY = 2.4, covH = 40, topPad = 16, cols = 0, rows = 0;
   let ref = [], reads = [], cellRead = [], cover = [], maxCover = 1, siteCol = {}, siteStat = {};
-  let active = "R", hx = 0, target = 0, magnet = 0, reveal = reduce ? 1 : 0, live = reduce;
-  let lockAt = 0, locked = false, lastT = 0, raf = 0, running = false;
-  let inView = true, hovering = false, focusIn = false, userPaused = false, elapsed = 0, resumeAt = 0;
+  let active = "R", hx = 0, target = 0, reveal = reduce ? 1 : 0, live = reduce;
+  let lockAt = 0, locked = false, lastT = 0, raf = 0;
+  let inView = true, hovering = false, inspecting = false, focusIn = false, userPaused = false;
+  let panelEntrance;
+  const revealStart = performance.now();
+  const clock = typeof timer.animate === "function"
+    ? timer.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: AUTO_MS, fill: "both" })
+    : null;
+  clock?.pause();
 
   /* ---------- model ---------- */
   function build() {
     const box = canvas.getBoundingClientRect();
-    W = Math.max(300, Math.round(box.width));
-    H = Math.max(160, Math.round(box.height));
+    W = Math.max(1, Math.round(box.width));
+    H = Math.max(1, Math.round(box.height));
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     for (const c of [canvas, layer]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
     cell = clamp(W / 118, 8, 13);
@@ -139,19 +151,24 @@
   }
 
   function frame(now) {
+    raf = 0;
+    if (!inView || document.hidden) return;
     const dt = lastT ? Math.min((now - lastT) / 1000, 0.05) : 0.016;
     lastT = now;
 
     if (!reduce) {
-      if (reveal < 1 && now >= revealStart) reveal = Math.min(1, (now - revealStart) / 2000);
-      if (reveal >= 1 && !live) { live = true; head.classList.add("is-live"); lockAt = now; locked = true; }
+      if (reveal < 1) reveal = clamp((now - revealStart) / 870, 0, 1);
+      if (reveal >= 1 && !live) {
+        live = true;
+        head.classList.add("is-live");
+        syncPlayback();
+      }
     }
 
-    const goal = target + magnet;
     const prev = hx;
-    hx += (goal - hx) * (reduce ? 1 : 1 - Math.exp(-dt * 6.5));
+    hx += (target - hx) * (reduce ? 1 : 1 - Math.exp(-dt * 12));
     const speed = Math.abs(hx - prev) / Math.max(dt, 0.001);
-    if (Math.abs(goal - hx) < 0.15) hx = goal;
+    if (Math.abs(target - hx) < 0.2) hx = target;
     if (!locked && Math.abs(target - hx) < 6 && live) { locked = true; lockAt = now; }
 
     head.style.transform = `translate3d(${hx.toFixed(2)}px,0,0)`;
@@ -161,27 +178,23 @@
 
     ctx.save();
     if (reveal < 1) {
-      const skew = H * 0.9;
+      drawLayer(.42, 0, W);
+      const skew = H * 0.7;
       const front = easeOut(reveal) * (W + skew * 1.4) - skew * 0.7;
       ctx.beginPath();
       ctx.moveTo(0, 0); ctx.lineTo(front + skew / 2, 0); ctx.lineTo(front - skew / 2, H); ctx.lineTo(0, H);
       ctx.closePath(); ctx.clip();
     }
     drawLayer(0.7, 0, W);
-    // light cone: the reads near the head are brighter, in five soft steps
-    for (let i = 0; i < 5; i++) {
-      const half = 170 * (1 - i * 0.17);
-      ctx.save();
-      ctx.beginPath(); ctx.rect(hx - half, 0, half * 2, H); ctx.clip();
-      drawLayer(0.17, 0, W);
-      ctx.restore();
-    }
+    // Crop the highlight passes to the active column instead of redrawing the whole field.
+    drawLayer(.24, Math.max(0, hx - 94), Math.min(W, hx + 94));
+    drawLayer(.18, Math.max(0, hx - 48), Math.min(W, hx + 48));
     ctx.globalAlpha = 1;
     if (live) drawColumn(now, speed);
     ctx.restore();
 
     if (reveal < 1) {   // the leading edge of the scan
-      const skew = H * 0.9;
+      const skew = H * 0.7;
       const front = easeOut(reveal) * (W + skew * 1.4) - skew * 0.7;
       const g = ctx.createLinearGradient(front - 120, 0, front + skew / 2, 0);
       g.addColorStop(0, "rgba(134,205,169,0)"); g.addColorStop(1, "rgba(134,205,169,0.2)");
@@ -193,9 +206,7 @@
       ctx.beginPath(); ctx.moveTo(front + skew / 2, 0); ctx.lineTo(front - skew / 2, H); ctx.stroke();
     }
 
-    const settled = reveal >= 1 && Math.abs(goal - hx) < 0.2 && (now - lockAt) / 1000 > 1.6;
-    if (settled || !running) { running = false; return; }
-    raf = requestAnimationFrame(frame);
+    if (reveal < 1 || hx !== target || now - lockAt < 700) raf = requestAnimationFrame(frame);
   }
 
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
@@ -252,9 +263,8 @@
   }
 
   /* ---------- state ---------- */
-  function setActive(call, opts = {}) {
-    if (!CALLS.includes(call)) return;
-    const changed = call !== active;
+  function setActive(call) {
+    if (call === active) return;
     active = call;
     readout.dataset.activeCall = call;
     head.dataset.call = call;
@@ -262,51 +272,55 @@
       const on = t.dataset.dlCallBtn === call;
       t.setAttribute("aria-selected", on ? "true" : "false");
       t.tabIndex = on ? 0 : -1;
-      if (on) chipLabel.textContent = t.querySelector("span").textContent.trim();
+      if (on) {
+        chipLabel.textContent = t.querySelector("span").textContent.trim();
+        chip.querySelector("svg").replaceWith(t.querySelector("svg").cloneNode(true));
+      }
     }
-    const icon = tabs.find((t) => t.dataset.dlCallBtn === call).querySelector("svg");
-    chip.querySelector("svg").replaceWith(icon.cloneNode(true));
-    for (const p of panels) {
-      const on = p.dataset.dlReadoutPanel === call;
-      p.hidden = !on;
-      if (on && changed && !reduce) { p.classList.remove("is-in"); void p.offsetWidth; p.classList.add("is-in"); }
+    panelEntrance?.cancel();
+    for (const panel of panels) {
+      panel.hidden = panel.dataset.dlReadoutPanel !== call;
+      if (!panel.hidden && !reduce && panel.animate) {
+        panelEntrance = panel.animate(
+          [{ opacity: .6, transform: "translateY(5px)" }, { opacity: 1, transform: "translateY(0)" }],
+          { duration: 220, easing: ease || "ease-out" },
+        );
+      }
     }
-    if (changed && !reduce) { chip.classList.remove("is-swap"); void chip.offsetWidth; chip.classList.add("is-swap"); }
     target = siteX(call);
-    magnet = 0;
-    locked = false;
-    elapsed = 0;
-    restartTimer();
+    locked = reduce;
+    if (clock) clock.currentTime = 0;
+    syncPlayback();
     kick();
   }
 
-  function restartTimer() {
-    readout.classList.remove("is-running");
-    void readout.offsetWidth;
-    if (!reduce) readout.classList.add("is-running");
-  }
+  const held = () => !live || userPaused || hovering || inspecting || focusIn || !inView || document.hidden || reduce;
 
-  const held = () => userPaused || hovering || focusIn || !inView || document.hidden || reduce;
-
-  function syncHeld() {
-    readout.classList.toggle("is-held", held());
+  function syncPlayback() {
+    timer.parentElement.hidden = pauseBtn.hidden = !clock || reduce;
+    if (!clock) return;
+    if (held()) clock.pause();
+    else clock.play();
   }
 
   function kick() {
-    if (running || !canvas.isConnected) return;
-    if (!inView && reveal >= 1) return;
-    running = true; lastT = 0;
+    if (raf || !inView || document.hidden) return;
+    lastT = 0;
     raf = requestAnimationFrame(frame);
   }
 
-  /* autoplay clock */
-  let tickAt = performance.now();
-  setInterval(() => {
-    const now = performance.now(), dt = now - tickAt; tickAt = now;
-    if (held() || !live) return;
-    elapsed += dt;
-    if (elapsed >= AUTO_MS) setActive(CALLS[(CALLS.indexOf(active) + 1) % CALLS.length]);
-  }, 120);
+  function syncVisibility() {
+    if ((!inView || document.hidden) && raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    syncPlayback();
+    kick();
+  }
+
+  if (clock) clock.onfinish = () => {
+    if (!held()) setActive(CALLS[(CALLS.indexOf(active) + 1) % CALLS.length]);
+  };
 
   /* ---------- events ---------- */
   tabs.forEach((tab, i) => {
@@ -326,61 +340,58 @@
 
   pauseBtn.addEventListener("click", () => {
     userPaused = !userPaused;
-    pauseBtn.setAttribute("aria-pressed", userPaused ? "true" : "false");
+    pauseBtn.toggleAttribute("data-paused", userPaused);
     pauseBtn.setAttribute("aria-label", pauseBtn.dataset[userPaused ? "labelPlay" : "labelPause"]);
-    syncHeld();
+    syncPlayback();
   });
 
-  readout.addEventListener("focusin", () => { focusIn = true; syncHeld(); });
-  readout.addEventListener("focusout", () => { focusIn = false; syncHeld(); });
-  readout.addEventListener("pointerenter", () => { hovering = true; syncHeld(); });
-  readout.addEventListener("pointerleave", () => { hovering = false; syncHeld(); });
+  tabList.addEventListener("focusin", () => { focusIn = true; syncPlayback(); });
+  tabList.addEventListener("focusout", (event) => { focusIn = tabList.contains(event.relatedTarget); syncPlayback(); });
+  tabList.addEventListener("pointerenter", (event) => { hovering = event.pointerType !== "touch"; syncPlayback(); });
+  tabList.addEventListener("pointerleave", () => { hovering = false; syncPlayback(); });
 
-  hero.addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch" || !live) return;
-    const box = canvas.getBoundingClientRect();
-    if (e.clientY < box.top - 10 || e.clientY > box.bottom) {
-      if (hovering && !readout.matches(":hover")) { hovering = false; magnet = 0; syncHeld(); kick(); }
-      return;
-    }
-    hovering = true; syncHeld();
-    const fx = (e.clientX - box.left) / box.width;
-    let best = "R", bestD = 9;
-    for (const c of CALLS) { const d = Math.abs(fx - SITE_FRAC[c]); if (d < bestD) { bestD = d; best = c; } }
-    if (best !== active) setActive(best);
-    magnet = clamp((e.clientX - box.left - siteX(best)) * 0.16, -16, 16);
-    kick();
+  canvas.addEventListener("pointerenter", (event) => { inspecting = event.pointerType !== "touch"; syncPlayback(); });
+  canvas.addEventListener("pointerleave", () => { inspecting = false; syncPlayback(); });
+  canvas.addEventListener("pointermove", (event) => {
+    if (event.pointerType === "touch" || reduce || !live) return;
+    const x = event.offsetX;
+    const nearest = CALLS.reduce((best, call) =>
+      Math.abs(siteX(call) - x) < Math.abs(siteX(best) - x) ? call : best);
+    setActive(nearest);
   });
-
-  hero.addEventListener("pointerleave", () => { hovering = false; magnet = 0; syncHeld(); kick(); });
 
   new IntersectionObserver((entries) => {
-    inView = entries[0].isIntersecting; syncHeld();
-    if (inView) kick();
-  }, { threshold: 0.12 }).observe(hero);
+    inView = entries[0].intersectionRatio >= 0.12;
+    syncVisibility();
+  }, { threshold: 0.12 }).observe(canvas.closest("figure"));
 
-  document.addEventListener("visibilitychange", () => { syncHeld(); if (!document.hidden) kick(); });
+  document.addEventListener("visibilitychange", syncVisibility);
 
   let resizeTimer = 0;
   new ResizeObserver(() => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { const keep = active; build(); hx = target = siteX(keep); kick(); }, 120);
+    resizeTimer = setTimeout(() => { build(); kick(); }, 120);
   }).observe(canvas);
 
-  /* ---------- start ---------- */
-  let revealStart = 0;
-  build();
-  setActive("R");
-  hx = target = siteX("R");
-  if (reduce) {
+  function settle() {
+    reveal = 1;
+    live = locked = true;
+    lockAt = -5000;
     head.classList.add("is-live");
-    live = true; locked = true; lockAt = -5000;
-    readout.classList.remove("is-running");
-    kick();
-  } else {
-    revealStart = performance.now() + 380;
-    kick();
+    panelEntrance?.cancel();
   }
+
+  motion.addEventListener("change", (event) => {
+    reduce = event.matches;
+    if (reduce) settle();
+    if (clock) clock.currentTime = 0;
+    syncVisibility();
+  });
+
+  /* ---------- start ---------- */
+  build();
+  controls.hidden = false;
+  if (reduce) settle();
   if (document.fonts && document.fonts.load) document.fonts.load('10px "JetBrains Mono Variable"').then(() => kick()).catch(() => {});
-  syncHeld();
+  syncVisibility();
 })();

@@ -592,3 +592,23 @@ The desktop sidebar stays static. Short windows open Study resources beside the 
 ```
 
 The last layout and copy revision passed 67 focused Python tests. Chromium passed 27 layout checks and nine automated accessibility scans. Browser interactions covered the fixed sidebar, keyboard access to Study resources, audit filtering and column headings, account editing, and sample paste and file selection.
+
+### Landing hero and closing section
+
+Grouped the illustration and its controls in one figure. Shortened the entrance so the title and sign-in action are visible from the start. Playback pauses when the figure leaves view, and reduced motion presents a still illustration with working tabs. Removed the secondary footer band and its animation code.
+
+```text
+14/14 acceptance tests passed.
+684 passed, 36 warnings in 124.31s (0:02:04)
+```
+
+After the footer removal, 54 focused Python tests passed. Chromium verified 12 layout and language combinations, two automated accessibility scans, keyboard control, pause and resume, offscreen pausing, reduced motion, and the sign-in link with JavaScript disabled.
+
+### Standalone logo
+
+The shared header, favicon, and README use the transparent Discern mark. Chromium verified the image on the dark landing page and the light workbench.
+
+```text
+14/14 acceptance tests passed.
+685 passed, 36 warnings in 114.87s (0:01:54)
+```

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/discern-logo.svg" alt="Discern logo" width="104" height="104" />
+  <img src="src/discern/ui/static/discern-mark.svg" alt="Discern logo" width="72" height="72" />
 </p>
 
 <h1 align="center">Discern</h1>

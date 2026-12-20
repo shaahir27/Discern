@@ -78,51 +78,6 @@
     grid.addEventListener("pointerleave", () => grid.classList.remove("is-pointer"));
   }
 
-  /* ---------- footer: the ground line is a sequence, slowly passing ---------- */
-  const ticker = $("[data-dl-ticker]");
-  if (ticker && ticker.getContext) {
-    const tctx = ticker.getContext("2d");
-    const BASES = "ACGT";
-    const COLORS = { A: "111,191,142", C: "106,160,216", G: "226,180,92", T: "222,110,110" };
-    let seq = "", w = 0, h = 0, dpr = 1, off = 0, last = 0, on = false, raf = 0;
-    let s = 20260719;
-    const rnd = () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-    for (let i = 0; i < 600; i++) seq += BASES[(rnd() * 4) | 0];
-    const step = 15;
-    const size = () => {
-      const box = ticker.getBoundingClientRect();
-      w = Math.round(box.width); h = Math.round(box.height); dpr = Math.min(window.devicePixelRatio || 1, 2);
-      ticker.width = w * dpr; ticker.height = h * dpr;
-    };
-    const draw = () => {
-      tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      tctx.clearRect(0, 0, w, h);
-      tctx.font = '11px "JetBrains Mono Variable", ui-monospace, Consolas, monospace';
-      tctx.textBaseline = "middle";
-      const n = Math.ceil(w / step) + 2, first = Math.floor(off / step);
-      for (let i = 0; i < n; i++) {
-        const idx = (first + i) % seq.length, x = (first + i) * step - off + 6, ch = seq[idx];
-        const edge = clamp(Math.min(x, w - x) / 160, 0, 1);
-        const mark = idx % 29 === 0;
-        tctx.fillStyle = mark ? `rgba(${COLORS[ch]},${0.85 * edge})` : `rgba(157,176,168,${0.3 * edge})`;
-        tctx.fillText(ch, x, h / 2 + 1);
-      }
-    };
-    const loop = (t) => {
-      if (!on) return;
-      off += ((t - (last || t)) / 1000) * 16; last = t;
-      draw(); raf = requestAnimationFrame(loop);
-    };
-    size(); draw();
-    window.addEventListener("resize", () => { size(); draw(); });
-    if (!reduce) {
-      new IntersectionObserver(([e]) => {
-        on = e.isIntersecting; last = 0;
-        if (on) raf = requestAnimationFrame(loop); else cancelAnimationFrame(raf);
-      }, { threshold: 0.05 }).observe(ticker);
-    }
-  }
-
   /* ---------- from here on: scroll choreography (needs GSAP, skipped for reduced motion) ---------- */
   const gsap = window.gsap;
   if (reduce || !gsap) return;
@@ -267,19 +222,6 @@
       scrollTrigger: { trigger: matrix, start: "top 78%", once: true },
     });
     gsap.from($$("tbody th", matrix), { x: -14, opacity: 0, duration: 0.7, stagger: 0.07, ease: OPT, scrollTrigger: { trigger: matrix, start: "top 80%", once: true } });
-  }
-
-  /* footer: the mark is traced once more, then fills; its two back strands drift apart as the page ends */
-  const monument = $("[data-dl-monument]");
-  if (monument) {
-    const parts = $$(".mk", monument);
-    gsap.set(parts, { fillOpacity: 0, strokeOpacity: 1 });
-    gsap.timeline({ scrollTrigger: { trigger: monument, start: "top 82%", once: true } })
-      .fromTo(parts, { drawSVG: "0%" }, { drawSVG: "100%", duration: 2.1, ease: SHUT, stagger: 0.09 }, 0)
-      .to(parts, { fillOpacity: 1, duration: 0.9, ease: "power2.out", stagger: 0.05 }, 1.3)
-      .to(parts, { strokeOpacity: 0, duration: 0.7 }, 1.7);
-    gsap.fromTo($$(".mk-grey, .mk-grey-rung", monument), { x: 0 }, { x: -16, ease: "none", scrollTrigger: { trigger: monument, start: "top bottom", end: "bottom bottom", scrub: true } });
-    gsap.fromTo($$(".mk-dark, .mk-dark-cap", monument), { x: 0 }, { x: 16, ease: "none", scrollTrigger: { trigger: monument, start: "top bottom", end: "bottom bottom", scrub: true } });
   }
 
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ST.refresh());

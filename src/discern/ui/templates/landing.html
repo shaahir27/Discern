@@ -9,7 +9,7 @@
     calls     the same read head, now a column of reads per outcome.
     workflow  an evidence chain that is built step by step.
     roles     a staircase of permissions on linen paper.
-    footer    the mark, traced once more, cropped by the page edge like the logo itself.
+    footer    sign in to the local workspace.
   Everything here is drawn with local SVG and canvas. No inline style attributes (the CSP forbids them).
 #}
 {% block theme_color %}#060908{% endblock %}
@@ -48,21 +48,11 @@
 
   <!-- ============ 1. HERO: the read ============ -->
   <section id="top" class="dl-hero" aria-labelledby="welcome-heading" data-dl-section="top" data-dl-hero>
-    <div class="dl-hero-bg" aria-hidden="true">
-      <div class="dl-hero-glow"></div>
-      <canvas class="dl-reads" data-dl-reads></canvas>
-      <div class="dl-hero-fade"></div>
-      <div class="dl-rhead" data-dl-head data-call="R">
-        <span class="dl-rhead-chip" data-dl-chip>{{ call_icon('R', 14) }}<b data-dl-chip-label>{{ t('call.R') }}</b></span>
-        <span class="dl-rhead-line"></span>
-      </div>
-    </div>
-
     <div class="dl-wrap dl-hero-grid">
       <div class="dl-hero-copy">
         <h1 id="welcome-heading" class="dl-wordmark" aria-label="Discern">
           <span class="dl-wm-mark" aria-hidden="true">{{ brand_mark('dl-hero-mark') }}</span>
-          <span class="dl-wm-word" aria-hidden="true"><span class="dl-ch"><span>i</span></span><span class="dl-ch"><span>s</span></span><span class="dl-ch"><span>c</span></span><span class="dl-ch"><span>e</span></span><span class="dl-ch"><span>r</span></span><span class="dl-ch"><span>n</span></span></span>
+          <span class="dl-wm-word" aria-hidden="true">Discern</span>
         </h1>
         <p class="dl-hero-lead dl-in dl-in-1">{{ t('landing.lead') }}</p>
         <div class="dl-hero-cta dl-in dl-in-2">
@@ -74,32 +64,42 @@
         </div>
       </div>
 
-      <div class="dl-readout dl-in dl-in-3" data-dl-readout data-active-call="R">
-        <div class="dl-ro-top">
-          <div class="dl-ro-tabs" role="tablist" aria-label="{{ t('landing.select_outcome') }}">
-            <span class="dl-ro-thumb" aria-hidden="true"></span>
-            {% for code in calls %}
-            <button type="button" role="tab" class="dl-ro-tab dl-tab-{{ code }}" data-dl-call-btn="{{ code }}" id="dl-tab-{{ code }}" aria-controls="dl-panel-{{ code }}" aria-selected="{{ 'true' if code == 'R' else 'false' }}"{% if code != 'R' %} tabindex="-1"{% endif %}>
-              {{ call_icon(code, 15) }}<span>{{ t('call.' ~ code) }}</span>
+      <figure class="dl-instrument dl-in dl-in-3" aria-describedby="dl-reader-desc">
+        <div class="dl-stage" aria-hidden="true">
+          <canvas class="dl-reads" data-dl-reads></canvas>
+          <div class="dl-hero-fade"></div>
+          <div class="dl-rhead" data-dl-head data-call="R">
+            <span class="dl-rhead-chip" data-dl-chip>{{ call_icon('R', 14) }}<b data-dl-chip-label>{{ t('call.R') }}</b></span>
+            <span class="dl-rhead-line"></span>
+          </div>
+        </div>
+        <div class="dl-readout" data-dl-readout data-active-call="R">
+          <div class="dl-ro-top" hidden>
+            <div class="dl-ro-tabs" role="tablist" aria-label="{{ t('landing.select_outcome') }}">
+              <span class="dl-ro-thumb" aria-hidden="true"></span>
+              {% for code in calls %}
+              <button type="button" role="tab" class="dl-ro-tab dl-tab-{{ code }}" data-dl-call-btn="{{ code }}" id="dl-tab-{{ code }}" aria-controls="dl-panel-{{ code }}" aria-selected="{{ 'true' if code == 'R' else 'false' }}"{% if code != 'R' %} tabindex="-1"{% endif %}>
+                {{ call_icon(code, 15) }}<span>{{ t('call.' ~ code) }}</span>
+              </button>
+              {% endfor %}
+            </div>
+            <button type="button" class="dl-ro-pause" data-dl-pause data-label-pause="{{ t('landing.autoplay_pause') }}" data-label-play="{{ t('landing.autoplay_play') }}" aria-label="{{ t('landing.autoplay_pause') }}" hidden>
+              <svg class="dl-ico-pause" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="3" y="2.5" width="3.4" height="11" rx="1"/><rect x="9.6" y="2.5" width="3.4" height="11" rx="1"/></svg>
+              <svg class="dl-ico-play" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M4 2.6v10.8a.6.6 0 0 0 .9.5l8.6-5.4a.6.6 0 0 0 0-1L4.9 2.1a.6.6 0 0 0-.9.5z"/></svg>
             </button>
+          </div>
+          <div class="dl-ro-body">
+            {% for code in calls %}
+            <p class="dl-ro-panel" role="tabpanel" id="dl-panel-{{ code }}" aria-labelledby="dl-tab-{{ code }}" data-dl-readout-panel="{{ code }}"{% if code != 'R' %} hidden{% endif %}>{{ t('landing.hero.' ~ code) }}</p>
             {% endfor %}
           </div>
-          <button type="button" class="dl-ro-pause" data-dl-pause aria-pressed="false" data-label-pause="{{ t('landing.autoplay_pause') }}" data-label-play="{{ t('landing.autoplay_play') }}" aria-label="{{ t('landing.autoplay_pause') }}">
-            <svg class="dl-ico-pause" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="3" y="2.5" width="3.4" height="11" rx="1"/><rect x="9.6" y="2.5" width="3.4" height="11" rx="1"/></svg>
-            <svg class="dl-ico-play" viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M4 2.6v10.8a.6.6 0 0 0 .9.5l8.6-5.4a.6.6 0 0 0 0-1L4.9 2.1a.6.6 0 0 0-.9.5z"/></svg>
-          </button>
+          <span class="dl-ro-timer" aria-hidden="true" hidden><span data-dl-timer></span></span>
         </div>
-        <div class="dl-ro-body">
-          {% for code in calls %}
-          <p class="dl-ro-panel" role="tabpanel" id="dl-panel-{{ code }}" aria-labelledby="dl-tab-{{ code }}" data-dl-readout-panel="{{ code }}"{% if code != 'R' %} hidden{% endif %}>{{ t('landing.hero.' ~ code) }}</p>
-          {% endfor %}
-        </div>
-        <span class="dl-ro-timer" aria-hidden="true" data-dl-timer></span>
-      </div>
+        <figcaption class="dl-reader-caption">{{ t('landing.reader_caption') }}</figcaption>
+      </figure>
     </div>
 
     <div class="dl-wrap dl-hero-foot">
-      <p class="dl-reader-caption" id="dl-reader-caption">{{ t('landing.reader_caption') }}</p>
       <a class="dl-scroll-cue" href="#what-discern-does">
         <span>{{ t('landing.scroll_hint') }}</span>
         <i class="dl-scroll-line" aria-hidden="true"></i>
@@ -369,7 +369,7 @@
     </div>
   </section>
 
-  <!-- ============ 6. FOOTER: the mark, cropped by the page edge ============ -->
+  <!-- ============ 6. FOOTER: sign in ============ -->
   <footer id="start" class="dl-footer" data-dl-section="start" data-dl-footer>
     <div class="dl-gridlayer dl-gridlayer-foot" aria-hidden="true"><i class="dl-gl-base"></i></div>
     <div class="dl-wrap dl-foot-top">
@@ -384,25 +384,6 @@
         </a>
         <p class="dl-close-note"><i class="dl-led" aria-hidden="true"></i>{{ t('landing.footer_offline') }}</p>
       </div>
-    </div>
-
-    <div class="dl-wrap dl-foot-meta">
-      <a class="dl-foot-brand" href="/" aria-label="{{ t('base.brand_label') }}">
-        <img src="{{ asset_url('discern.svg') }}" width="34" height="34" alt="">
-        <span>Discern</span>
-      </a>
-      <p class="dl-foot-lead">{{ t('landing.lead') }}</p>
-      <div class="dl-foot-links">
-        <div class="dl-foot-lang" role="group" aria-label="{{ t('base.language') }}">
-          {% for code, info in languages.items() %}<a href="/language/{{ code }}?next={{ lang_next|urlencode }}" lang="{{ code }}" hreflang="{{ code }}"{% if code == lang %} aria-current="true"{% endif %}>{{ info.name }}</a>{% endfor %}
-        </div>
-        <a class="dl-foot-login" href="/login">{{ t('nav.login') }}</a>
-      </div>
-    </div>
-
-    <div class="dl-monument" aria-hidden="true" data-dl-monument>
-      {{ brand_mark('dl-monument-mark') }}
-      <canvas class="dl-ticker" data-dl-ticker></canvas>
     </div>
   </footer>
 </div>
