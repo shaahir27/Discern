@@ -106,6 +106,76 @@ def test_the_audit_page_filters_pages_and_refuses_odd_filters(lab):
     assert admin.get("/admin/audit?page=0", headers=HTML).status_code == 422
 
 
+def test_batch_audit_sample_ids_are_collapsed_without_losing_details(lab):
+    admin = lab.login("admin")
+    sample_ids = [f"BATCH-{i:03d}" for i in range(100)]
+    detail = {"created": len(sample_ids), "rescored": 0, "locked_reviewed": 0, "sample_ids": sample_ids}
+    lab.ctx.store.add_audit("probe", "technician", "sample_ingest", "ok", detail)
+    lab.ctx.store.add_audit("probe", "technician", "sample_ingest", "ok", {"created": 1, "sample_ids": ["SINGLE-1"]})
+    for lang in ("en", "te", "hi"):
+        admin.cookies.set(COOKIE, lang)
+        response = admin.get("/admin/audit?action=sample_ingest", headers=HTML)
+        assert response.status_code == 200
+        disclosure = re.search(r'<details class="audit-sample-ids">(.*?)</details>', response.text, re.DOTALL)
+        assert disclosure is not None
+        assert catalog(lang)["audit.view_sample_ids"].format(count=len(sample_ids)) in disclosure[1]
+        assert all(f"<li>{sample_id}</li>" in disclosure[1] for sample_id in sample_ids)
+        assert "<dd>SINGLE-1</dd>" in response.text
+    assert detail in [row["detail"] for row in lab.ctx.store.list_audit(action="sample_ingest")[0]]
+    assert lab.ctx.store.verify_audit()["ok"]
+
+
+def test_audit_search_finds_uploaded_sample_ids_and_review_entries(lab):
+    tech = lab.login("technician")
+    admin = lab.login("admin")
+    # Check the final ID of a CSV batch beyond the old audit detail limit.
+    csv = "sample_id,gene,mutation,frs\n" + "".join(f"SEARCH-{i:03d},pepQ,G197R,1.0\n" for i in range(201))
+    uploaded = tech.post("/queue", data={"csv": csv, "filename": "search.csv"}, headers=HTML)
+    assert uploaded.status_code == 200
+    reviewer = lab.login("reviewer")
+    assert reviewer.post("/api/lab/samples/SEARCH-200/review", json={"decision": "accept", "reason": "checked fully"}).status_code == 200
+    for i in range(55):
+        lab.ctx.store.add_audit("probe", "technician", "sample_ingest", "ok", {"sample_ids": [f"OTHER-{i}"]})
+    lab.ctx.store.add_audit("probe", "admin", "user_update", "ok", {"target": "SEARCH-200"})
+
+    query = {"sample_id": "search-200", "action": "sample_ingest"}
+    response = admin.get("/admin/audit", params=query, headers=HTML)
+    assert response.status_code == 200
+    assert 'name="sample_id" value="search-200"' in response.text
+    assert '<details class="audit-sample-ids" open>' in response.text
+    assert response.text.index('<li class="audit-sample-match">SEARCH-200</li>') < response.text.index("<li>SEARCH-000</li>")
+    assert "OTHER-" not in response.text
+    assert outcome_cells(response.text) == [catalog("en")["out.sample_ingest.ok"]]
+
+    params = {"sample_id": "h-200", "limit": 1}
+    first = admin.get("/api/admin/audit", params=params).json()
+    second = admin.get("/api/admin/audit", params={**params, "offset": 1}).json()
+    assert first["total"] == second["total"] == 2
+    assert first["entries"][0]["detail"]["sample_id"] == "SEARCH-200"
+    assert second["entries"][0]["detail"]["sample_ids"][-1] == "SEARCH-200"
+    assert tech.get("/admin/audit", params=query, headers=HTML).status_code == 403
+    assert tech.get("/api/admin/audit", params=query).status_code == 403
+    assert admin.get("/admin/audit?sample_id=bad%20id", headers=HTML).status_code == 422
+    assert catalog("en")["audit.none"] in admin.get("/admin/audit?sample_id=ABSENT", headers=HTML).text
+    assert lab.ctx.store.verify_audit()["ok"]
+
+
+def test_audit_search_retains_filters_in_pagination(lab):
+    admin = lab.login("admin")
+    for i in range(51):
+        lab.ctx.store.add_audit("probe", "technician", "sample_ingest", "ok", {"sample_ids": [f"BATCH-{i:03d}"]})
+    params = {"sample_id": "batch", "action": "sample_ingest"}
+    first = admin.get("/admin/audit", params=params, headers=HTML)
+    assert first.status_code == 200
+    assert '/admin/audit?page=2&amp;action=sample_ingest&amp;sample_id=batch' in first.text
+    assert "<dd>BATCH-000</dd>" not in first.text
+    second = admin.get("/admin/audit", params={**params, "page": 2}, headers=HTML)
+    assert second.status_code == 200
+    assert '<dd>BATCH-000</dd>' in second.text
+    assert '/admin/audit?page=1&amp;action=sample_ingest&amp;sample_id=batch' in second.text
+    assert admin.get("/admin/audit?action=&sample_id=batch", headers=HTML).status_code == 200
+
+
 # every operation the app writes to the audit log: (action, outcome, the reason kept in its detail, if any)
 AUDITED = [("login", "success", None), ("login", "failure", "bad_credentials"), ("login", "failure", "disabled"),
            ("logout", "ok", None), ("csrf_blocked", "refused", None), ("access_denied", "forbidden", None),

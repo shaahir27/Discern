@@ -632,3 +632,23 @@ Plan and pass marks were locked in D039 before the timing script was run. All fo
 The suite took 13 minutes 42 seconds this time because the laptop was heavily loaded (OneDrive was syncing the folder); the same suite without the 7 new tests took 2 minutes 34 seconds earlier the same day. The 7 new tests (`tests/test_nfr_scripts.py`) take about 23 seconds on their own. Ruff is clean on the files touched. No model, threshold, catalogue or `results/` file was touched.
 
 Not done here: a `docker-compose.yml` and building the Docker image (Docker is not installed on this laptop), running `serve.sh` on macOS or Linux (its syntax was checked with `sh -n` only), and a CI workflow.
+
+### Compact audit batch details
+
+Batch sample IDs open from a count-labelled disclosure in the audit table. The list has a bounded height, and the stored audit details and verification chain retain their existing behaviour. The new disclosure text is available in English, Telugu and Hindi (draft translations).
+
+```text
+14/14 acceptance tests passed.
+51 passed in 9.16s (admin and i18n tests)
+All checks passed! (Ruff on the changed test)
+```
+
+### Audit sample-ID search
+
+The admin audit log searches recorded sample IDs by case-insensitive substring, including the IDs inside encrypted batch details. Filtering precedes pagination, and the action filter can be combined with the search. Matching batches open with matching IDs at the top. New uploads record every sample ID, including those beyond the previous 200-ID limit. Older audit entries retain the IDs originally recorded. Regression tests exercised a signed-in CSV upload with 201 samples, review entries, search across pages, role checks and the intact audit chain. The new text is available in English, Telugu and Hindi (draft translations).
+
+```text
+14/14 acceptance tests passed.
+221 passed in 40.43s (admin, i18n, lab workflow and security tests)
+All checks passed! (Ruff on the changed Python files)
+```

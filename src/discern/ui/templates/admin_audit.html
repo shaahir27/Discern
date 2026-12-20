@@ -39,16 +39,20 @@
     <h2 id="entries-title">{{ t('audit.entries', total=total) }}</h2>
     <form method="get" action="/admin/audit" class="audit-filter">
       <div class="field">
+        <label for="sample-id-search">{{ t('audit.search_sample_ids') }}</label>
+        <input type="search" class="lab-input" id="sample-id-search" name="sample_id" value="{{ sample_search }}" maxlength="64" autocomplete="off">
+      </div>
+      <div class="field">
         <label for="action">{{ t('audit.filter_label') }}</label>
-        <select id="action" name="action" required>
-          <option value="" disabled{% if not action %} selected{% endif %}>{{ t('audit.choose_action') }}</option>
+        <select id="action" name="action">
+          <option value=""{% if not action %} selected{% endif %}>{{ t('audit.all_actions') }}</option>
           {% for key in actions %}
           <option value="{{ key }}"{% if key == action %} selected{% endif %}>{{ t.opt('act.' ~ key, key)|replace('_', ' ') }}</option>
           {% endfor %}
         </select>
       </div>
       <button type="submit" class="secondary">{{ t('audit.filter') }}</button>
-      {% if action %}<a href="/admin/audit" class="audit-clear">{{ t('audit.clear') }}</a>{% endif %}
+      {% if action or sample_search %}<a href="/admin/audit" class="audit-clear">{{ t('audit.clear') }}</a>{% endif %}
     </form>
   </div>
   <ul class="outcome-key" aria-label="{{ t('audit.tone_key') }}">
@@ -81,7 +85,28 @@
           <td role="cell" class="audit-detail">
             <span class="admin-cell-label" aria-hidden="true">{{ t('audit.details') }}</span>
             {% if r.detail %}
-            <dl lang="en">{% for k, v in r.detail.items() %}<div><dt>{{ k|replace('_', ' ') }}</dt><dd>{{ '—' if v is none else v if v is not iterable or v is string else v|join(", ") }}</dd></div>{% endfor %}</dl>
+            <dl lang="en">
+              {% for k, v in r.detail.items() %}
+                {% if k == 'sample_ids' and v is sequence and v is not string and v is not mapping and v|length > 1 %}
+                  <div class="audit-sample-group">
+                    <dt class="sr-only">{{ k|replace('_', ' ') }}</dt>
+                    <dd>
+                      <details class="audit-sample-ids"{% if sample_search %} open{% endif %}>
+                        <summary lang="{{ lang }}">{{ t('audit.view_sample_ids', count=v|length) }}</summary>
+                        <ul tabindex="0">
+                          {% if sample_search %}
+                            {% for sample_id in v if sample_search|lower in sample_id|lower %}<li class="audit-sample-match">{{ sample_id }}</li>{% endfor %}
+                          {% endif %}
+                          {% for sample_id in v if not sample_search or sample_search|lower not in sample_id|lower %}<li>{{ sample_id }}</li>{% endfor %}
+                        </ul>
+                      </details>
+                    </dd>
+                  </div>
+                {% else %}
+                  <div><dt>{{ k|replace('_', ' ') }}</dt><dd>{{ '—' if v is none else v if v is not iterable or v is string else v|join(", ") }}</dd></div>
+                {% endif %}
+              {% endfor %}
+            </dl>
             {% else %}—{% endif %}
           </td>
         </tr>
@@ -93,8 +118,8 @@
   </div>
   {% if page > 1 or page * per_page < total %}
   <nav class="tabs audit-pager" aria-label="{{ t('audit.pages') }}">
-    {% if page > 1 %}<a href="/admin/audit?page={{ page - 1 }}{% if action %}&amp;action={{ action|urlencode }}{% endif %}">{{ t('audit.newer') }}</a>{% endif %}
-    {% if page * per_page < total %}<a href="/admin/audit?page={{ page + 1 }}{% if action %}&amp;action={{ action|urlencode }}{% endif %}">{{ t('audit.older') }}</a>{% endif %}
+    {% if page > 1 %}<a href="/admin/audit?page={{ page - 1 }}{% if action %}&amp;action={{ action|urlencode }}{% endif %}{% if sample_search %}&amp;sample_id={{ sample_search|urlencode }}{% endif %}">{{ t('audit.newer') }}</a>{% endif %}
+    {% if page * per_page < total %}<a href="/admin/audit?page={{ page + 1 }}{% if action %}&amp;action={{ action|urlencode }}{% endif %}{% if sample_search %}&amp;sample_id={{ sample_search|urlencode }}{% endif %}">{{ t('audit.older') }}</a>{% endif %}
   </nav>
   {% endif %}
 </section>

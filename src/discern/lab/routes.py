@@ -32,6 +32,7 @@ MAX_JSON_BYTES = 8 * 1024 * 1024
 # pydantic treats `pattern` as a search, so it must be anchored or "a b" would pass because "a" matches
 SAMPLE_PATH = Path(pattern=f"^{SAMPLE_ID.pattern}$", description="Sample ID")
 PREVALENCE = Query(None, ge=0.001, le=0.5)
+AUDIT_SAMPLE_SEARCH = Query("", pattern=r"^[A-Za-z0-9_.-]{0,64}$")
 TECH, REVIEWER, ADMIN = (Depends(require_role(r)) for r in ROLES)
 
 
@@ -284,9 +285,10 @@ def register(app: FastAPI, *, render: Callable, get_predictor: Callable, score_u
     @app.get("/api/admin/audit")
     def api_audit(request: Request, limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0, le=1_000_000),
                   action: str | None = Query(None, pattern=r"^[a-z_]{1,40}$"),
-                  username: str | None = Query(None, max_length=64), admin: User | None = ADMIN) -> dict:
+                  username: str | None = Query(None, max_length=64), sample_id: str = AUDIT_SAMPLE_SEARCH,
+                  admin: User | None = ADMIN) -> dict:
         ctx = store_ctx(request)
-        rows, total = ctx.store.list_audit(limit, offset, action, username)
+        rows, total = ctx.store.list_audit(limit, offset, action, username, sample_id=sample_id)
         ctx.audit(admin.username if admin else "system", admin.role if admin else "-", "audit_view", "ok")
         return {"total": total, "entries": rows, "banner": BANNER}
 
@@ -343,15 +345,15 @@ def register(app: FastAPI, *, render: Callable, get_predictor: Callable, score_u
         return users_page(request, notice={"key": "users.updated", "name": username})
 
     @app.get("/admin/audit")
-    def admin_audit(request: Request, page: int = Query(1, ge=1, le=100_000), action: str | None = Query(None, pattern=r"^[a-z_]{1,40}$"),
-                    admin: User | None = ADMIN) -> Response:
+    def admin_audit(request: Request, page: int = Query(1, ge=1, le=100_000), action: str | None = Query(None, pattern=r"^[a-z_]{0,40}$"),
+                    sample_id: str = AUDIT_SAMPLE_SEARCH, admin: User | None = ADMIN) -> Response:
         ctx = store_ctx(request)
         per_page = 50
-        rows, total = ctx.store.list_audit(per_page, (page - 1) * per_page, action)
+        rows, total = ctx.store.list_audit(per_page, (page - 1) * per_page, action, sample_id=sample_id)
         actions = ctx.store.audit_actions()
         if action and action not in actions:
             actions.append(action)
         verdict = ctx.store.verify_audit()
         ctx.audit(admin.username if admin else "system", admin.role if admin else "-", "audit_view", "ok")
         return render(request, "admin_audit", title="Audit log", active="admin-audit", rows=rows, total=total, page=page,
-                      per_page=per_page, action=action or "", actions=actions, verdict=verdict)
+                      per_page=per_page, action=action or "", actions=actions, verdict=verdict, sample_search=sample_id)

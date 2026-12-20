@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added case-insensitive sample-ID search across the audit log, including combined action filters, highlighted matches inside batches, and search-aware pagination. New uploads record all sample IDs in the encrypted audit entry.
+
+- Collapsed batch sample IDs in the audit log behind a count-labelled disclosure, with a bounded list for review.
+
 - Used the standalone Discern mark in the shared header, favicon, and README.
 
 - Reframed the landing hero around the Discern wordmark and a unified demonstration. The title and sign-in action are visible during the introduction, and the playback clock drives the progress bar. Removed the secondary footer band with its repeated links, standalone mark, and sequence strip.

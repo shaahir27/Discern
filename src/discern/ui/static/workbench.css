@@ -558,7 +558,7 @@
   gap: 12px;
 }
 .admin-toolbar h2 { padding-block-end: 8px; }
-.audit-filter { width: min(100%, 25rem); }
+.audit-filter { width: min(100%, 43rem); }
 .audit-filter .field { flex: 1 1 10rem; width: auto; min-width: min(100%, 10.5rem); }
 .audit-clear { display: inline-flex; align-items: center; min-height: 44px; }
 .audit-heading {
@@ -608,6 +608,21 @@
 .audit-detail dl div { display: flex; gap: 3px 8px; flex-wrap: wrap; }
 .audit-detail dt { color: var(--muted); font-size: .81rem; }
 .audit-detail dd { margin: 0; }
+.audit-detail dl .audit-sample-group { grid-column: 1 / -1; display: block; min-width: 0; }
+.audit-sample-ids summary { color: var(--accent); font-size: .85rem; }
+.audit-sample-ids ul {
+  max-height: 10rem;
+  overflow: auto;
+  margin: 5px 0 0;
+  padding: 6px 10px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  font-size: .82rem;
+}
+.audit-sample-ids li { overflow-wrap: anywhere; padding-block: 2px; }
+.audit-sample-ids .audit-sample-match { background: var(--accent-soft); color: var(--accent); font-weight: 650; border-radius: 3px; }
 .admin-cell-label { display: none; }
 .audit-pager { margin-top: 10px; }
 

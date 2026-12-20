@@ -222,24 +222,41 @@ class LabStore:
             self._append_audit(con, username, role, action, outcome, detail)
 
     def list_audit(self, limit: int = 100, offset: int = 0, action: str | None = None,
-                   username: str | None = None) -> tuple[list[dict], int]:
+                   username: str | None = None, sample_id: str = "") -> tuple[list[dict], int]:
+        needle = sample_id.casefold()
         where, args = [], []
         for column, value in (("action", action), ("username", username)):
             if value:
                 where.append(f"{column} = ?")
                 args.append(value)
+        if needle:
+            where.append("detail IS NOT NULL")
         clause = f" WHERE {' AND '.join(where)}" if where else ""
-        with self._read() as con:
-            total = int(con.execute(f"SELECT COUNT(*) FROM audit{clause}", args).fetchone()[0])
-            rows = con.execute(f"SELECT * FROM audit{clause} ORDER BY id DESC LIMIT ? OFFSET ?", (*args, limit, offset)).fetchall()
+        query = f"SELECT * FROM audit{clause} ORDER BY id DESC"
         out = []
-        for r in rows:
-            try:
-                detail = self.vault.open_json(r["detail"], "audit") if r["detail"] else {}
-            except VaultError:
-                detail = {"error": "unreadable"}
-            out.append({"id": r["id"], "ts": r["ts"], "username": r["username"], "role": r["role"],
-                        "action": r["action"], "outcome": r["outcome"], "detail": detail})
+        with self._read() as con:
+            if needle:
+                # Sample IDs are encrypted in the audit detail. Filter before applying pagination.
+                total = 0
+                rows = con.execute(query, args)
+            else:
+                total = int(con.execute(f"SELECT COUNT(*) FROM audit{clause}", args).fetchone()[0])
+                rows = con.execute(f"{query} LIMIT ? OFFSET ?", (*args, limit, offset))
+            for r in rows:
+                try:
+                    detail = self.vault.open_json(r["detail"], "audit") if r["detail"] else {}
+                except VaultError:
+                    detail = {"error": "unreadable"}
+                if needle:
+                    batch_ids = detail.get("sample_ids", [])
+                    ids = [detail.get("sample_id"), *(batch_ids if isinstance(batch_ids, list) else [])]
+                    if not any(isinstance(sid, str) and needle in sid.casefold() for sid in ids):
+                        continue
+                    total += 1
+                    if total <= offset or len(out) >= limit:
+                        continue
+                out.append({"id": r["id"], "ts": r["ts"], "username": r["username"], "role": r["role"],
+                            "action": r["action"], "outcome": r["outcome"], "detail": detail})
         return out, total
 
     def audit_actions(self) -> list[str]:

@@ -64,7 +64,7 @@ def ingest(ctx: SecurityContext, user: User | None, records: dict[str, dict], as
             outcome = "locked_reviewed"
         results.append({"sample_id": sample_id, "outcome": outcome, "call": snap["call"]})
     counts = {k: sum(r["outcome"] == k for r in results) for k in ("created", "rescored", "locked_reviewed")}
-    ctx.audit(actor, user.role if user else "-", "sample_ingest", "ok", {**counts, "sample_ids": [r["sample_id"] for r in results][:200]})
+    ctx.audit(actor, user.role if user else "-", "sample_ingest", "ok", {**counts, "sample_ids": [r["sample_id"] for r in results]})
     return results
 
 
