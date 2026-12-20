@@ -21,3 +21,8 @@ data/lab/
 .env.*
 !.env.example
 Discern - Offline Bedaquiline Resistance Classifier.html
+
+# coverage run output (the summary in docs/evidence/nfr is what is kept)
+.coverage
+coverage.json
+htmlcov/

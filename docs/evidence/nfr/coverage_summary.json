@@ -1,0 +1,87 @@
+{
+  "what": "Statement coverage of the test suite over all of src/discern (NFR check 2)",
+  "pass_mark_percent": 60.0,
+  "total": {
+    "files": 56,
+    "statements": 5271,
+    "covered": 4474,
+    "percent": 84.9,
+    "meets_pass_mark": true
+  },
+  "phase2_packages": {
+    "lab (R3, R4)": {
+      "files": 12,
+      "statements": 1063,
+      "covered": 1047,
+      "percent": 98.5
+    },
+    "api (web app and API)": {
+      "files": 3,
+      "statements": 557,
+      "covered": 523,
+      "percent": 93.9
+    },
+    "i18n (R5)": {
+      "files": 1,
+      "statements": 51,
+      "covered": 50,
+      "percent": 98.0
+    },
+    "vcf (R1)": {
+      "files": 1,
+      "statements": 264,
+      "covered": 238,
+      "percent": 90.2
+    },
+    "Phase-2 subtotal": {
+      "files": 17,
+      "statements": 1935,
+      "covered": 1858,
+      "percent": 96.0
+    }
+  },
+  "least_covered_files": [
+    {
+      "file": "src/discern/cli.py",
+      "percent": 0.0,
+      "statements": 41
+    },
+    {
+      "file": "src/discern/conformal.py",
+      "percent": 0.0,
+      "statements": 69
+    },
+    {
+      "file": "src/discern/metrics.py",
+      "percent": 0.0,
+      "statements": 25
+    },
+    {
+      "file": "src/discern/prep.py",
+      "percent": 0.0,
+      "statements": 44
+    },
+    {
+      "file": "src/discern/splits.py",
+      "percent": 0.0,
+      "statements": 22
+    },
+    {
+      "file": "src/discern/results_io.py",
+      "percent": 17.6,
+      "statements": 262
+    },
+    {
+      "file": "src/discern/runner.py",
+      "percent": 21.2,
+      "statements": 52
+    },
+    {
+      "file": "src/discern/shrinkage.py",
+      "percent": 44.4,
+      "statements": 45
+    }
+  ],
+  "coverage_tool": "7.17.5",
+  "generated_utc": "2026-12-20T03:36:58+00:00"
+}
