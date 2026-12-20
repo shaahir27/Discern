@@ -1,0 +1,85 @@
+%%{init: {"theme": "neutral", "flowchart": {"wrappingWidth": 330}}}%%
+flowchart TD
+    BROWSER["<b>Browser interface</b> (ui/templates, i18n/)<br/>English, Telugu and Hindi, with a switch<br/>Alerts shown as icon, colour and word, with a buzzer and spoken voice<br/>5-step first-run guide; works on a 360 px phone screen"]
+    PROG["<b>Programs</b>: REST API<br/>/predict, /batch, /api/lab/...<br/>with a Bearer token"]
+    CMD["<b>Command line</b><br/>discern replay, batch, eval, verify<br/>(local, no web server)"]
+
+    subgraph GATE["Security layer (login on, the default): every web request passes these checks in order (lab/ratelimit.py, lab/auth.py, lab/schemas.py)"]
+        direction LR
+        RL["<b>1. Rate limit</b> per client<br/>sign-in, scoring and saving, and other<br/>requests each have a limit<br/>too many: 429 with Retry-After"]
+        SI["<b>2. Signed in?</b> session cookie or token<br/>open without it: landing page, login,<br/>health check, language switch<br/>otherwise 401; a browser is sent to login"]
+        RO["<b>3. Role and same-site check</b><br/>technician, reviewer or admin<br/>wrong role: 403; cross-site form post: 403<br/>both are written to the audit log"]
+        VAL["<b>4. Strict input validation</b><br/>unknown fields refused<br/>rejected input is<br/>not echoed back"]
+        RL --> SI --> RO --> VAL
+    end
+
+    subgraph INTAKE["Intake: paste or upload a variant table or a VCF"]
+        direction LR
+        IMP["<b>Detect and read</b><br/>CSV, TSV or VCF<br/>(importers.py, vcf.py)"]
+        QC["<b>Quality checks and variant grammar</b><br/>unknown or invalid rows are flagged<br/>(quality.py, grammar.py)"]
+        IMP --> QC
+    end
+
+    subgraph CORE["Offline scoring core: runs on a CPU, nothing leaves this computer"]
+        direction TB
+        FROZEN["<b>Read-only, loaded at start-up</b><br/>models/ (model, catalogue, evidence tables)<br/>results/ (saved cross-validation records); config.yaml"]
+        subgraph ENGINE["Predictor (decision.py)"]
+            direction LR
+            TA["<b>Tier A: the catalogue decides the call</b><br/>Resistant, Susceptible or Send for lab test<br/>(catalogue.py, mechanism.py)"]
+            EV["<b>Evidence card</b> for each variant<br/>(evidence.py)"]
+            TB["<b>Tier B: probability, queue rank, warnings</b><br/>calibrated model; never changes the call<br/>(features.py, model.py, prevalence.py)"]
+            TA ~~~ EV ~~~ TB
+        end
+        REPLAY["<b>Replay lane</b><br/>saved held-out records<br/>from cross-validation<br/>(research.py)"]
+        FROZEN -.-> ENGINE
+        FROZEN -.-> REPLAY
+    end
+
+    RESULT["<b>Result</b> (page or JSON): the call, the probability at the lab's prevalence, evidence and warnings<br/>The research-use banner is on every page, report and response"]
+
+    subgraph LAB["Lab workspace: samples saved from signed-in uploads (lab/service.py, lab/routes.py)"]
+        direction LR
+        QUEUE["<b>Priority queue</b><br/>Send-for-lab-test samples<br/>ranked by probability"]
+        REVIEW["<b>Review</b> (reviewer or admin)<br/>accept the call, or override it with a reason<br/>the system call is never rewritten"]
+        PDF["<b>PDF lab report</b> (any signed-in role)<br/>one per sample, made offline with ReportLab<br/>includes the review history<br/>(lab/report_pdf.py)"]
+        QUEUE --> REVIEW
+        REVIEW ~~~ PDF
+    end
+
+    subgraph ADMIN["Administration: admin only"]
+        direction LR
+        USERS["<b>Users and roles</b><br/>create, change, disable<br/>passwords hashed with bcrypt<br/>(lab/passwords.py)"]
+        AUDV["<b>Audit log page</b><br/>read the log and<br/>run the tamper check"]
+        USERS ~~~ AUDV
+    end
+
+    subgraph STORE["Local storage: one SQLite file (lab/store.py, lab/crypto.py)"]
+        direction LR
+        KEYS["<b>.env key file</b>, kept out of git<br/>(lab/settings.py)<br/>secret key and data key<br/>the app will not start without them"]
+        DATA["<b>Samples and reviews</b><br/>sealed with AES-256-GCM<br/>sample IDs kept only as keyed hashes<br/>also: user accounts (bcrypt hashes)<br/>and revoked session tokens"]
+        AUDIT["<b>Audit log</b>: who, when, action, outcome<br/>logins, refusals, rate-limit hits, uploads,<br/>reviews, report downloads, user changes<br/>details sealed; each row chained to the<br/>one before with a keyed hash"]
+        KEYS -.->|"unlock"| DATA
+        DATA ~~~ AUDIT
+    end
+
+    BROWSER --> GATE
+    PROG --> GATE
+    GATE -->|"uploads"| INTAKE
+    GATE -.->|"replay a held-out record"| CORE
+    CMD -.->|"no login: local only"| CORE
+    INTAKE --> CORE
+    CORE --> RESULT
+    RESULT -->|"signed-in uploads are saved"| LAB
+    LAB <--> STORE
+    ADMIN <--> STORE
+
+    classDef client fill:#f1f5f9,stroke:#64748b,color:#0f172a;
+    classDef secure fill:#fffbeb,stroke:#b45309,color:#451a03;
+    classDef engine fill:#ecfdf5,stroke:#047857,color:#022c22;
+    classDef lab fill:#eff6ff,stroke:#1d4ed8,color:#172554;
+    classDef store fill:#f5f3ff,stroke:#6d28d9,color:#2e1065;
+    class BROWSER,PROG,CMD client;
+    class RL,SI,RO,VAL secure;
+    class IMP,QC,TA,TB,EV,REPLAY,RESULT engine;
+    class QUEUE,REVIEW,PDF,USERS,AUDV lab;
+    class DATA,AUDIT,KEYS,FROZEN store;

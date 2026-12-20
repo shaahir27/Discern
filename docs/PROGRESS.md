@@ -652,3 +652,13 @@ The admin audit log searches recorded sample IDs by case-insensitive substring, 
 221 passed in 40.43s (admin, i18n, lab workflow and security tests)
 All checks passed! (Ruff on the changed Python files)
 ```
+
+### One-page architecture diagram (README)
+
+The Phase-2 submission list asks for a README with a one-page architecture diagram. The README had a diagram of the scoring engine only, with no login, roles, lab workspace, storage, audit log or languages. A system-level diagram was added above it; the older one stays under "Inside the scoring engine".
+
+- Source: `docs/assets/architecture.mmd` (mermaid). The README block is a copy of it; GitHub draws it. Static `docs/assets/architecture.svg` and `docs/assets/architecture.png` were rendered from the same file with mermaid 11 in headless Edge (the SVG records the source hash).
+- Every file named in a box exists, and the claims were checked against the code. Three corrections came out of that check: some pages are open without login (landing, login, health, language switch), only samples, reviews and audit details are AES-sealed (accounts hold bcrypt hashes), and the PDF report can be made without a review.
+- Checked: the SVG parses as XML and shows all labels when loaded as an image; the PNG is 4238 x 3716 pixels.
+- `tests/test_architecture_diagram.py`: 10 tests. Changing the source makes three of them fail (README copy, a claim, the stale SVG), which was tried and then undone.
+- Documentation only. No model, threshold, catalogue or `results/` file was touched.

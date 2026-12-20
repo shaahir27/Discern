@@ -92,9 +92,122 @@ isolates are referred to culture instead of being called. Source: `results/appro
 
 ## Architecture
 
-The diagram below is the runtime, drawn from the actual code. Solid arrows are the live prediction
-path; dashed arrows are read-only loads at startup and the separate replay lane. The whole thing runs
-in one process, offline.
+### The whole system on one page
+
+Everything in one picture: the three ways in, the security checks, intake, the offline scoring core,
+the lab workspace, administration and local storage. Each box names the file that does the work.
+
+```mermaid
+%%{init: {"theme": "neutral", "flowchart": {"wrappingWidth": 330}}}%%
+flowchart TD
+    BROWSER["<b>Browser interface</b> (ui/templates, i18n/)<br/>English, Telugu and Hindi, with a switch<br/>Alerts shown as icon, colour and word, with a buzzer and spoken voice<br/>5-step first-run guide; works on a 360 px phone screen"]
+    PROG["<b>Programs</b>: REST API<br/>/predict, /batch, /api/lab/...<br/>with a Bearer token"]
+    CMD["<b>Command line</b><br/>discern replay, batch, eval, verify<br/>(local, no web server)"]
+
+    subgraph GATE["Security layer (login on, the default): every web request passes these checks in order (lab/ratelimit.py, lab/auth.py, lab/schemas.py)"]
+        direction LR
+        RL["<b>1. Rate limit</b> per client<br/>sign-in, scoring and saving, and other<br/>requests each have a limit<br/>too many: 429 with Retry-After"]
+        SI["<b>2. Signed in?</b> session cookie or token<br/>open without it: landing page, login,<br/>health check, language switch<br/>otherwise 401; a browser is sent to login"]
+        RO["<b>3. Role and same-site check</b><br/>technician, reviewer or admin<br/>wrong role: 403; cross-site form post: 403<br/>both are written to the audit log"]
+        VAL["<b>4. Strict input validation</b><br/>unknown fields refused<br/>rejected input is<br/>not echoed back"]
+        RL --> SI --> RO --> VAL
+    end
+
+    subgraph INTAKE["Intake: paste or upload a variant table or a VCF"]
+        direction LR
+        IMP["<b>Detect and read</b><br/>CSV, TSV or VCF<br/>(importers.py, vcf.py)"]
+        QC["<b>Quality checks and variant grammar</b><br/>unknown or invalid rows are flagged<br/>(quality.py, grammar.py)"]
+        IMP --> QC
+    end
+
+    subgraph CORE["Offline scoring core: runs on a CPU, nothing leaves this computer"]
+        direction TB
+        FROZEN["<b>Read-only, loaded at start-up</b><br/>models/ (model, catalogue, evidence tables)<br/>results/ (saved cross-validation records); config.yaml"]
+        subgraph ENGINE["Predictor (decision.py)"]
+            direction LR
+            TA["<b>Tier A: the catalogue decides the call</b><br/>Resistant, Susceptible or Send for lab test<br/>(catalogue.py, mechanism.py)"]
+            EV["<b>Evidence card</b> for each variant<br/>(evidence.py)"]
+            TB["<b>Tier B: probability, queue rank, warnings</b><br/>calibrated model; never changes the call<br/>(features.py, model.py, prevalence.py)"]
+            TA ~~~ EV ~~~ TB
+        end
+        REPLAY["<b>Replay lane</b><br/>saved held-out records<br/>from cross-validation<br/>(research.py)"]
+        FROZEN -.-> ENGINE
+        FROZEN -.-> REPLAY
+    end
+
+    RESULT["<b>Result</b> (page or JSON): the call, the probability at the lab's prevalence, evidence and warnings<br/>The research-use banner is on every page, report and response"]
+
+    subgraph LAB["Lab workspace: samples saved from signed-in uploads (lab/service.py, lab/routes.py)"]
+        direction LR
+        QUEUE["<b>Priority queue</b><br/>Send-for-lab-test samples<br/>ranked by probability"]
+        REVIEW["<b>Review</b> (reviewer or admin)<br/>accept the call, or override it with a reason<br/>the system call is never rewritten"]
+        PDF["<b>PDF lab report</b> (any signed-in role)<br/>one per sample, made offline with ReportLab<br/>includes the review history<br/>(lab/report_pdf.py)"]
+        QUEUE --> REVIEW
+        REVIEW ~~~ PDF
+    end
+
+    subgraph ADMIN["Administration: admin only"]
+        direction LR
+        USERS["<b>Users and roles</b><br/>create, change, disable<br/>passwords hashed with bcrypt<br/>(lab/passwords.py)"]
+        AUDV["<b>Audit log page</b><br/>read the log and<br/>run the tamper check"]
+        USERS ~~~ AUDV
+    end
+
+    subgraph STORE["Local storage: one SQLite file (lab/store.py, lab/crypto.py)"]
+        direction LR
+        KEYS["<b>.env key file</b>, kept out of git<br/>(lab/settings.py)<br/>secret key and data key<br/>the app will not start without them"]
+        DATA["<b>Samples and reviews</b><br/>sealed with AES-256-GCM<br/>sample IDs kept only as keyed hashes<br/>also: user accounts (bcrypt hashes)<br/>and revoked session tokens"]
+        AUDIT["<b>Audit log</b>: who, when, action, outcome<br/>logins, refusals, rate-limit hits, uploads,<br/>reviews, report downloads, user changes<br/>details sealed; each row chained to the<br/>one before with a keyed hash"]
+        KEYS -.->|"unlock"| DATA
+        DATA ~~~ AUDIT
+    end
+
+    BROWSER --> GATE
+    PROG --> GATE
+    GATE -->|"uploads"| INTAKE
+    GATE -.->|"replay a held-out record"| CORE
+    CMD -.->|"no login: local only"| CORE
+    INTAKE --> CORE
+    CORE --> RESULT
+    RESULT -->|"signed-in uploads are saved"| LAB
+    LAB <--> STORE
+    ADMIN <--> STORE
+
+    classDef client fill:#f1f5f9,stroke:#64748b,color:#0f172a;
+    classDef secure fill:#fffbeb,stroke:#b45309,color:#451a03;
+    classDef engine fill:#ecfdf5,stroke:#047857,color:#022c22;
+    classDef lab fill:#eff6ff,stroke:#1d4ed8,color:#172554;
+    classDef store fill:#f5f3ff,stroke:#6d28d9,color:#2e1065;
+    class BROWSER,PROG,CMD client;
+    class RL,SI,RO,VAL secure;
+    class IMP,QC,TA,TB,EV,REPLAY,RESULT engine;
+    class QUEUE,REVIEW,PDF,USERS,AUDV lab;
+    class DATA,AUDIT,KEYS,FROZEN store;
+```
+
+Static copies for slides and print, drawn from the same source ([`architecture.mmd`](docs/assets/architecture.mmd)):
+[SVG](docs/assets/architecture.svg) and [PNG](docs/assets/architecture.png).
+
+How to read it:
+
+- **Grey** boxes are the three ways in. The command line is local only, so it goes straight to the scoring core
+  and never touches the web security layer. Browser and program requests both pass the amber layer first.
+- **Amber** is the security layer, in order: rate limit, signed-in check, role and same-site check, strict input
+  validation. Refusals from steps 1 and 3 are written to the audit log.
+- **Green** is the offline scoring core. The catalogue (Tier A) decides the call; the model (Tier B) only adds a
+  probability, a queue rank and warnings, and never changes the call. Nothing leaves the computer.
+- **Blue** is the lab workspace (queue, review, PDF report) and the admin-only pages.
+- **Purple** is storage: one local SQLite file whose samples and reviews are sealed with AES-256-GCM, the key
+  file that unlocks it (kept out of git), and the audit log, whose rows are chained with a keyed hash so an edit
+  or a deleted row can be detected.
+- Solid arrows are the normal path. Dotted arrows are read-only loads, the replay of saved held-out records, and
+  the local-only command line.
+
+### Inside the scoring engine
+
+The diagram below zooms into the green boxes. It is the runtime, drawn from the actual code. Solid arrows are
+the live prediction path; dashed arrows are read-only loads at startup and the separate replay lane. The whole
+thing runs in one process, offline.
 
 ```mermaid
 flowchart TD
@@ -398,6 +511,7 @@ The least covered files are `cli.py` 0%, `conformal.py` 0%, `metrics.py` 0%, `pr
 - [Model card](docs/MODEL_CARD.md) — intended use, safety boundaries, evaluation, and limitations.
 - [Results compendium](docs/RESULTS.md) — the tables behind every number above.
 - [Glossary](docs/GLOSSARY.md) — the clinical-genomics terms used here.
+- [Architecture on one page](docs/assets/architecture.svg) — the whole system in one picture (source: [architecture.mmd](docs/assets/architecture.mmd); also [PNG](docs/assets/architecture.png)).
 - [Security and the lab workspace](docs/SECURITY.md) — roles, encryption, rate limits, the audit log and what is not claimed.
 - [Languages, alerts and phone screens](docs/I18N.md) — English, Telugu and Hindi, the sound alerts, the 360 px and
   Lighthouse checks, the first-run guide, and what is not claimed.
