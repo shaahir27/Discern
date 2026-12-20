@@ -3,10 +3,12 @@ from __future__ import annotations
 
 import re
 import sqlite3
+from html import unescape
 
 import pytest
 from lab_support import DATA_KEY, PROBE_SAMPLES, SECRET, USERS, FakeClock
 
+from discern.i18n import COOKIE, catalog
 from discern.lab.auth import enforce, require_role
 from discern.lab.context import SecurityContext
 from discern.lab.passwords import verify_password
@@ -102,6 +104,99 @@ def test_the_audit_page_filters_pages_and_refuses_odd_filters(lab):
     assert admin.get("/admin/audit?page=2", headers=HTML).status_code == 200
     assert admin.get("/admin/audit?action=x%3By", headers=HTML).status_code == 422
     assert admin.get("/admin/audit?page=0", headers=HTML).status_code == 422
+
+
+# every operation the app writes to the audit log: (action, outcome, the reason kept in its detail, if any)
+AUDITED = [("login", "success", None), ("login", "failure", "bad_credentials"), ("login", "failure", "disabled"),
+           ("logout", "ok", None), ("csrf_blocked", "refused", None), ("access_denied", "forbidden", None),
+           ("rate_limited", "refused", None), ("report_generate", "ok", None), ("user_create", "ok", None),
+           ("user_update", "ok", None), ("audit_view", "ok", None), ("audit_verify", "ok", None),
+           ("audit_verify", "broken", None), ("sample_ingest", "ok", None), ("review_accept", "ok", None),
+           ("review_override", "ok", None)]
+BARE_WORDS = {"ok", "success", "failure", "forbidden", "refused", "broken"}
+
+
+TONES = {("login", "failure"): "bad", ("csrf_blocked", "refused"): "bad", ("access_denied", "forbidden"): "bad",
+         ("rate_limited", "refused"): "bad", ("audit_verify", "broken"): "bad",
+         ("review_override", "ok"): "change", ("user_create", "ok"): "change", ("user_update", "ok"): "change",
+         ("audit_view", "ok"): "neutral", ("logout", "ok"): "neutral",
+         ("login", "success"): "good", ("report_generate", "ok"): "good", ("sample_ingest", "ok"): "good",
+         ("review_accept", "ok"): "good", ("audit_verify", "ok"): "good"}
+
+
+def outcome_badges(page: str) -> list[tuple[str, str, str]]:
+    """(colour group, icon path, text) of every badge in the Outcome column of the audit table, newest first."""
+    body = page.split("<tbody>")[1].split("</tbody>")[0]
+    found = re.findall(r'<span class="outcome outcome-(\w+)"><svg[^>]*><path d="([^"]+)"/></svg>([^<]*)</span>', body)
+    return [(tone, path, unescape(text)) for tone, path, text in found]
+
+
+def outcome_cells(page: str) -> list[str]:
+    """The text of the Outcome column of the audit table."""
+    return [text for _tone, _path, text in outcome_badges(page)]
+
+
+def write_every_kind_of_row(lab) -> None:
+    for action, outcome, why in AUDITED:
+        lab.ctx.store.add_audit("probe", "admin", action, outcome, {"reason": why} if why else None)
+
+
+def outcome_key(action: str, outcome: str, why: str | None) -> str:
+    return f"out.{action}.{outcome}" + (f".{why}" if why else "")
+
+
+def test_every_audited_operation_shows_a_plain_sentence_not_a_bare_outcome_word(lab):
+    admin = lab.login("admin")
+    write_every_kind_of_row(lab)
+    cells = outcome_cells(admin.get("/admin/audit", headers=HTML).text)
+    english = catalog("en")
+    for action, outcome, why in AUDITED:
+        key = outcome_key(action, outcome, why)
+        assert key in english, key
+        assert english[key] in cells, key
+    assert not [c for c in cells if c.lower() in BARE_WORDS], cells
+    stored = {(e["action"], e["outcome"]) for e in admin.get("/api/admin/audit?limit=500").json()["entries"]}
+    assert {(a, o) for a, o, _ in AUDITED} <= stored            # what is stored (and chained) is still the short word
+
+
+def test_outcomes_are_colour_coded_and_never_by_colour_alone(lab):
+    admin = lab.login("admin")
+    write_every_kind_of_row(lab)
+    page = admin.get("/admin/audit", headers=HTML).text
+    english = catalog("en")
+    by_text = {text: (tone, path) for tone, path, text in outcome_badges(page)}
+    for action, outcome, why in AUDITED:
+        tone, _path = by_text[english[outcome_key(action, outcome, why)]]
+        assert tone == TONES[(action, outcome)], (action, outcome, tone)
+    icons = {tone: path for tone, path, _text in outcome_badges(page)}
+    assert set(icons) == {"good", "bad", "change", "neutral"}
+    assert len(set(icons.values())) == 4                       # four different icon shapes, so colour is never the only cue
+    legend = page.split("<tbody>")[0]
+    for tone in icons:
+        assert f"outcome-{tone}" in legend                     # the colour key is printed above the table
+    for text in (english["audit.tone.good"], english["audit.tone.change"], english["audit.tone.bad"], english["audit.tone.neutral"]):
+        assert text in legend
+
+
+@pytest.mark.parametrize("lang", ["te", "hi"])
+def test_the_plain_outcome_sentences_also_exist_in_telugu_and_hindi(lab, lang):
+    admin = lab.login("admin")
+    admin.cookies.set(COOKIE, lang)
+    write_every_kind_of_row(lab)
+    cells = outcome_cells(admin.get("/admin/audit", headers=HTML).text)
+    words = catalog(lang)
+    for action, outcome, why in AUDITED:
+        key = outcome_key(action, outcome, why)
+        assert words[key] != catalog("en")[key] and words[key] in cells, key
+
+
+def test_an_unknown_operation_or_reason_falls_back_to_the_older_wording(lab):
+    admin = lab.login("admin")
+    lab.ctx.store.add_audit("probe", "admin", "login", "failure", {"reason": "something_new"})
+    lab.ctx.store.add_audit("probe", "admin", "mystery", "ok", None)
+    badges = outcome_badges(admin.get("/admin/audit", headers=HTML).text)
+    assert ("bad", "Sign-in failed") in [(tone, text) for tone, _path, text in badges]       # an unknown reason is still a failure
+    assert ("neutral", "ok") in [(tone, text) for tone, _path, text in badges]               # an unknown operation is grey, not green
 
 
 def test_unknown_samples_have_pages_that_say_so_and_bad_review_forms_are_refused(lab):

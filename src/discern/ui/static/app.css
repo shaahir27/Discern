@@ -1728,3 +1728,12 @@ a.tool-button { display: inline-flex; align-items: center; text-decoration: none
 .account-box .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-weight: 700; font-size: .95rem; }
 .account-box button { grid-column: 1 / -1; }
 .auth-card { max-width: 27rem; margin-inline: auto; padding-block: 8vh 4vh; }
+/* Audit log outcomes: icon shape + colour + words (the colours are the same AA tokens as the call badges) */
+.outcome { display: inline-flex; align-items: flex-start; gap: 6px; padding: 3px 8px; border: 1px solid transparent; border-radius: 4px; font-size: .8rem; font-weight: 650; line-height: 1.35; }
+.outcome .status-icon { margin-top: 2px; }
+td .outcome { min-width: 11rem; }
+.outcome-good { color: var(--status-s-text); background: var(--status-s-bg); border-color: var(--status-s-border); }
+.outcome-bad { color: var(--status-r-text); background: var(--status-r-bg); border-color: var(--status-r-border); }
+.outcome-change { color: var(--status-u-text); background: var(--status-u-bg); border-color: var(--status-u-border); }
+.outcome-neutral { color: var(--muted); background: var(--tint); border-color: var(--border); }
+.outcome-key { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 12px; padding: 0; list-style: none; }

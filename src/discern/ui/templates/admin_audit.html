@@ -1,6 +1,24 @@
 {% extends "base.html" %}
+{% from "macros.html" import outcome_icon %}
 {% block page_class %} admin-page{% endblock %}
 {% block content %}
+{#- The stored outcome ("ok", "forbidden") stays as it is, because it is sealed into the tamper chain. What this page shows
+    is a plain sentence for the operation: action + outcome + reason if there is one, then action + outcome, then the old word. -#}
+{% macro outcome_text(r) -%}
+  {%- set base = 'out.' ~ r.action ~ '.' ~ r.outcome -%}
+  {%- set why = r.detail.get('reason') -%}
+  {%- if why and t.has(base ~ '.' ~ why) -%}{{ t(base ~ '.' ~ why) }}
+  {%- elif t.has(base) -%}{{ t(base) }}
+  {%- else -%}{{ t.opt('out.' ~ r.outcome, r.outcome) }}{%- endif -%}
+{%- endmacro %}
+{#- The colour group of a row: red when it was refused or failed, amber when a person changed something, green when it was
+    done, grey for routine looking and signing out (and for anything this page does not know yet). -#}
+{% macro outcome_tone(r) -%}
+  {%- if r.outcome in ('failure', 'forbidden', 'refused', 'broken') -%}bad
+  {%- elif r.action in ('review_override', 'user_create', 'user_update') -%}change
+  {%- elif r.action in ('login', 'report_generate', 'sample_ingest', 'review_accept', 'audit_verify') -%}good
+  {%- else -%}neutral{%- endif -%}
+{%- endmacro %}
 <header class="page-heading audit-heading">
   <div>
     <h1>{{ t('nav.audit') }}</h1>
@@ -33,6 +51,12 @@
       {% if action %}<a href="/admin/audit" class="audit-clear">{{ t('audit.clear') }}</a>{% endif %}
     </form>
   </div>
+  <ul class="outcome-key" aria-label="{{ t('audit.tone_key') }}">
+    <li><span class="outcome outcome-good">{{ outcome_icon('good') }}{{ t('audit.tone.good') }}</span></li>
+    <li><span class="outcome outcome-change">{{ outcome_icon('change') }}{{ t('audit.tone.change') }}</span></li>
+    <li><span class="outcome outcome-bad">{{ outcome_icon('bad') }}{{ t('audit.tone.bad') }}</span></li>
+    <li><span class="outcome outcome-neutral">{{ outcome_icon('neutral') }}{{ t('audit.tone.neutral') }}</span></li>
+  </ul>
   <div class="table-scroll audit-table-frame">
     <table class="audit-table" role="table" aria-labelledby="entries-title">
       <thead><tr role="row"><th scope="col">{{ t('audit.when') }}</th><th scope="col">{{ t('col.user') }}</th><th scope="col">{{ t('audit.action') }}</th><th scope="col">{{ t('audit.outcome') }}</th><th scope="col">{{ t('audit.details') }}</th></tr></thead>
@@ -52,7 +76,7 @@
           <td role="cell"><span class="admin-cell-label" aria-hidden="true">{{ t('audit.action') }}</span><span title="{{ r.action }}">{{ t.opt('act.' ~ r.action, r.action)|replace('_', ' ')|capitalize }}</span></td>
           <td role="cell">
             <span class="admin-cell-label" aria-hidden="true">{{ t('audit.outcome') }}</span>
-            <span class="admin-status{% if r.outcome in ('success', 'ok') %} is-ok{% elif r.outcome in ('failure', 'refused', 'forbidden', 'broken') %} is-attention{% endif %}">{{ t.opt('out.' ~ r.outcome, r.outcome) }}</span>
+            {% set tone = outcome_tone(r) %}<span class="outcome outcome-{{ tone }}">{{ outcome_icon(tone) }}{{ outcome_text(r) }}</span>
           </td>
           <td role="cell" class="audit-detail">
             <span class="admin-cell-label" aria-hidden="true">{{ t('audit.details') }}</span>

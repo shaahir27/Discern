@@ -86,6 +86,8 @@ Each row holds time, user, role, action and outcome, plus an encrypted detail (t
 
 Recorded: login success and failure, logout, 403 refusals, cross-site refusals, rate-limit hits (once per client per minute), sample ingest, accept, override, report download, user create and update, audit view and tamper check. A review and its audit row are written in one transaction, so a decision cannot exist without its audit row. A critical action (review, report download, user change) fails if its audit row cannot be written; a routine event such as a login does not block the user.
 
+The admin page shows each row's outcome as a plain sentence for that operation (for example "Blocked: this role may not open that page" or "Call overridden, reason recorded") and colours it: green done, amber a person changed something, red refused or failed, grey routine. The icon shape and the words carry the meaning as well, so colour is never the only cue. This is display only: the stored outcome word (`ok`, `forbidden`, `broken`, ...) is what the chain seals, and the JSON of `/api/admin/audit` returns it unchanged.
+
 401s (anonymous requests) are not audited, so unauthenticated traffic cannot fill the log. To also catch deletion of the newest rows, write down the "latest chain value" the admin page shows.
 
 ## Evidence

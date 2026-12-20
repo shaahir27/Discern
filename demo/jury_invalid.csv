@@ -1,0 +1,6 @@
+sample_id,gene,mutation,frs
+CHK-1,Rv0678,141_ins_c,1.0
+CHK-2,pepQ,G197R,1.0
+CHK-3,atpE,A63P,1.0
+CHK-4,Rv0678,banana,1.0
+CHK-5,Rv0678,R50Q,1.7
