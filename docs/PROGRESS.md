@@ -572,3 +572,23 @@ Applied the graphite, sage, cobalt, and amber design in the shared templates and
 ```
 
 Chromium passed 80 layout checks, covering English, Telugu, and Hindi from 320 to 1440 pixels. The interaction checks covered sign-in, the guide, keyboard navigation and sorting, file-error recovery, normal and reduced motion, and offline asset loading. Nine axe checks reported no violations. The final focused run passed 51 Python tests and eight JavaScript tests. Screen-reader and Docker checks were outside this pass.
+
+### Independent desktop scrolling
+
+Chromium verified that the queue and study display scroll independently of the masthead and sidebar. Checks also covered keyboard scrolling, the desktop breakpoint with JavaScript disabled, stacked mobile scrolling, the public landing page, and print layout.
+
+```text
+14/14 acceptance tests passed.
+674 passed, 36 warnings in 90.22s (0:01:30)
+```
+
+### Intake and administration refinement
+
+The desktop sidebar stays static. Short windows open Study resources beside the rail. The intake uses one rounded upload panel with a plain replay and download row underneath. Users are edited one at a time, and the Audit log uses an action selector and responsive event rows.
+
+```text
+14/14 acceptance tests passed.
+675 passed, 36 warnings in 272.47s (0:04:32)
+```
+
+The last layout and copy revision passed 67 focused Python tests. Chromium passed 27 layout checks and nine automated accessibility scans. Browser interactions covered the fixed sidebar, keyboard access to Study resources, audit filtering and column headings, account editing, and sample paste and file selection.

@@ -298,13 +298,17 @@ def register(app: FastAPI, *, render: Callable, get_predictor: Callable, score_u
                   "ok" if result["ok"] else "broken")
         return {**result, "banner": BANNER}
 
-    def users_page(request: Request, *, error: str = "", notice: dict | None = None, status: int = 200) -> Response:
+    def users_page(request: Request, *, edit: str | None = None, error: str = "", notice: dict | None = None,
+                   status: int = 200) -> Response:
+        users = store_ctx(request).store.list_users()
+        edited_user = next((record for record in users if record["username"] == edit), None)
         return render(request, "admin_users", status=status, title="Users", active="admin-users",
-                      users=store_ctx(request).store.list_users(), roles=ROLES, error=error, notice=notice)
+                      users=users, edited_user=edited_user, roles=ROLES, error=error, notice=notice)
 
     @app.get("/admin/users")
-    def admin_users(request: Request, _admin: User | None = ADMIN) -> Response:
-        return users_page(request)
+    def admin_users(request: Request, edit: str | None = Query(None, pattern=r"^[A-Za-z0-9_.-]{3,32}$"),
+                    _admin: User | None = ADMIN) -> Response:
+        return users_page(request, edit=edit)
 
     @app.post("/admin/users")
     async def admin_create(request: Request, admin: User | None = ADMIN) -> Response:
@@ -331,9 +335,9 @@ def register(app: FastAPI, *, render: Callable, get_predictor: Callable, score_u
                               active={"1": True, "0": False}.get(form.get("active", "")))
             update_user(ctx, admin, username, data)
         except ValidationError as error:
-            return users_page(request, error=first_error(error), status=422)
+            return users_page(request, edit=username, error=first_error(error), status=422)
         except ValueError as error:
-            return users_page(request, error=str(error), status=422)
+            return users_page(request, edit=username, error=str(error), status=422)
         except LookupError:
             raise HTTPException(404, "No such user.") from None
         return users_page(request, notice={"key": "users.updated", "name": username})
@@ -344,7 +348,10 @@ def register(app: FastAPI, *, render: Callable, get_predictor: Callable, score_u
         ctx = store_ctx(request)
         per_page = 50
         rows, total = ctx.store.list_audit(per_page, (page - 1) * per_page, action)
+        actions = ctx.store.audit_actions()
+        if action and action not in actions:
+            actions.append(action)
         verdict = ctx.store.verify_audit()
         ctx.audit(admin.username if admin else "system", admin.role if admin else "-", "audit_view", "ok")
         return render(request, "admin_audit", title="Audit log", active="admin-audit", rows=rows, total=total, page=page,
-                      per_page=per_page, action=action or "", verdict=verdict)
+                      per_page=per_page, action=action or "", actions=actions, verdict=verdict)

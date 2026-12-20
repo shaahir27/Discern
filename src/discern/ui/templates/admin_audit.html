@@ -1,40 +1,77 @@
 {% extends "base.html" %}
+{% block page_class %} admin-page{% endblock %}
 {% block content %}
-<header class="page-heading">
-  <h1>{{ t('nav.audit') }}</h1>
-  <p>{{ t('audit.intro') }}</p>
+<header class="page-heading audit-heading">
+  <div>
+    <h1>{{ t('nav.audit') }}</h1>
+    <p>{{ t('audit.intro') }}</p>
+  </div>
+  <aside class="audit-integrity{% if not verdict.ok %} is-broken{% endif %}" aria-label="{{ t('audit.tamper') }}">
+    <p{% if not verdict.ok %} role="alert"{% endif %}>
+      {% if verdict.ok %}{{ t('audit.intact', checked=verdict.checked) }}{% else %}{{ t('audit.broken', id=verdict.first_bad_id) }}{% endif %}
+    </p>
+    <details>
+      <summary>{{ t('audit.tamper') }}</summary>
+      <p class="fine">{{ t('audit.latest', hash=verdict.latest_hash[:16]) }}</p>
+    </details>
+  </aside>
 </header>
-<section class="panel" aria-labelledby="chain-title">
-  <h2 id="chain-title">{{ t('audit.tamper') }}</h2>
-  {% if verdict.ok %}
-    <p class="alert alert-info" role="status">{{ t('audit.intact', checked=verdict.checked) }}</p>
-  {% else %}
-    <p class="alert alert-warning" role="alert">{{ t('audit.broken', id=verdict.first_bad_id) }}</p>
-  {% endif %}
-  <p class="fine">{{ t('audit.latest', hash=verdict.latest_hash[:16]) }}</p>
-</section>
-<section class="panel" aria-labelledby="entries-title">
-  <div class="section-heading"><h2 id="entries-title">{{ t('audit.entries', total=total) }}</h2></div>
-  <form method="get" action="/admin/audit" class="form-stack">
-    <div class="field"><label for="action">{{ t('audit.filter_label') }}</label><input class="lab-input" id="action" name="action" value="{{ action }}" maxlength="40" pattern="[a-z_]{1,40}"></div>
-    <button type="submit" class="secondary">{{ t('audit.filter') }}</button>
-  </form>
-  <div class="table-scroll" tabindex="0" role="region" aria-label="{{ t('audit.entries_label') }}">
-    <table>
-      <thead><tr><th scope="col">{{ t('audit.when') }}</th><th scope="col">{{ t('col.user') }}</th><th scope="col">{{ t('col.role') }}</th><th scope="col">{{ t('audit.action') }}</th><th scope="col">{{ t('audit.outcome') }}</th><th scope="col">{{ t('audit.details') }}</th></tr></thead>
+<section class="admin-records" aria-labelledby="entries-title">
+  <div class="admin-toolbar">
+    <h2 id="entries-title">{{ t('audit.entries', total=total) }}</h2>
+    <form method="get" action="/admin/audit" class="audit-filter">
+      <div class="field">
+        <label for="action">{{ t('audit.filter_label') }}</label>
+        <select id="action" name="action" required>
+          <option value="" disabled{% if not action %} selected{% endif %}>{{ t('audit.choose_action') }}</option>
+          {% for key in actions %}
+          <option value="{{ key }}"{% if key == action %} selected{% endif %}>{{ t.opt('act.' ~ key, key)|replace('_', ' ') }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="secondary">{{ t('audit.filter') }}</button>
+      {% if action %}<a href="/admin/audit" class="audit-clear">{{ t('audit.clear') }}</a>{% endif %}
+    </form>
+  </div>
+  <div class="table-scroll audit-table-frame">
+    <table class="audit-table" role="table" aria-labelledby="entries-title">
+      <thead><tr role="row"><th scope="col">{{ t('audit.when') }}</th><th scope="col">{{ t('col.user') }}</th><th scope="col">{{ t('audit.action') }}</th><th scope="col">{{ t('audit.outcome') }}</th><th scope="col">{{ t('audit.details') }}</th></tr></thead>
       <tbody>
       {% for r in rows %}
-        <tr><td>{{ r.ts }}</td><td>{{ r.username }}</td><td>{{ t.opt('role.' ~ r.role, r.role) }}</td><td>{{ t.opt('act.' ~ r.action, r.action) }}</td><td>{{ t.opt('out.' ~ r.outcome, r.outcome) }}</td>
-            <td lang="en" class="raw-data">{% for k, v in r.detail.items() %}{{ k }}: {{ v if v is not iterable or v is string else v|join(", ") }}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>
+        <tr role="row">
+          <td role="cell" class="audit-time">
+            <span class="admin-cell-label" aria-hidden="true">{{ t('audit.when') }}</span>
+            <time datetime="{{ r.ts }}" title="{{ r.ts }}">
+              {% if r.ts[10:11] == 'T' and r.ts[19:] == '+00:00' %}{{ r.ts[:10] }} <span>{{ r.ts[11:19] }}</span>{% else %}{{ r.ts }}{% endif %}
+            </time>
+          </td>
+          <td role="cell" class="audit-user">
+            <span class="admin-cell-label" aria-hidden="true">{{ t('col.user') }}</span>{{ r.username }}
+            <span class="audit-role"><span class="sr-only">{{ t('col.role') }} </span>{{ t.opt('role.' ~ r.role, r.role) }}</span>
+          </td>
+          <td role="cell"><span class="admin-cell-label" aria-hidden="true">{{ t('audit.action') }}</span><span title="{{ r.action }}">{{ t.opt('act.' ~ r.action, r.action)|replace('_', ' ')|capitalize }}</span></td>
+          <td role="cell">
+            <span class="admin-cell-label" aria-hidden="true">{{ t('audit.outcome') }}</span>
+            <span class="admin-status{% if r.outcome in ('success', 'ok') %} is-ok{% elif r.outcome in ('failure', 'refused', 'forbidden', 'broken') %} is-attention{% endif %}">{{ t.opt('out.' ~ r.outcome, r.outcome) }}</span>
+          </td>
+          <td role="cell" class="audit-detail">
+            <span class="admin-cell-label" aria-hidden="true">{{ t('audit.details') }}</span>
+            {% if r.detail %}
+            <dl lang="en">{% for k, v in r.detail.items() %}<div><dt>{{ k|replace('_', ' ') }}</dt><dd>{{ '—' if v is none else v if v is not iterable or v is string else v|join(", ") }}</dd></div>{% endfor %}</dl>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
       {% else %}
-        <tr><td colspan="6">{{ t('audit.none') }}</td></tr>
+        <tr><td colspan="5">{{ t('audit.none') }}</td></tr>
       {% endfor %}
       </tbody>
     </table>
   </div>
-  <nav class="tabs" aria-label="{{ t('audit.pages') }}">
+  {% if page > 1 or page * per_page < total %}
+  <nav class="tabs audit-pager" aria-label="{{ t('audit.pages') }}">
     {% if page > 1 %}<a href="/admin/audit?page={{ page - 1 }}{% if action %}&amp;action={{ action|urlencode }}{% endif %}">{{ t('audit.newer') }}</a>{% endif %}
     {% if page * per_page < total %}<a href="/admin/audit?page={{ page + 1 }}{% if action %}&amp;action={{ action|urlencode }}{% endif %}">{{ t('audit.older') }}</a>{% endif %}
   </nav>
+  {% endif %}
 </section>
 {% endblock %}

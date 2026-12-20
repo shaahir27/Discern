@@ -56,6 +56,17 @@ def test_the_admin_can_change_a_role_disable_and_reset_a_password_from_the_page(
     assert "Brand-New-Pass" not in repr(changes)
 
 
+def test_users_table_opens_one_account_editor(lab):
+    admin = lab.login("admin")
+    technician = USERS["technician"][0]
+    default = admin.get("/admin/users", headers=HTML)
+    editor = admin.get(f"/admin/users?edit={technician}", headers=HTML)
+    assert f'action="/admin/users/{technician}"' not in default.text
+    assert editor.status_code == 200
+    assert editor.text.count(f'action="/admin/users/{technician}"') == 1
+    assert f'action="/admin/users/{USERS["reviewer"][0]}"' not in editor.text
+
+
 def test_the_admin_forms_refuse_bad_changes_with_a_message_and_not_a_crash(lab):
     admin = lab.login("admin")
     me = USERS["admin"][0]
@@ -86,6 +97,8 @@ def test_the_audit_page_filters_pages_and_refuses_odd_filters(lab):
         lab.login("technician")
     page = admin.get("/admin/audit?action=login", headers=HTML)
     assert page.status_code == 200 and "login" in page.text and "review_override" not in page.text.split("<tbody>")[1]
+    assert '<option value="login" selected>' in page.text
+    assert '<option value="review_override"' not in page.text
     assert admin.get("/admin/audit?page=2", headers=HTML).status_code == 200
     assert admin.get("/admin/audit?action=x%3By", headers=HTML).status_code == 422
     assert admin.get("/admin/audit?page=0", headers=HTML).status_code == 422

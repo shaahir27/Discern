@@ -97,9 +97,25 @@ if (workspaceMenu) {
 }
 
 const studyNavigation = document.querySelector(".study-navigation");
-if (studyNavigation && !studyNavigation.querySelector("[aria-current]") &&
-    matchMedia("(max-width: 950px)").matches) {
-  studyNavigation.open = false;
+if (studyNavigation) {
+  const narrowWorkspace = matchMedia("(max-width: 950px)");
+  const shortWorkspace = matchMedia("screen and (width > 950px) and (height < 620px)");
+  const syncStudy = () => {
+    studyNavigation.open = !shortWorkspace.matches &&
+      (!narrowWorkspace.matches || Boolean(studyNavigation.querySelector("[aria-current]")));
+  };
+  syncStudy();
+  narrowWorkspace.addEventListener("change", syncStudy);
+  shortWorkspace.addEventListener("change", syncStudy);
+  studyNavigation.addEventListener("keydown", event => {
+    if (event.key === "Escape" && shortWorkspace.matches && studyNavigation.open) {
+      studyNavigation.open = false;
+      studyNavigation.querySelector("summary").focus();
+    }
+  });
+  document.addEventListener("pointerdown", event => {
+    if (shortWorkspace.matches && !studyNavigation.contains(event.target)) studyNavigation.open = false;
+  });
 }
 
 const queueFilter = document.getElementById("queue-filter");

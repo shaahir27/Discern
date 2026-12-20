@@ -3,11 +3,12 @@
 {% block page_scripts %}<script type="module" src="{{ asset_url('workbench-motion.js') }}"></script>{% endblock %}
 {% block content %}
 <div class="sample-intake" data-tour-auto>
-  <section class="panel upload-panel" aria-labelledby="intake-heading">
-    <header class="page-heading">
-      <h1 id="intake-heading">{{ t('nav.home') }}</h1>
-      <p>{{ t('home.intro') }}</p>
-    </header>
+  <header class="page-heading">
+    <h1>{{ t('nav.home') }}</h1>
+    <p>{{ t('home.intro') }}</p>
+  </header>
+  <section class="panel upload-panel" aria-labelledby="intake-file-title">
+    <h2 id="intake-file-title">{{ t('home.aria_file') }}</h2>
     <form method="post" action="/review" class="form-stack">
       {% if error %}<p class="error" id="upload-error" role="alert" tabindex="-1" data-upload-error>{{ t.x(error) }}</p>{% endif %}
       <div class="dropzone" data-dropzone>
@@ -19,8 +20,8 @@
           <label for="csv-file" class="pick-file"><strong>{{ t('home.choose') }}</strong><span>{{ t('home.drop') }}</span></label>
           <input id="csv-file" type="file" accept=".csv,.tsv,.json,.vcf,.vcf.gz,.gz,text/csv,text/tab-separated-values,application/json" data-max-bytes="{{ max_csv_bytes }}" aria-describedby="upload-help file-status{% if error %} upload-error{% endif %}"{% if error %} aria-invalid="true"{% endif %}>
         </div>
+        <p id="upload-help">{{ t('home.upload_help', mib=max_csv_bytes // 1048576) }}</p>
       </div>
-      <p id="upload-help" class="fine">{{ t('home.upload_help', mib=max_csv_bytes // 1048576) }}</p>
       <p id="file-status" class="fine" role="status"></p>
       <p class="fine" data-format-status hidden></p>
 
@@ -113,8 +114,7 @@
       </div>
     </form>
   </section>
-  <div class="intake-secondary">
-    <a class="button secondary" href="/example.csv">{{ t('home.download_example') }}</a>
+  <div class="intake-resources">
     <details class="archive-access">
       <summary>{{ t('home.study_case') }}</summary>
       <form action="/result" method="get" class="form-stack">
@@ -126,6 +126,7 @@
         <button type="submit" class="secondary">{{ t('home.open_recorded') }}</button>
       </form>
     </details>
+    <a href="/example.csv">{{ t('home.download_example') }}</a>
   </div>
 </div>
 {% endblock %}

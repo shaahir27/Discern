@@ -523,7 +523,6 @@ h3 { font-size: 1rem; }
 .brand { min-height: 44px; font-size: 1.37rem; }
 .workspace-name { border-left: 1px solid #7d90a3; padding-left: 20px; font-size: .85rem; color: var(--muted); }
 .workspace-nav { min-width: 0; padding: 10px 14px; }
-.workspace-nav nav { position: sticky; top: 18px; }
 .nav-group { display: grid; gap: 2px; }
 .workspace-nav a, .study-navigation summary {
   display: flex;
@@ -821,7 +820,7 @@ tbody tr:hover > * { background: var(--bg); }
 .sample-intake .form-stack { margin-top: 0; }
 .sample-intake .dropzone { min-height: 124px; }
 .sample-intake .pick-file { min-height: 124px; }
-.intake-submit, .intake-secondary {
+.intake-submit {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -832,9 +831,8 @@ tbody tr:hover > * { background: var(--bg); }
 .intake-options { flex: 1 1 16rem; max-width: 29rem; }
 .intake-options summary { min-height: 44px; display: list-item; padding-block: 10px; }
 .intake-options select { margin-block: 8px; }
-.intake-secondary { margin-top: 16px; font-size: .9rem; }
 .archive-access form { margin-top: 10px; max-width: 23rem; }
-.intake-secondary a, .archive-access summary { color: var(--accent); min-height: 44px; padding-block: 9px; }
+.archive-access summary { color: var(--accent); min-height: 44px; padding-block: 9px; }
 .context-aside .facts dd, .metric-table .observed-value { font-variant-numeric: tabular-nums; }
 @media (max-width: 950px) {
   .sheet { margin: 0; border-radius: 0; }
@@ -1730,6 +1728,3 @@ a.tool-button { display: inline-flex; align-items: center; text-decoration: none
 .account-box .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: #fff; font-weight: 700; font-size: .95rem; }
 .account-box button { grid-column: 1 / -1; }
 .auth-card { max-width: 27rem; margin-inline: auto; padding-block: 8vh 4vh; }
-.row-edit { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.row-edit select, .row-edit .lab-input { width: auto; flex: 1 1 8.5rem; min-width: 7.5rem; }
-.row-edit button { flex: 0 0 auto; }

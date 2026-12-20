@@ -242,6 +242,10 @@ class LabStore:
                         "action": r["action"], "outcome": r["outcome"], "detail": detail})
         return out, total
 
+    def audit_actions(self) -> list[str]:
+        with self._read() as con:
+            return [row[0] for row in con.execute("SELECT DISTINCT action FROM audit ORDER BY action")]
+
     def verify_audit(self) -> dict:
         """Recompute the whole chain. `latest_hash` can be written down elsewhere to also catch truncation."""
         with self._read() as con:

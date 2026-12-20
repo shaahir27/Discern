@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Kept the desktop masthead and navigation in place while the display scrolls. Refined sample intake, moved user editing into a focused form, and reorganized audit entries around a filter and a responsive table.
+
 - Applied the saved Discern design to the live workbench with a graphite frame, sage panels, cobalt actions, and an amber research notice. Centered the intake workflow, condensed mobile navigation, added keyboard sorting to the review queue, and bundled Motion Mini locally for reduced-motion-aware upload feedback.
 
 - Each role now sees only what it may use (D037). A technician's sidebar has Check a sample, Review queue and Lab workspace; a reviewer also gets the study pages (Study results, Validation, Variant priorities, Panel coverage, Model card, About) and the accept or override form; an admin also gets Users and Audit log. The sidebar is grouped (Work, Study, Administration) with an account block (initial, name, role). The server refuses a wrong-role request with 403, an "Access not allowed" page for a browser, and an audit row, so a page cannot be opened by typing its address; pages a technician can open no longer link to study pages. Also tidied: a centred sign-in card and compact rows on the Users page. With login off nothing is hidden. Re-measured on the final layout: 69 width checks at 360 px (none too wide), 34 Lighthouse accessibility audits plus 3 with the guide open (all 100), 673 tests passed, 14 of 14 acceptance checks. These supersede the figures in the entries below. Roles' rank order, rate limits, audit rules, model, thresholds, catalogue and results are unchanged. New texts are unreviewed Telugu and Hindi drafts.

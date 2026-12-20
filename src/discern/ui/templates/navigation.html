@@ -16,7 +16,7 @@
       {% if can.lab %}{{ nav_link('lab', '/lab', t('nav.lab'), 'M9 3h6v4H9zM5 7h14v14H5zm4 6h6m-6 4h4') }}{% endif %}
     </div>
     {% if can.study %}
-    <details class="study-navigation" open>
+    <details class="study-navigation">
       <summary>{{ t('nav.study') }}</summary>
       <div class="nav-group disclosure-body">
         {{ nav_link('performance', '/performance', t('nav.performance'), 'M4 20h16M7 16v-4m5 4V6m5 10V9') }}
@@ -40,7 +40,8 @@
       <form method="post" action="/auth/logout" class="account-box">
         <span class="avatar" aria-hidden="true">{{ user.username[:1]|upper }}</span>
         {% set who %}<strong>{{ user.username }}</strong>{% endset %}
-        <p class="fine">{{ t('nav.signed_in', name=who, role=t('role.' ~ user.role)) }}</p>
+        <p class="sr-only">{{ t('nav.signed_in', name=who, role=t('role.' ~ user.role)) }}</p>
+        <p class="account-identity" aria-hidden="true"><strong>{{ user.username }}</strong><span>{{ t('role.' ~ user.role) }}</span></p>
         <button type="submit" class="secondary">{{ t('nav.logout') }}</button>
       </form>
     </div>
